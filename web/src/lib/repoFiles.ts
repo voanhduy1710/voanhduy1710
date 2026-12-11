@@ -28,12 +28,12 @@ export type RepoFile = {
 export const SYNCED_GITIGNORE = 'repo-files/gitignore'
 
 /** The synced copy of the profile repo's GitHub Actions workflow, relative to `content/`. */
-export const SYNCED_WORKFLOW = 'repo-files/deploy.yml'
+export const SYNCED_WORKFLOW = 'repo-files/ci.yml'
 
 /** Files the content sync copies from the profile repo root: `[path in the repo, path under content/]`. */
 export const SYNCED_REPO_FILES: readonly (readonly [string, string])[] = [
   ['.gitignore', SYNCED_GITIGNORE],
-  ['.github/workflows/deploy.yml', SYNCED_WORKFLOW],
+  ['.github/workflows/ci.yml', SYNCED_WORKFLOW],
 ]
 
 /** In the order VS Code lists them: dotfiles first, then by name. */
@@ -46,10 +46,10 @@ export const REPO_FILES: readonly RepoFile[] = [
 ]
 
 /**
- * The repo's real GitHub Actions workflow (`.github/workflows/deploy.yml`: sync, lint, test, build on every push),
+ * The repo's real GitHub Actions workflow (`.github/workflows/ci.yml`: sync, lint, test, build on every push),
  * shown in the explorer's `.github/workflows/` folder. Synced into `content/` like the root `.gitignore`.
  */
-export const WORKFLOW_FILE: RepoFile = { slug: 'deploy.yml', name: 'deploy.yml', syntax: 'yaml', icon: 'workflow', path: `content/${SYNCED_WORKFLOW}` }
+export const WORKFLOW_FILE: RepoFile = { slug: 'ci.yml', name: 'ci.yml', syntax: 'yaml', icon: 'workflow', path: `content/${SYNCED_WORKFLOW}` }
 
 /** Its folders in the repo, for the breadcrumb. */
 export const WORKFLOW_DIRS: readonly string[] = ['.github', 'workflows']
@@ -58,7 +58,7 @@ export const WORKFLOW_DIRS: readonly string[] = ['.github', 'workflows']
 export const ALL_REPO_FILES: readonly RepoFile[] = [...REPO_FILES, WORKFLOW_FILE]
 
 /** The workflow's runs on GitHub, and its live status badge. */
-export const WORKFLOW_RUNS_URL = 'https://github.com/voanhduy1710/voanhduy1710/actions/workflows/deploy.yml'
+export const WORKFLOW_RUNS_URL = 'https://github.com/voanhduy1710/voanhduy1710/actions/workflows/ci.yml'
 export const WORKFLOW_BADGE_URL = `${WORKFLOW_RUNS_URL}/badge.svg?branch=main`
 
 /** The allow-listed file for a URL segment; undefined for anything else (`.env`, `../x`, a typo). */

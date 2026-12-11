@@ -134,7 +134,7 @@ describe('syncContent: linked files', () => {
     put(profile, 'README.md', PROFILE)
     put(profile, 'READMEVN.md', '# Hồ sơ\n')
     put(profile, '.gitignore', '/x\n')
-    put(profile, '.github/workflows/deploy.yml', 'name: deploy\n')
+    put(profile, '.github/workflows/ci.yml', 'name: ci\n')
     return { profile, out }
   }
   const manifestOf = (out: string) => JSON.parse(readFileSync(join(out, 'content/project-readmes.json'), 'utf8'))

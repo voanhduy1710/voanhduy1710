@@ -134,7 +134,7 @@ describe('buildNav', () => {
     const vi = navPages(buildNav('vi', projects))
     // One home tab (shared by its sections), 3 projects, the CV, the README preview, 5 config files, the workflow.
     expect(vi).toHaveLength(12)
-    expect(vi.at(-1)).toMatchObject({ id: 'file:deploy.yml', label: 'deploy.yml', href: '/vi/files/deploy.yml', icon: 'workflow' })
+    expect(vi.at(-1)).toMatchObject({ id: 'file:ci.yml', label: 'ci.yml', href: '/vi/files/ci.yml', icon: 'workflow' })
     for (const f of vi) expect(f.href.startsWith('/vi')).toBe(true)
     expect(vi.map((f) => f.id)).toEqual(en.map((f) => f.id))
     expect(vi[0].label).toBe('Giới thiệu')

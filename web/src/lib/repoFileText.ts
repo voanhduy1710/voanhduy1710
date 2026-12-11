@@ -14,7 +14,7 @@ const READERS: Record<string, () => string> = {
   'next.config.ts': () => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), 'next.config.ts'), 'utf8'),
   'package.json': () => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), 'package.json'), 'utf8'),
   'tsconfig.json': () => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), 'tsconfig.json'), 'utf8'),
-  'deploy.yml': () => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), 'content', 'repo-files', 'deploy.yml'), 'utf8'),
+  'ci.yml': () => readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), 'content', 'repo-files', 'ci.yml'), 'utf8'),
 }
 
 /** Slugs that have a reader (tests compare this with ALL_REPO_FILES). */

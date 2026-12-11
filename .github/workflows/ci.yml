@@ -3,7 +3,7 @@
 # 2. Lint + test: ESLint and the Vitest suite (content parser, CV, explorer, proxy, sync).
 # 3. Build: prerender every page in English and Vietnamese with Next.js.
 # A green run means the commit is safe to ship; web/deploy_vercel.ps1 then deploys it to Vercel.
-name: deploy
+name: ci
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -47,9 +47,9 @@ const IN_PUBLIC = [
 const ASSETS = [...IN_PUBLIC, ...COPIED]
 /** The profile repo's root .gitignore: always copied, to `content/repo-files/gitignore`. */
 const GITIGNORE = '# root ignore\n/web/.next/\n'
-/** The profile repo's CI workflow: always copied, to `content/repo-files/deploy.yml`. */
-const WORKFLOW = 'name: deploy\n'
-const WORKFLOW_PATH = '.github/workflows/deploy.yml'
+/** The profile repo's CI workflow: always copied, to `content/repo-files/ci.yml`. */
+const WORKFLOW = 'name: ci\n'
+const WORKFLOW_PATH = '.github/workflows/ci.yml'
 
 /** Files of the voanhduy1710/Certifications repo: № 1 (completed) and № 2 (in progress) have a PDF, № 3 has none. */
 const CERT_FILES: Record<string, string> = {
@@ -162,7 +162,7 @@ describe('syncContent', () => {
     }
     expect(readFileSync(join(out, 'content/repo-files/gitignore'), 'utf8')).toBe(GITIGNORE)
     expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', WORKFLOW_PATH, ...COPIED].sort())
-    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'repo-files/deploy.yml', 'repo-files/gitignore'])
+    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'repo-files/ci.yml', 'repo-files/gitignore'])
     // nothing else is written: no web/public asset, no absolute-URL "asset", no staging leftovers
     expect(listTree(join(out, 'public')).sort()).toEqual(
       [...COPIED.map((a) => `content/${a}`), 'content/certificates/1.pdf', 'content/certificates/2.pdf'].sort(),
