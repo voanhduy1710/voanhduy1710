@@ -1,8 +1,8 @@
 # Task list
 
 ## 2026-12-11 — Rename workflow
-- Rename .github/workflows/deploy.yml → ci.yml (it checks, does not deploy)
-- Commit + push + deploy to Vercel
+- ✅ Rename .github/workflows/deploy.yml → ci.yml (it checks, does not deploy); site sidebar + page updated, CI green as "ci"
+- ✅ Commit + push (3e38d62) + deploy to Vercel (content 3e38d62); /en + /vi/files/ci.yml live, badge "ci - passing"
 
 ## 2026-12-11 — .github folder
 - ✅ Sidebar .github: not filler → real GitHub Actions workflow .github/workflows/deploy.yml (sync, lint, test, build on every push; first run green in 2 min); sidebar .github › workflows › deploy.yml opens it as a YAML view with live status badge + link to runs (EN/VI)
