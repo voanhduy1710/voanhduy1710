@@ -18,7 +18,7 @@ Quick start (builds, starts `next start` on :3012, runs everything, stops it):
 
 Against a server that is already running (only parts 3 and 4 by default):
     python project_tester.py --base http://localhost:3010
-    python project_tester.py --live                       # https://voanhduy1710.vercel.app
+    python project_tester.py --live                       # https://voanhduy1710.cv
 
 Main options (see --help for all):
     --only suites,build,site,speed   run only these parts
@@ -52,7 +52,7 @@ from typing import Optional
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent
-LIVE_URL = "https://voanhduy1710.vercel.app"
+LIVE_URL = "https://voanhduy1710.cv"
 LANGS = ("en", "vi")
 
 # Force UTF-8 output on Windows

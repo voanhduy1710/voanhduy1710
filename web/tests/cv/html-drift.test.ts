@@ -6,12 +6,12 @@ import { compareCvHtml, cvShape, normalizeHref } from '@/lib/cv/htmlDrift'
 const cv = (body: string) => `<!DOCTYPE html><html><head><title>x</title></head><body><main class="cv">${body}</main></body></html>`
 
 const EN = cv(`
-  <header><a href="mailto:a@b.c">Email</a><a href="https://voanhduy1710.vercel.app">Website</a></header>
+  <header><a href="mailto:a@b.c">Email</a><a href="https://voanhduy1710.cv">Website</a></header>
   <section class="experience">
     <article class="job"><h3>A</h3><ul><li>one</li><li>two</li></ul></article>
     <article class="job"><h3>B</h3><ul><li>one</li></ul></article>
   </section>
-  <section class="projects"><ul><li><a href="https://voanhduy1710.vercel.app/en/projects/p1">P1</a></li></ul></section>
+  <section class="projects"><ul><li><a href="https://voanhduy1710.cv/en/projects/p1">P1</a></li></ul></section>
   <section class="skills"><dl><dt>S1</dt><dd>x</dd><dt>S2</dt><dd>y</dd></dl></section>
   <div class="cols">
     <section class="education"><div class="degree">D1</div></section>
@@ -31,8 +31,8 @@ describe('cvShape', () => {
       languages: 2,
       hrefs: [
         'https://c/1',
-        'https://voanhduy1710.vercel.app',
-        'https://voanhduy1710.vercel.app/{lang}/projects/p1',
+        'https://voanhduy1710.cv',
+        'https://voanhduy1710.cv/{lang}/projects/p1',
         'mailto:a@b.c',
       ],
     })
@@ -41,9 +41,9 @@ describe('cvShape', () => {
 
 describe('normalizeHref', () => {
   it('ignores only the language of website page links', () => {
-    expect(normalizeHref('https://voanhduy1710.vercel.app/vi/projects/x')).toBe(normalizeHref('https://voanhduy1710.vercel.app/en/projects/x'))
-    expect(normalizeHref('https://voanhduy1710.vercel.app/vi')).toBe('https://voanhduy1710.vercel.app/{lang}')
-    expect(normalizeHref('https://voanhduy1710.vercel.app/video')).toBe('https://voanhduy1710.vercel.app/video')
+    expect(normalizeHref('https://voanhduy1710.cv/vi/projects/x')).toBe(normalizeHref('https://voanhduy1710.cv/en/projects/x'))
+    expect(normalizeHref('https://voanhduy1710.cv/vi')).toBe('https://voanhduy1710.cv/{lang}')
+    expect(normalizeHref('https://voanhduy1710.cv/video')).toBe('https://voanhduy1710.cv/video')
     expect(normalizeHref('https://example.com/en/x')).toBe('https://example.com/en/x')
   })
 })

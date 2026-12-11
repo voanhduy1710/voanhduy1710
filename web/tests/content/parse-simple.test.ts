@@ -50,7 +50,7 @@ describe('parseHeader', () => {
     expect(parseHeader(vi.header, 'READMEVN.md').name).toBe('Võ Anh Duy')
     const links = parseHeader(en.header, 'README.md').links
     expect(links).toHaveLength(6)
-    expect(links[0]).toEqual({ label: 'Website', href: 'https://voanhduy1710.vercel.app' })
+    expect(links[0]).toEqual({ label: 'Website', href: 'https://voanhduy1710.cv' })
     expect(links[4]).toEqual({ label: 'CV_EN (PDF)', href: 'CV_Vo%20Anh%20Duy_EN.pdf' })
     expect(parseHeader(vi.header, 'READMEVN.md').links[5].label).toBe('CV Tiếng Việt (PDF)')
   })
@@ -187,7 +187,7 @@ describe('parseContact', () => {
     expect(inlineText(c[1].value)).toBe('voanhduy1710@gmail.com')
     expect(c[2]).toEqual({
       label: 'Website',
-      value: [{ kind: 'link', href: 'https://voanhduy1710.vercel.app', children: [{ kind: 'text', value: 'voanhduy1710.vercel.app' }] }],
+      value: [{ kind: 'link', href: 'https://voanhduy1710.cv', children: [{ kind: 'text', value: 'voanhduy1710.cv' }] }],
     })
     expect(parseContact(vi.contact, 'READMEVN.md')[0].label).toBe('Số điện thoại')
   })

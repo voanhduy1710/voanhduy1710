@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/en', useRouter: () => (
 
 const header = {
   links: [
-    { label: 'Website', href: 'https://voanhduy1710.vercel.app' },
+    { label: 'Website', href: 'https://voanhduy1710.cv' },
     { label: 'GitHub', href: 'https://github.com/someone-else' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/x' },
     { label: 'Email', href: 'mailto:a@b.co' },

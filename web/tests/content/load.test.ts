@@ -57,24 +57,24 @@ describe('parseReadme', () => {
     expect(en.header.links.map((l) => l.label)).not.toContain('Website')
     expect(vi.header.links.map((l) => l.label)).not.toContain('Trang web')
     for (const c of [en, vi]) {
-      expect(c.header.links.some((l) => l.href.includes('voanhduy1710.vercel.app'))).toBe(false)
+      expect(c.header.links.some((l) => l.href.includes('voanhduy1710.cv'))).toBe(false)
       expect(c.header.links.map((l) => l.href)).toContain('https://github.com/voanhduy1710')
     }
   })
 
   it('drops the self-link Website item from contact in both languages, keeps the rest', () => {
-    expect(fixtureEn).toContain('- **Website:** [voanhduy1710.vercel.app]')
+    expect(fixtureEn).toContain('- **Website:** [voanhduy1710.cv]')
     for (const c of [en, vi]) {
-      expect(c.contact.some((i) => inlineText(i.value).includes('voanhduy1710.vercel.app'))).toBe(false)
+      expect(c.contact.some((i) => inlineText(i.value).includes('voanhduy1710.cv'))).toBe(false)
       expect(c.contact.some((i) => inlineText(i.value).includes('voanhduy1710@gmail.com'))).toBe(true)
     }
     expect(en.contact.map((i) => i.label)).not.toContain('Website')
-    const dev = fixtureEn.replace('- **Website:** [voanhduy1710.vercel.app](https://voanhduy1710.vercel.app)', '- **Website:** [site](https://voanhduy1710.dev)')
+    const dev = fixtureEn.replace('- **Website:** [voanhduy1710.cv](https://voanhduy1710.cv)', '- **Website:** [site](https://voanhduy1710.dev)')
     expect(parseReadme(dev, 'en', 'README.md').contact.map((i) => i.label)).not.toContain('Website')
   })
 
   it('also drops a voanhduy1710.dev Website link', () => {
-    const md = fixtureEn.replace('https://voanhduy1710.vercel.app)', 'https://voanhduy1710.dev/)')
+    const md = fixtureEn.replace('https://voanhduy1710.cv)', 'https://voanhduy1710.dev/)')
     expect(parseReadme(md, 'en', 'README.md').header.links.map((l) => l.label)).not.toContain('Website')
   })
 

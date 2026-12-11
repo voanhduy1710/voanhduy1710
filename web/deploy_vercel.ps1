@@ -240,7 +240,7 @@ try {
 
     Write-Host "`n============================================================" -ForegroundColor Cyan
     Write-Host "Vercel Production Deployment Completed! (content $shortRef)" -ForegroundColor Green
-    Write-Host "   https://voanhduy1710.vercel.app" -ForegroundColor Green
+    Write-Host "   https://voanhduy1710.cv" -ForegroundColor Green
     Write-Host "============================================================" -ForegroundColor Cyan
 } finally {
     Restore-CallerToken

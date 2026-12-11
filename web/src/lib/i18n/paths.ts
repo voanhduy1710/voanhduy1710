@@ -12,7 +12,7 @@ export function switchLang(pathname: string, to: Lang): string {
 export const otherLang = (lang: Lang): Lang => (lang === 'en' ? 'vi' : 'en')
 
 /** Absolute base of the site, for `<link rel="alternate">` and other metadata URLs. */
-export const SITE_URL = 'https://voanhduy1710.vercel.app'
+export const SITE_URL = 'https://voanhduy1710.cv'
 
 /**
  * `alternates` metadata of a page: the same page in every language (hreflang). The home page (`rest` = `''`) also

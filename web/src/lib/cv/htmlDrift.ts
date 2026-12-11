@@ -26,11 +26,11 @@ export interface CvShape {
   hrefs: string[]
 }
 
-const SITE_PAGE = /^https:\/\/voanhduy1710\.vercel\.app\/(?:en|vi)(?=\/|$)/
+const SITE_PAGE = /^https:\/\/voanhduy1710\.cv\/(?:en|vi)(?=\/|$)/
 
 /** Website page links may differ only in their language: /en/projects/x (EN CV) = /vi/projects/x (VN CV). */
 export function normalizeHref(href: string): string {
-  return href.trim().replace(SITE_PAGE, 'https://voanhduy1710.vercel.app/{lang}')
+  return href.trim().replace(SITE_PAGE, 'https://voanhduy1710.cv/{lang}')
 }
 
 function attr(n: Node, name: string): string | undefined {

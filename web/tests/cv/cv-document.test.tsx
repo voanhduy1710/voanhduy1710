@@ -60,7 +60,7 @@ describe('CvDocument (renders the HTML CV)', () => {
     const { container } = render(<CvDocument cv={en} />)
     expect([...container.querySelectorAll('.contact a')].map((a) => a.textContent)).toEqual(['Email', 'Website', 'GitHub', 'LinkedIn'])
     expect(container.querySelector('a[href="mailto:voanhduy1710@gmail.com"]')).toBeTruthy()
-    expect(container.querySelectorAll('.projects a[href^="https://voanhduy1710.vercel.app/en/projects/"]')).toHaveLength(4)
+    expect(container.querySelectorAll('.projects a[href^="https://voanhduy1710.cv/en/projects/"]')).toHaveLength(4)
     expect(container.querySelectorAll('.certifications li a')).toHaveLength(6)
   })
 
@@ -68,7 +68,7 @@ describe('CvDocument (renders the HTML CV)', () => {
     const { container } = render(<CvDocument cv={vi} />)
     expect(container.querySelector('article.cv')?.getAttribute('lang')).toBe('vi')
     expect(container.querySelector('h2')?.textContent).toBe('Giới thiệu')
-    expect(container.querySelectorAll('.projects a[href^="https://voanhduy1710.vercel.app/vi/projects/"]')).toHaveLength(4)
+    expect(container.querySelectorAll('.projects a[href^="https://voanhduy1710.cv/vi/projects/"]')).toHaveLength(4)
     expect(container.querySelectorAll('.job')).toHaveLength(3)
   })
 })
