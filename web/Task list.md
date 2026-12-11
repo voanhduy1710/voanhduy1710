@@ -1,5 +1,11 @@
 # Task list
 
+## 2026-12-11 — Domain voanhduy1710.cv
+- ✅ Turn off auto renew on ola.cv
+- ✅ Configure voanhduy1710.cv in Vercel — domain + www redirect added, DNS records on ola.cv (A @ 216.198.79.1, CNAME www → Vercel); live, HTTP 200
+- ✅ Update all links voanhduy1710.vercel.app → voanhduy1710.cv (READMEs, CV EN/VN + PDFs, SITE_URL, drift check, deploy/tester scripts, tests); site host list keeps vercel.app + .dev; 524 tests pass
+- Commit + push + deploy to Vercel
+
 ## 2026-11-19 — Part-time work: store type
 - ✅ Add store type everywhere (CV EN/VN, README EN/VN, website): Vinmart Mart, Bach Hoa Xanh Mart, Billa Mart, Familia Off-price retailer — README/READMEVN new "Type" column (VN: Siêu thị / Bán lẻ hàng giảm giá), CV EN+VN ("– Mart, Russia"), home page; PDFs re-exported (1 A4 page)
 - ✅ Commit + push (d6156d7) + deploy to Vercel; live /en, /vi, /en/cv, /vi/cv checked

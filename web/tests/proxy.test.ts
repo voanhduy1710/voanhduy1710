@@ -6,16 +6,16 @@ const get = (url: string, headers: Record<string, string> = {}) => proxy(new Nex
 
 describe('proxy (bare /)', () => {
   it('redirects / to the picked language, temporarily and uncached', () => {
-    const res = get('https://voanhduy1710.vercel.app/', { 'accept-language': 'vi-VN,vi;q=0.9' })
+    const res = get('https://voanhduy1710.cv/', { 'accept-language': 'vi-VN,vi;q=0.9' })
     expect(res.status).toBe(307)
-    expect(res.headers.get('location')).toBe('https://voanhduy1710.vercel.app/vi')
+    expect(res.headers.get('location')).toBe('https://voanhduy1710.cv/vi')
     expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(config.matcher).toEqual(['/'])
   })
 
   it('keeps the query string', () => {
-    const res = get('https://voanhduy1710.vercel.app/?utm_source=linkedin&x=1%202')
-    expect(res.headers.get('location')).toBe('https://voanhduy1710.vercel.app/en?utm_source=linkedin&x=1%202')
+    const res = get('https://voanhduy1710.cv/?utm_source=linkedin&x=1%202')
+    expect(res.headers.get('location')).toBe('https://voanhduy1710.cv/en?utm_source=linkedin&x=1%202')
   })
 
   it('without a query string adds none', () => {

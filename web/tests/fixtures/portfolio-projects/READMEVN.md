@@ -188,4 +188,4 @@ Script: [7. Larksuite Auto report Google script.gs](7.%20Larksuite%20Auto%20repo
 
 - **Số điện thoại:** +84 978 987 889
 - **Email:** voanhduy1710@gmail.com
-- **Website:** [voanhduy1710.vercel.app](https://voanhduy1710.vercel.app)
+- **Website:** [voanhduy1710.cv](https://voanhduy1710.cv)

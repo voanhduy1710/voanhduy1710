@@ -51,7 +51,7 @@ export type SiteContent = {
 
 export const README_FILES: Record<Lang, string> = { en: 'README.md', vi: 'READMEVN.md' }
 
-const WEBSITE_HOSTS = ['voanhduy1710.vercel.app', 'voanhduy1710.dev']
+const WEBSITE_HOSTS = ['voanhduy1710.cv', 'voanhduy1710.vercel.app', 'voanhduy1710.dev']
 const CV_SUFFIX: Record<Lang, RegExp> = { en: /_EN\.pdf$/i, vi: /_VN\.pdf$/i }
 
 /** The site's own address: links to it are dropped from the page (header links and contact items). */
