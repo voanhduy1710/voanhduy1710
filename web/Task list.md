@@ -1,7 +1,7 @@
 # Task list
 
 ## 2026-12-11 — .github folder
-- Sidebar .github: not filler → opens workflows/deploy.yml, a "How this site is built" page (pipeline + last commit/deploy)
+- ✅ Sidebar .github: not filler → real GitHub Actions workflow .github/workflows/deploy.yml (sync, lint, test, build on every push; first run green in 2 min); sidebar .github › workflows › deploy.yml opens it as a YAML view with live status badge + link to runs (EN/VI)
 
 ## 2026-12-11 — GitHub README language switch
 - ✅ GitHub README: restore EN / VN switch link (removed in 788a1b8) — top of README.md + READMEVN.md; commit a27db3b, deployed, /en/readme + /vi/readme show it
