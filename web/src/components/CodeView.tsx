@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react'
 import type { NavIcon } from '@/lib/nav'
 import { tokenize, type TokenKind } from '@/lib/highlight'
 import type { RepoFileSyntax } from '@/lib/repoFiles'
@@ -20,8 +21,9 @@ const TOKEN_CLASS: Record<TokenKind, string> = {
 }
 
 /**
- * A read-only, VS Code-like view of one file: breadcrumb (`root › name`), line-number gutter and light syntax colour.
- * Server-rendered; no client JavaScript. `embedded`: a framed block inside a page (no own <h1>, not sticky).
+ * A read-only, VS Code-like view of one file: breadcrumb (`root › dirs › name`), line-number gutter and light syntax
+ * colour. Server-rendered; no client JavaScript. `embedded`: a framed block inside a page (no own <h1>, not sticky).
+ * `banner`: a strip between the breadcrumb and the code (the workflow's live status).
  */
 export function CodeView({
   root,
@@ -29,9 +31,13 @@ export function CodeView({
   icon,
   syntax,
   text,
+  dirs = [],
+  banner,
   embedded = false,
 }: {
   root: string
+  dirs?: readonly string[]
+  banner?: ReactNode
   name: string
   icon: NavIcon
   syntax: RepoFileSyntax
@@ -47,10 +53,17 @@ export function CodeView({
       >
         <span>{root}</span>
         <ChevronIcon aria-hidden className="size-(--ui-icon) text-vsc-muted" />
+        {dirs.map((d) => (
+          <Fragment key={d}>
+            <span>{d}</span>
+            <ChevronIcon aria-hidden className="size-(--ui-icon) text-vsc-muted" />
+          </Fragment>
+        ))}
         <PageIcon icon={icon} />
         <span className="text-vsc-text">{name}</span>
       </nav>
       {!embedded && <h1 className="sr-only">{name}</h1>}
+      {banner}
       <pre className={`${embedded ? 'overflow-x-auto py-2' : 'overflow-x-auto pb-10'} font-mono text-[0.729rem] leading-[1.6] text-[#cccccc]`}>
         <code className="block min-w-max">
           {lines.map((line, i) => (

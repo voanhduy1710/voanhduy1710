@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { REPO_FILES, repoFileBySlug, SYNCED_GITIGNORE, SYNCED_REPO_FILES } from '@/lib/repoFiles'
+import { ALL_REPO_FILES, REPO_FILES, repoFileBySlug, SYNCED_GITIGNORE, SYNCED_REPO_FILES, SYNCED_WORKFLOW, WORKFLOW_FILE } from '@/lib/repoFiles'
 import { READER_SLUGS, readRepoFile } from '@/lib/repoFileText'
 
 describe('repo file allow-list', () => {
@@ -16,7 +16,7 @@ describe('repo file allow-list', () => {
   })
 
   it('never names an env file, a path outside web/ or a URL-unsafe slug', () => {
-    for (const f of REPO_FILES) {
+    for (const f of ALL_REPO_FILES) {
       expect(f.path).not.toMatch(/(^|\/)\.env/)
       expect(f.path).not.toMatch(/^\/|^[a-z]:|\.\./i)
       expect(f.slug).toMatch(/^[a-z][a-z0-9.-]*$/)
@@ -31,12 +31,17 @@ describe('repo file allow-list', () => {
   })
 
   it('has one reader per allow-listed file and no other', () => {
-    expect([...READER_SLUGS].sort()).toEqual(REPO_FILES.map((f) => f.slug).sort())
+    expect([...READER_SLUGS].sort()).toEqual(ALL_REPO_FILES.map((f) => f.slug).sort())
   })
 
-  it('syncs only the root .gitignore, to the path the gitignore entry reads', () => {
-    expect(SYNCED_REPO_FILES).toEqual([['.gitignore', SYNCED_GITIGNORE]])
+  it('syncs only the root .gitignore and the CI workflow, to the paths their entries read', () => {
+    expect(SYNCED_REPO_FILES).toEqual([
+      ['.gitignore', SYNCED_GITIGNORE],
+      ['.github/workflows/deploy.yml', SYNCED_WORKFLOW],
+    ])
     expect(repoFileBySlug('gitignore')?.path).toBe(`content/${SYNCED_GITIGNORE}`)
+    expect(repoFileBySlug('deploy.yml')).toBe(WORKFLOW_FILE)
+    expect(WORKFLOW_FILE.path).toBe(`content/${SYNCED_WORKFLOW}`)
   })
 })
 
@@ -58,5 +63,14 @@ describe('readRepoFile (from web/)', () => {
     it('fails naming the file and the sync', () => {
       expect(() => readRepoFile(repoFileBySlug('gitignore')!)).toThrow(/\.gitignore.*content\/repo-files\/gitignore.*npm run sync/)
     })
+  })
+})
+
+describe('the CI workflow page', () => {
+  it('is the real .github/workflows/deploy.yml, synced to the path its reader uses', () => {
+    const repoRoot = join(process.cwd(), '..')
+    const real = readFileSync(join(repoRoot, '.github', 'workflows', 'deploy.yml'), 'utf8')
+    expect(real).toMatch(/^name: deploy$/m)
+    expect(real).toMatch(/npm test/)
   })
 })

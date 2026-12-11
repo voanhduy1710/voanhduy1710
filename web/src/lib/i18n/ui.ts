@@ -8,6 +8,9 @@ export type UiKey =
   | 'live'
   | 'repository'
   | 'viewOnGitHub'
+  | 'workflowSummary'
+  | 'workflowRuns'
+  | 'workflowBadgeAlt'
   | 'language'
   | 'closeTab'
   | 'notFound'
@@ -158,6 +161,9 @@ const STRINGS: Record<Lang, UiStrings> = {
     live: 'Live',
     repository: 'Repository',
     viewOnGitHub: 'View on GitHub',
+    workflowSummary: "Runs on every push: syncs this site's content from GitHub, lints, runs the test suite and builds every page. Green means the commit is safe to deploy.",
+    workflowRuns: 'All runs on GitHub',
+    workflowBadgeAlt: 'Status of the latest run on main',
     language: 'Language',
     closeTab: 'Close',
     notFound: 'File not found',
@@ -305,6 +311,9 @@ const STRINGS: Record<Lang, UiStrings> = {
     live: 'Trực tuyến',
     repository: 'Mã nguồn',
     viewOnGitHub: 'Xem trên GitHub',
+    workflowSummary: 'Chạy mỗi lần đẩy code: đồng bộ nội dung trang từ GitHub, kiểm tra lint, chạy bộ kiểm thử và build mọi trang. Màu xanh nghĩa là commit sẵn sàng để triển khai.',
+    workflowRuns: 'Mọi lần chạy trên GitHub',
+    workflowBadgeAlt: 'Trạng thái lần chạy mới nhất trên main',
     language: 'Ngôn ngữ',
     closeTab: 'Đóng',
     notFound: 'Không tìm thấy tệp',

@@ -508,6 +508,13 @@ const glyphs: Record<NavIcon | 'person' | 'markdown' | 'certificate', ReactNode>
     </>
   ),
   vercel: <path d="M8 2.5 14.5 13.5h-13z" fill="#ededed" />,
+  // A GitHub Actions workflow: a run (play) inside a status ring.
+  workflow: (
+    <>
+      <circle cx="8" cy="8" r="6.2" fill="none" stroke="#2f81f7" strokeWidth={1.4} />
+      <path d="M6.6 5.4v5.2L10.9 8z" fill="#2f81f7" />
+    </>
+  ),
   nextjs: (
     <>
       <circle cx="8" cy="8" r="6.3" fill="#000" stroke="#ededed" strokeWidth={0.9} />
@@ -557,6 +564,7 @@ export type FolderStyle = { color: string; badge?: FolderBadge; badgeColor?: str
 /** Explorer folders: `public/` blue with a globe, `src/` green with `<>`, and a distinct colour per `src/` sub-folder. */
 export const FOLDERS = {
   github: { color: '#7d8fbf' },
+  workflows: { color: '#7d8fbf' },
   public: { color: '#4fb6ff', badge: 'globe', badgeColor: '#1565c0' },
   src: { color: '#8bd17c', badge: 'code', badgeColor: '#2e7d32' },
   works: { color: '#ef6b5b', badge: 'works', badgeColor: '#b3261e' },

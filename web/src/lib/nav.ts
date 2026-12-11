@@ -3,7 +3,7 @@ import type { Badge, Certification, Inline, Lang } from '@/lib/content/types'
 import { certificateHref } from '@/lib/certificates'
 import { splitGroups } from '@/lib/projectGroups'
 import { ui } from '@/lib/i18n/ui'
-import { REPO_FILES, repoFileHref, type RepoFileIcon } from '@/lib/repoFiles'
+import { REPO_FILES, repoFileHref, WORKFLOW_FILE, type RepoFileIcon } from '@/lib/repoFiles'
 import { sectionHref, type HomeSectionId } from '@/lib/sections'
 
 /** Icons a page can carry in the explorer, the tab strip and OPEN EDITORS. */
@@ -75,6 +75,8 @@ export type Nav = {
    * (the row and tab are named after the file that language shows).
    */
   readme: NavPage
+  /** `.github/workflows/deploy.yml`: the repo's real CI workflow, as a read-only code view with its live status. */
+  workflow: NavPage
 }
 
 export const PROFILE_URL = 'https://github.com/voanhduy1710'
@@ -223,6 +225,13 @@ export function buildNav(
       icon: 'markdown',
       fileName: PROFILE_README_FILES[lang],
     },
+    workflow: {
+      id: `file:${WORKFLOW_FILE.slug}`,
+      label: WORKFLOW_FILE.name,
+      href: repoFileHref(lang, WORKFLOW_FILE),
+      icon: WORKFLOW_FILE.icon,
+      fileName: WORKFLOW_FILE.name,
+    },
   }
 }
 
@@ -242,10 +251,10 @@ export function compareFileNames(a: string, b: string): number {
   return x < y ? -1 : x > y ? 1 : 0
 }
 
-/** Every page that can be opened as a tab, in explorer order. */
+/** Every page that can be opened as a tab: the home page first, then explorer order (the workflow last). */
 export function navPages(nav: Nav): NavPage[] {
   const certificates = nav.certifications.flatMap((c) => (c.page ? [c.page] : []))
-  return [nav.home, ...nav.projects, ...nav.analyses, ...certificates, nav.cv, nav.readme, ...nav.files]
+  return [nav.home, ...nav.projects, ...nav.analyses, ...certificates, nav.cv, nav.readme, ...nav.files, nav.workflow]
 }
 
 /** The page whose href is the given pathname (trailing slash ignored). */
@@ -255,7 +264,7 @@ export function findNavPage(nav: Nav, pathname: string): NavPage | undefined {
 }
 
 /** Explorer folders that start collapsed (`src/` and `My works` start open). */
-export const COLLAPSED_BY_DEFAULT: readonly string[] = ['bi', 'certifications']
+export const COLLAPSED_BY_DEFAULT: readonly string[] = ['github', 'bi', 'certifications']
 
 /**
  * Whether a folder is open: the user's toggle if there is one, else its default. `revealed` (the folder holds the

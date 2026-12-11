@@ -1,6 +1,6 @@
 /**
  * A tiny syntax tokenizer for the read-only code view: just enough colour for JSON (with comments), TypeScript and
- * ignore files. Not a parser; unknown text is passed through as `plain`, so every input character is kept.
+ * ignore files and YAML. Not a parser; unknown text is passed through as `plain`, so every input character is kept.
  */
 import type { RepoFileSyntax } from './repoFiles'
 
@@ -147,6 +147,63 @@ function tokenizeIgnore(s: string): Token[] {
   })
 }
 
+/** A `#` that starts a YAML comment: at the start of the line or after a space, outside quotes. */
+function yamlCommentStart(line: string): number {
+  let quote = ''
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]
+    if (quote) {
+      if (c === quote) quote = ''
+    } else if (c === '"' || c === "'") quote = c
+    else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) return i
+  }
+  return -1
+}
+
+/** A YAML value: quoted string, number, boolean / null, else plain (`${{ github.sha }}` stays plain). */
+function yamlValue(v: string): Token[] {
+  const trimmed = v.trim()
+  if (trimmed === '') return v ? [{ kind: 'plain', text: v }] : []
+  const lead = v.slice(0, v.length - v.trimStart().length)
+  const tail = v.slice(v.trimEnd().length)
+  const kind: TokenKind = /^(["']).*\1$/.test(trimmed)
+    ? 'string'
+    : /^-?\d+(\.\d+)?$/.test(trimmed)
+      ? 'number'
+      : /^(true|false|null|~)$/.test(trimmed)
+        ? 'literal'
+        : 'plain'
+  const out: Token[] = []
+  if (lead) out.push({ kind: 'plain', text: lead })
+  out.push({ kind, text: trimmed })
+  if (tail) out.push({ kind: 'plain', text: tail })
+  return out
+}
+
+/** YAML (GitHub Actions workflows): comments, `key:` names, list dashes, and scalar values. */
+function tokenizeYaml(s: string): Token[] {
+  return s.split('\n').flatMap((line, n): Token[] => {
+    const out: Token[] = n === 0 ? [] : [{ kind: 'plain', text: '\n' }]
+    const at = yamlCommentStart(line)
+    const code = at === -1 ? line : line.slice(0, at)
+    const m = code.match(/^(\s*)(- )?([A-Za-z0-9_.\/-]+)(:)(?=\s|$)(.*)$/)
+    if (m) {
+      const [, indent, dash, key, colon, rest] = m
+      if (indent) out.push({ kind: 'plain', text: indent })
+      if (dash) out.push({ kind: 'punct', text: dash })
+      out.push({ kind: 'key', text: key }, { kind: 'punct', text: colon }, ...yamlValue(rest))
+    } else {
+      const d = code.match(/^(\s*)(- )(.*)$/)
+      if (d) {
+        if (d[1]) out.push({ kind: 'plain', text: d[1] })
+        out.push({ kind: 'punct', text: d[2] }, ...yamlValue(d[3]))
+      } else if (code) out.push(...yamlValue(code))
+    }
+    if (at !== -1) out.push({ kind: 'comment', text: line.slice(at) })
+    return out
+  })
+}
+
 /** Splits a flat token list into lines; a token spanning newlines (block comment, template string) is cut at each one. */
 export function splitLines(tokens: Token[]): Token[][] {
   const lines: Token[][] = [[]]
@@ -162,6 +219,7 @@ export function splitLines(tokens: Token[]): Token[][] {
 
 /** The text as lines of coloured tokens. Joining every line's token texts with `\n` gives the input back. */
 export function tokenize(text: string, syntax: RepoFileSyntax): Token[][] {
-  const tokens = syntax === 'ignore' ? tokenizeIgnore(text) : tokenizeCode(text, syntax === 'ts')
+  const tokens =
+    syntax === 'ignore' ? tokenizeIgnore(text) : syntax === 'yaml' ? tokenizeYaml(text) : tokenizeCode(text, syntax === 'ts')
   return splitLines(tokens)
 }

@@ -132,8 +132,9 @@ describe('buildNav', () => {
   it('uses Vietnamese labels and /vi hrefs for vi, with the same language-neutral ids', () => {
     const en = navPages(buildNav('en', projects))
     const vi = navPages(buildNav('vi', projects))
-    // One home tab (shared by its sections), 3 projects, the CV, the README preview, 5 config files.
-    expect(vi).toHaveLength(11)
+    // One home tab (shared by its sections), 3 projects, the CV, the README preview, 5 config files, the workflow.
+    expect(vi).toHaveLength(12)
+    expect(vi.at(-1)).toMatchObject({ id: 'file:deploy.yml', label: 'deploy.yml', href: '/vi/files/deploy.yml', icon: 'workflow' })
     for (const f of vi) expect(f.href.startsWith('/vi')).toBe(true)
     expect(vi.map((f) => f.id)).toEqual(en.map((f) => f.id))
     expect(vi[0].label).toBe('Giới thiệu')
