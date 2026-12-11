@@ -1,5 +1,8 @@
 # Task list
 
+## 2026-12-11 — GitHub README language switch
+- GitHub README: restore EN / VN switch link (removed in 788a1b8)
+
 ## 2026-12-11 — Domain voanhduy1710.cv
 - ✅ Turn off auto renew on ola.cv
 - ✅ Configure voanhduy1710.cv in Vercel — domain + www redirect added, DNS records on ola.cv (A @ 216.198.79.1, CNAME www → Vercel); live, HTTP 200

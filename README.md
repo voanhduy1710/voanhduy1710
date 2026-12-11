@@ -1,3 +1,5 @@
+**English** | [Tiếng Việt](READMEVN.md)
+
 <!-- section: header -->
 
 <h1 align="center">Vo Anh Duy</h1>
