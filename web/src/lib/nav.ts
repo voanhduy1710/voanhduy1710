@@ -75,7 +75,7 @@ export type Nav = {
    * (the row and tab are named after the file that language shows).
    */
   readme: NavPage
-  /** `.github/workflows/deploy.yml`: the repo's real CI workflow, as a read-only code view with its live status. */
+  /** `.github/workflows/ci.yml`: the repo's real CI workflow, as a read-only code view with its live status. */
   workflow: NavPage
 }
 
