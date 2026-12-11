@@ -1,4 +1,4 @@
-[English](README.md) | **Tiếng Việt**
+[English](https://github.com/voanhduy1710) | **Tiếng Việt**
 
 <!-- section: header -->
 
