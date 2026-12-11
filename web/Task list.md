@@ -1,7 +1,7 @@
 # Task list
 
 ## 2026-12-11 — GitHub README language switch
-- GitHub README: restore EN / VN switch link (removed in 788a1b8)
+- ✅ GitHub README: restore EN / VN switch link (removed in 788a1b8) — top of README.md + READMEVN.md; commit a27db3b, deployed, /en/readme + /vi/readme show it
 
 ## 2026-12-11 — Domain voanhduy1710.cv
 - ✅ Turn off auto renew on ola.cv
