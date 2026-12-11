@@ -1,5 +1,8 @@
 # Task list
 
+## 2026-12-11 — READMEVN English link
+- ✅ READMEVN "English" link → https://github.com/voanhduy1710 (profile page, like the old link)
+
 ## 2026-12-11 — Rename workflow
 - ✅ Rename .github/workflows/deploy.yml → ci.yml (it checks, does not deploy); site sidebar + page updated, CI green as "ci"
 - ✅ Commit + push (3e38d62) + deploy to Vercel (content 3e38d62); /en + /vi/files/ci.yml live, badge "ci - passing"
