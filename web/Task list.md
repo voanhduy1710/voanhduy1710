@@ -1,5 +1,8 @@
 # Task list
 
+## 2026-12-11 — .github folder
+- Sidebar .github: not filler → opens workflows/deploy.yml, a "How this site is built" page (pipeline + last commit/deploy)
+
 ## 2026-12-11 — GitHub README language switch
 - ✅ GitHub README: restore EN / VN switch link (removed in 788a1b8) — top of README.md + READMEVN.md; commit a27db3b, deployed, /en/readme + /vi/readme show it
 

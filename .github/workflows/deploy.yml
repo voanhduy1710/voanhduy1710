@@ -1,0 +1,57 @@
+# Checks the portfolio site (voanhduy1710.cv) on every push: the same steps the live deploy runs before it uploads.
+# 1. Sync: pull this commit's README.md / READMEVN.md, CV PDFs, certificates and project READMEs from GitHub.
+# 2. Lint + test: ESLint and the Vitest suite (content parser, CV, explorer, proxy, sync).
+# 3. Build: prerender every page in English and Vietnamese with Next.js.
+# A green run means the commit is safe to ship; web/deploy_vercel.ps1 then deploys it to Vercel.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Sync, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Content comes from this exact commit, not whatever main is by the time the job runs.
+      CONTENT_REF: ${{ github.sha }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Sync content from GitHub
+        run: npm run sync
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npx next build

@@ -248,6 +248,7 @@ describe('syncContent with project READMEs', () => {
     put(profile, 'README.md', PROFILE)
     put(profile, 'READMEVN.md', '# Hồ sơ\n')
     put(profile, '.gitignore', '/x\n')
+    put(profile, '.github/workflows/deploy.yml', 'name: deploy\n')
     const result = await syncContent({ source: 'local', profilePath: profile, outDir: out, fetchImpl: fakeFetch(REPOS), warn: () => {} })
     expect(result.projectReadmes).toEqual([
       { slug: 'caro-app', images: 1, vi: false },
@@ -280,6 +281,7 @@ describe('syncContent with project READMEs', () => {
     put(profile, 'README.md', PROFILE)
     put(profile, 'READMEVN.md', '# Hồ sơ\n')
     put(profile, '.gitignore', '/x\n')
+    put(profile, '.github/workflows/deploy.yml', 'name: deploy\n')
     put(out, 'content/README.md', 'previous')
     const repos = { ...REPOS, 'o/Caro-app/main/': {} }
     await expect(
@@ -351,6 +353,7 @@ describe('Vietnamese READMEs (READMEVN.md next to README.md)', () => {
     put(profile, 'README.md', PROFILE)
     put(profile, 'READMEVN.md', '# Hồ sơ\n')
     put(profile, '.gitignore', '/x\n')
+    put(profile, '.github/workflows/deploy.yml', 'name: deploy\n')
     const result = await syncContent({ source: 'local', profilePath: profile, outDir: out, fetchImpl: fakeFetch(withVi), warn: () => {} })
     expect(result.projectReadmes.find((p) => p.slug === 'qanda')).toEqual({ slug: 'qanda', images: 2, vi: true })
     expect(readFileSync(join(out, 'content/project-readmes/qanda.vi.md'), 'utf8')).toBe(QANDA_VI)

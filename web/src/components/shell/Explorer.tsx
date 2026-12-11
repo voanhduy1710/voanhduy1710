@@ -308,7 +308,10 @@ function filterTree(nodes: TreeNode[], q: string): TreeNode[] {
   })
 }
 
-/** `voanhduy1710/`: public/ (home sections), src/ (My works, BI projects, Certifications), then the root files. */
+/**
+ * `voanhduy1710/`: .github/workflows/ (the CI workflow), public/ (home sections), src/ (My works, BI projects,
+ * Certifications), then the root files.
+ */
 export function treeOf(nav: Nav, labels: ExplorerLabels): TreeNode[] {
   const pageNode = (page: NavPage, key = page.id, label = page.label, first = true): TreeNode => ({ kind: 'page', key, label, page, first })
   const rootFiles = orderRootFiles<TreeNode>(
@@ -317,6 +320,13 @@ export function treeOf(nav: Nav, labels: ExplorerLabels): TreeNode[] {
     nav.files.map((f) => ({ name: f.label, item: pageNode(f) })),
   )
   return [
+    {
+      kind: 'folder',
+      key: 'github',
+      name: '.github',
+      folder: FOLDERS.github,
+      children: [{ kind: 'folder', key: 'workflows', name: 'workflows', folder: FOLDERS.workflows, children: [pageNode(nav.workflow)] }],
+    },
     {
       kind: 'folder',
       key: 'public',
@@ -429,7 +439,6 @@ function Tree({ lang, nav, labels }: { lang: Lang; nav: Nav; labels: ExplorerLab
 
   return (
     <div className="flex flex-col">
-      {!filtering && <Folder name=".github" folder={FOLDERS.github} depth={0} open={false} dim />}
       {nodes.map((n) => render(n, 0))}
     </div>
   )

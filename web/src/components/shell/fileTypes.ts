@@ -10,6 +10,7 @@ const BY_EXTENSION: Record<string, FileType> = {
   tsx: { languageMode: 'TypeScript JSX', braces: true },
   md: { languageMode: 'Markdown', braces: false },
   json: { languageMode: 'JSON', braces: true },
+  yml: { languageMode: 'YAML', braces: false },
   pdf: { languageMode: 'PDF', braces: false },
 }
 

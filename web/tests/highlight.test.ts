@@ -143,3 +143,28 @@ describe('tokenize: ignore files', () => {
     expect(tokenize('foo#bar', 'ignore')).toEqual([[{ kind: 'plain', text: 'foo#bar' }]])
   })
 })
+
+describe('tokenize yaml', () => {
+  const kinds = (text: string) => tokenize(text, 'yaml').map((line) => line.filter((t) => t.text.trim()).map((t) => [t.kind, t.text]))
+
+  it('colours comments, keys, list dashes and scalar values', () => {
+    expect(kinds('# CI\nname: deploy\non:\n  push:\n    branches: [main]')).toEqual([
+      [['comment', '# CI']],
+      [['key', 'name'], ['punct', ':'], ['plain', 'deploy']],
+      [['key', 'on'], ['punct', ':']],
+      [['key', 'push'], ['punct', ':']],
+      [['key', 'branches'], ['punct', ':'], ['plain', '[main]']],
+    ])
+    expect(kinds("      - name: Check out\n        timeout-minutes: 20\n        x: 'a # b' # note\n        cache: true")).toEqual([
+      [['punct', '- '], ['key', 'name'], ['punct', ':'], ['plain', 'Check out']],
+      [['key', 'timeout-minutes'], ['punct', ':'], ['number', '20']],
+      [['key', 'x'], ['punct', ':'], ['string', "'a # b'"], ['comment', '# note']],
+      [['key', 'cache'], ['punct', ':'], ['literal', 'true']],
+    ])
+  })
+
+  it('keeps every character', () => {
+    const text = "on:\n  push:\n\n# c\n  - run: npm ci  # x\n  env: ${{ github.sha }}\n"
+    expect(tokenize(text, 'yaml').map((l) => l.map((t) => t.text).join('')).join('\n')).toBe(text)
+  })
+})

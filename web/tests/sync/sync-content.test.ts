@@ -47,6 +47,9 @@ const IN_PUBLIC = [
 const ASSETS = [...IN_PUBLIC, ...COPIED]
 /** The profile repo's root .gitignore: always copied, to `content/repo-files/gitignore`. */
 const GITIGNORE = '# root ignore\n/web/.next/\n'
+/** The profile repo's CI workflow: always copied, to `content/repo-files/deploy.yml`. */
+const WORKFLOW = 'name: deploy\n'
+const WORKFLOW_PATH = '.github/workflows/deploy.yml'
 
 /** Files of the voanhduy1710/Certifications repo: № 1 (completed) and № 2 (in progress) have a PDF, № 3 has none. */
 const CERT_FILES: Record<string, string> = {
@@ -113,6 +116,7 @@ async function profileFixture(skip: string[] = []): Promise<string> {
   put(p, 'README.md', README)
   put(p, 'READMEVN.md', READMEVN)
   if (!skip.includes('.gitignore')) put(p, '.gitignore', GITIGNORE)
+  if (!skip.includes(WORKFLOW_PATH)) put(p, WORKFLOW_PATH, WORKFLOW)
   for (const a of ASSETS) if (!skip.includes(a)) put(p, a, `bytes of ${a}`)
   return p
 }
@@ -126,7 +130,7 @@ async function siteFixture(skip: string[] = []): Promise<string> {
 
 /** Fake fetch serving the fixture files by raw URL; `status` overrides the reply for given README-relative paths. */
 function fakeFetch(urls: string[], status: Record<string, number> = {}): typeof fetch {
-  const files: Record<string, string> = { 'README.md': README, 'READMEVN.md': READMEVN, '.gitignore': GITIGNORE }
+  const files: Record<string, string> = { 'README.md': README, 'READMEVN.md': READMEVN, '.gitignore': GITIGNORE, [WORKFLOW_PATH]: WORKFLOW }
   for (const a of ASSETS) files[a] = `bytes of ${a}`
   return (async (input: string | URL | Request) => {
     const url = String(input)
@@ -157,8 +161,8 @@ describe('syncContent', () => {
       expect(readFileSync(join(out, 'public/content', a), 'utf8')).toBe(`bytes of ${a}`)
     }
     expect(readFileSync(join(out, 'content/repo-files/gitignore'), 'utf8')).toBe(GITIGNORE)
-    expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', ...COPIED].sort())
-    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'repo-files/gitignore'])
+    expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', WORKFLOW_PATH, ...COPIED].sort())
+    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'repo-files/deploy.yml', 'repo-files/gitignore'])
     // nothing else is written: no web/public asset, no absolute-URL "asset", no staging leftovers
     expect(listTree(join(out, 'public')).sort()).toEqual(
       [...COPIED.map((a) => `content/${a}`), 'content/certificates/1.pdf', 'content/certificates/2.pdf'].sort(),
@@ -301,11 +305,12 @@ describe('syncContent', () => {
         `${GITHUB_RAW_BASE}README.md`,
         `${GITHUB_RAW_BASE}READMEVN.md`,
         `${GITHUB_RAW_BASE}.gitignore`,
+        `${GITHUB_RAW_BASE}${WORKFLOW_PATH}`,
         'https://raw.githubusercontent.com/voanhduy1710/voanhduy1710/main/CV_Vo%20Anh%20Duy_EN.pdf',
         `${GITHUB_RAW_BASE}CV_Vo%20Anh%20Duy_VN.pdf`,
       ].sort(),
     )
-    expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', ...COPIED].sort())
+    expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', WORKFLOW_PATH, ...COPIED].sort())
     expect(readFileSync(join(out, 'content/repo-files/gitignore'), 'utf8')).toBe(GITIGNORE)
     expect(readFileSync(join(out, 'public/content/CV_Vo Anh Duy_EN.pdf'), 'utf8')).toBe(
       'bytes of CV_Vo Anh Duy_EN.pdf',
@@ -322,7 +327,7 @@ describe('syncContent', () => {
     const base = `https://raw.githubusercontent.com/voanhduy1710/voanhduy1710/${sha}/`
     expect(githubRawBase(sha)).toBe(base)
     expect(urls.sort()).toEqual(
-      ['README.md', 'READMEVN.md', '.gitignore', 'CV_Vo%20Anh%20Duy_EN.pdf', 'CV_Vo%20Anh%20Duy_VN.pdf'].map((f) => base + f).sort(),
+      ['README.md', 'READMEVN.md', '.gitignore', WORKFLOW_PATH, 'CV_Vo%20Anh%20Duy_EN.pdf', 'CV_Vo%20Anh%20Duy_VN.pdf'].map((f) => base + f).sort(),
     )
   })
 
