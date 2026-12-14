@@ -69,7 +69,7 @@ export default function AuthDialog({ lang, kind, onClose }: { lang: Lang; kind: 
 
 const input =
   'mt-[0.2rem] w-full rounded-[2px] border border-[#3c3c3c] bg-[#3c3c3c] px-[0.45rem] py-[0.3rem] text-vsc-heading outline-none placeholder:text-[#8b8b8b] focus:border-vsc-accent'
-const primary = 'rounded-[2px] bg-vsc-accent px-[0.8rem] py-[0.3rem] text-white hover:bg-[#026ec1] disabled:opacity-60'
+const primary = 'rounded-[2px] bg-vsc-accent px-[0.8rem] py-[0.3rem] text-vsc-accent-text hover:bg-[#026ec1] disabled:opacity-60'
 const secondary = 'rounded-[2px] bg-[#3a3d41] px-[0.8rem] py-[0.3rem] text-white hover:bg-[#45494e]'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

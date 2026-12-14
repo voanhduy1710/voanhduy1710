@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, JetBrains_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { IdeBoot } from '@/components/shell/IdeBoot'
 import { SidebarWidthBoot } from '@/components/shell/SidebarWidthBoot'
@@ -13,9 +13,12 @@ import { buildPreloadPlan } from '@/lib/preload/plan'
 import { withAnalyses } from '@/lib/projectAnalyses'
 import { readmeCoverUrl } from '@/lib/projectReadmeManifest'
 import '../globals.css'
+import '../ide-themes.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin', 'vietnamese'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin', 'vietnamese'] })
+// The PyCharm look's code font: not preloaded, so only visitors who pick PyCharm download it.
+const jetbrainsMono = JetBrains_Mono({ variable: '--font-jetbrains-mono', subsets: ['latin', 'vietnamese'], preload: false })
 
 // `dynamicParams = false` is rejected while `cacheComponents` is on; unknown langs get notFound() instead.
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }))
@@ -43,7 +46,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   const preload = buildPreloadPlan(nav, (key) => covers.get(key) ?? (key.includes('/') ? undefined : readmeCoverUrl(key)))
   return (
     // suppressHydrationWarning: the explorer-width boot script (SidebarWidthBoot) may set a style on <html> before hydration.
-    <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
+    <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} antialiased`} suppressHydrationWarning>
       <body className="font-sans">
         <SidebarWidthBoot />
         <IdeBoot />

@@ -1,0 +1,193 @@
+/*
+ * The four non-VS Code looks the File menu switches to (`<html data-ide>`, see lib/ide.ts). VS Code is the default
+ * palette in globals.css and has no rules here. Screen only, so printing (and the printed CV) never changes.
+ * Unlayered on purpose: these rules beat Tailwind's utilities layer.
+ */
+@media screen {
+  [data-ide='cursor'] {
+    --vsc-titlebar: #141414;
+    --vsc-activitybar: #141414;
+    --vsc-sidebar: #141414;
+    --vsc-editor: #181818;
+    --vsc-tab-inactive: #141414;
+    --vsc-tab-active: #181818;
+    --vsc-statusbar: #141414;
+    --vsc-border: #262626;
+    --vsc-hover: #232323;
+    --vsc-selection: #2e2e2e;
+    --vsc-accent: #81a1c1;
+    --vsc-focus: #81a1c1;
+    --vsc-remote-hover: #93b0cc;
+    --vsc-menu: #1b1b1b;
+    --vsc-menu-border: #333333;
+    --vsc-tooltip: #1b1b1b;
+    --vsc-link: #88c0d0;
+    --vsc-active-file: #88c0d0;
+    --vsc-guide-active: #2e2e2e;
+  }
+
+  [data-ide='antigravity'] {
+    --vsc-titlebar: #11151c;
+    --vsc-activitybar: #11151c;
+    --vsc-sidebar: #141922;
+    --vsc-editor: #181e29;
+    --vsc-tab-inactive: #11151c;
+    --vsc-tab-active: #181e29;
+    --vsc-statusbar: #11151c;
+    --vsc-border: #252d3b;
+    --vsc-hover: #1f2735;
+    --vsc-selection: #2a3446;
+    --vsc-accent: #4c8df6;
+    --vsc-focus: #4c8df6;
+    --vsc-remote-hover: #6aa0f8;
+    --vsc-menu: #171d27;
+    --vsc-menu-border: #323c4f;
+    --vsc-tooltip: #171d27;
+    --vsc-input: #1f2735;
+    --vsc-input-border: #323c4f;
+    --vsc-link: #8ab4f8;
+    --vsc-active-file: #8ab4f8;
+    --vsc-guide-active: #2a3446;
+  }
+
+  /* JetBrains New UI dark. */
+  [data-ide='pycharm'] {
+    --vsc-titlebar: #2b2d30;
+    --vsc-activitybar: #2b2d30;
+    --vsc-sidebar: #2b2d30;
+    --vsc-editor: #1e1f22;
+    --vsc-tab-inactive: #1e1f22;
+    --vsc-tab-active: #1e1f22;
+    --vsc-statusbar: #2b2d30;
+    --vsc-border: #1e1f22;
+    --vsc-hover: #393b40;
+    --vsc-selection: #2e436e;
+    --vsc-accent: #3574f0;
+    --vsc-focus: #3574f0;
+    --vsc-text: #dfe1e5;
+    --vsc-muted: #9da0a8;
+    --vsc-menu: #2b2d30;
+    --vsc-menu-border: #43454a;
+    --vsc-tooltip: #2b2d30;
+    --vsc-input: #1e1f22;
+    --vsc-input-border: #43454a;
+    --vsc-link: #6b9bfa;
+    --vsc-active-file: #6b9bfa;
+    --vsc-tab-text: #9da0a8;
+    --vsc-status-text: #9da0a8;
+    --vsc-guide-active: #393b40;
+    --ide-font-ui: Inter, 'Segoe UI', system-ui, -apple-system, var(--font-geist-sans), sans-serif;
+    --ide-font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', Consolas, ui-monospace, monospace;
+    /* 42px title bar, 42px tool-window strip with 18px icons. */
+    --ui-titlebar: 2.1875rem;
+    --ui-activity: 2.1875rem;
+    --ui-activity-icon: 0.9375rem;
+  }
+
+  /* Orca: near-black agent workspace with a light accent, so text on the accent turns black. */
+  [data-ide='orca'] {
+    --vsc-titlebar: #0a0a0a;
+    --vsc-activitybar: #0f0f10;
+    --vsc-sidebar: #0f0f10;
+    --vsc-editor: #0a0a0a;
+    --vsc-tab-inactive: #0f0f10;
+    --vsc-tab-active: #0a0a0a;
+    --vsc-statusbar: #0f0f10;
+    --vsc-border: #242427;
+    --vsc-hover: #1a1a1d;
+    --vsc-selection: #222226;
+    --vsc-accent: #e5e5e5;
+    --vsc-accent-text: #000000;
+    --vsc-focus: #a1a1aa;
+    --vsc-remote-hover: #ffffff;
+    --vsc-text: #d4d4d8;
+    --vsc-muted: #8b8b93;
+    --vsc-menu: #141416;
+    --vsc-menu-border: #2e2e33;
+    --vsc-tooltip: #141416;
+    --vsc-input: #141416;
+    --vsc-input-border: #2e2e33;
+    --vsc-link: #7dd3fc;
+    --vsc-active-file: #7dd3fc;
+    --vsc-guide-active: #222226;
+  }
+
+  /* The home tiles' vignette fades into the editor colour of the look. */
+  [data-ide]:not([data-ide='vscode']) .tile-vignette {
+    background: radial-gradient(
+      ellipse 42% 38% at 33% 54%,
+      color-mix(in srgb, var(--vsc-editor) 88%, transparent) 0%,
+      color-mix(in srgb, var(--vsc-editor) 40%, transparent) 60%,
+      transparent 100%
+    );
+  }
+
+  /* IDE-only chrome (title-bar widgets, the Orca workspace card): hidden unless its IDE is active. */
+  .ide-only {
+    display: none;
+  }
+  [data-ide='antigravity'] .ide-only.antigravity,
+  [data-ide='pycharm'] .ide-only.pycharm,
+  [data-ide='orca'] .ide-only.orca {
+    display: flex;
+  }
+  /* Title-bar widgets stay off phones, where the menu row is hidden too. */
+  @media (max-width: 767.98px) {
+    :root .ide-only.ide-wide {
+      display: none;
+    }
+  }
+
+  /* PyCharm and Orca have no remote button; PyCharm tabs are borderless with a thick underline; Orca marks none. */
+  [data-ide='pycharm'] .ide-remote,
+  [data-ide='orca'] .ide-remote {
+    display: none;
+  }
+  [data-ide='pycharm'] .ide-tab {
+    border-right-width: 0;
+  }
+  [data-ide='pycharm'] .ide-tab-mark {
+    top: auto;
+    bottom: 0;
+    height: 3px;
+  }
+  [data-ide='orca'] .ide-tab-mark {
+    display: none;
+  }
+
+  /* PyCharm's tool-window strip: the active item is a filled accent square. */
+  [data-ide='pycharm'] .ide-activity-mark {
+    inset: 0.26rem;
+    z-index: -1;
+    width: auto;
+    border-radius: 6px;
+    background: var(--vsc-accent);
+  }
+
+  /* PyCharm and Orca sidebar headers are sentence case and bold. */
+  [data-ide='pycharm'] .ide-explorer-title,
+  [data-ide='orca'] .ide-explorer-title {
+    padding-left: 0.73rem;
+    font-size: var(--ui-text);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--vsc-heading);
+  }
+}
+
+/*
+ * Cursor and Orca put the activity icons in a row on top of the sidebar (desktop). Phones keep the left bar, which is
+ * how the sidebar opens there.
+ */
+.ide-top-only {
+  display: none;
+}
+@media screen and (min-width: 768px) {
+  :is([data-ide='cursor'], [data-ide='orca']) .ide-left-only {
+    display: none;
+  }
+  :is([data-ide='cursor'], [data-ide='orca']) .ide-top-only {
+    display: flex;
+  }
+}

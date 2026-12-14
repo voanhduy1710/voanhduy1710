@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { IDE_IDS, IDE_PROFILES, type MenuEntry } from '@/lib/ide'
+import { IDE_IDS, IDE_PROFILES, menuBarLabels, type MenuEntry } from '@/lib/ide'
 import { useIde } from './IdeState'
 
 const itemClass =
@@ -20,7 +20,7 @@ export function MenuBar({ labels }: { labels: readonly string[] }) {
   const menuRef = useRef<HTMLDivElement>(null)
   const topRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const names = profile.menuLabels ? [labels[0], ...profile.menuLabels] : labels
+  const names = menuBarLabels(profile, labels)
   const count = names.length
 
   useEffect(() => {

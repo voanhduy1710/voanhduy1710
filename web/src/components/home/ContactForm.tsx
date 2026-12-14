@@ -162,7 +162,7 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center rounded bg-vsc-accent px-5 py-2 text-sm font-medium text-white hover:bg-[#1f8ad2] disabled:opacity-60"
+          className="inline-flex items-center rounded bg-vsc-accent px-5 py-2 text-sm font-medium text-vsc-accent-text hover:bg-[#1f8ad2] disabled:opacity-60"
         >
           {sending ? labels.sending : labels.send}
         </button>

@@ -149,6 +149,11 @@ export type UiKey =
   | 'cvColourSaved'
   | 'cvColourSaveError'
   | 'cvColourNote'
+  | 'ideCurrentFile'
+  | 'ideAgentManager'
+  | 'ideRun'
+  | 'ideDebug'
+  | 'ideAgentWorking'
 
 /** Every label is a string, except the title bar's menu row, which is a list of menu names. */
 export type UiStrings = Record<Exclude<UiKey, 'menuBar'>, string> & { menuBar: readonly string[] }
@@ -303,6 +308,11 @@ const STRINGS: Record<Lang, UiStrings> = {
     cvColourSaved: 'Saved to your account.',
     cvColourSaveError: 'Applied here, but could not be saved to your account.',
     cvColourNote: 'Only you see this colour; visitors see Pine. Print / Save as PDF uses it.',
+    ideCurrentFile: 'Current File',
+    ideAgentManager: 'Open Agent Manager',
+    ideRun: 'Run',
+    ideDebug: 'Debug',
+    ideAgentWorking: '1 agent working',
   },
   vi: {
     explorer: 'Trình duyệt tệp',
@@ -452,6 +462,11 @@ const STRINGS: Record<Lang, UiStrings> = {
     cvColourSaved: 'Đã lưu vào tài khoản.',
     cvColourSaveError: 'Đã áp dụng ở đây nhưng chưa lưu được vào tài khoản.',
     cvColourNote: 'Chỉ bạn thấy màu này; khách xem thấy màu Pine. In / Lưu thành PDF sẽ dùng màu này.',
+    ideCurrentFile: 'Tệp hiện tại',
+    ideAgentManager: 'Mở Agent Manager',
+    ideRun: 'Chạy',
+    ideDebug: 'Gỡ lỗi',
+    ideAgentWorking: '1 agent đang chạy',
   },
 }
 

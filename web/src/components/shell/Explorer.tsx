@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation'
 import { Fragment, useRef, useState, type ReactNode } from 'react'
 import type { Lang } from '@/lib/content/types'
 import { findNavPage, isFolderOpen, orderRootFiles, type Nav, type NavPage, type NavSection } from '@/lib/nav'
-import { ChevronIcon, CloseIcon, FOLDERS, FolderIcon, MoreIcon, PageIcon, type FolderStyle } from './icons'
+import { ChevronDownIcon, ChevronIcon, CloseIcon, FOLDERS, FolderIcon, MoreIcon, PageIcon, type FolderStyle } from './icons'
 import { LangSwitch } from './LangSwitch'
+import { useIde } from './IdeState'
 import { intentHandlers } from './PreloadScheduler'
 import { SectionLink } from './SectionLink'
 import { useActiveSection } from './sectionScroll'
@@ -33,6 +34,8 @@ export type ExplorerLabels = {
   folderBi: string
   folderCertifications: string
   resizeExplorer: string
+  /** Orca's workspace card: "1 agent working". */
+  agentWorking: string
 }
 
 /** Left padding of a tree row: 12px + 18px per level (rem at the 120% root). */
@@ -464,9 +467,26 @@ function SearchBox({ placeholder }: { placeholder: string }) {
   )
 }
 
-/** VS Code-style explorer, with the EN | VI switch in its header. Sidebar on desktop, slide-out panel on mobile. */
-export function Explorer({ lang, nav, labels, rootName }: { lang: Lang; nav: Nav; labels: ExplorerLabels; rootName: string }) {
+/**
+ * VS Code-style explorer, with the EN | VI switch in its header. Sidebar on desktop, slide-out panel on mobile.
+ * `top` is the activity row the Cursor and Orca looks show above the header (desktop). The header follows the
+ * active look (Project in PyCharm, Workspaces in Orca, which also shows its one workspace card).
+ */
+export function Explorer({
+  lang,
+  nav,
+  labels,
+  rootName,
+  top,
+}: {
+  lang: Lang
+  nav: Nav
+  labels: ExplorerLabels
+  rootName: string
+  top?: ReactNode
+}) {
   const { desktopOpen, mobileOpen, closeMobile, view } = useSidebar()
+  const { ide, profile } = useIde()
   const asideRef = useRef<HTMLElement>(null)
   return (
     <>
@@ -482,13 +502,24 @@ export function Explorer({ lang, nav, labels, rootName }: { lang: Lang; nav: Nav
           mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%+var(--ui-activity))] max-md:invisible'
         } ${desktopOpen ? 'md:flex' : 'md:hidden'} flex shrink-0 flex-col select-none print:hidden`}
       >
-        <h2 className="flex h-(--ui-titlebar) shrink-0 items-center justify-between pr-[0.62rem] pl-[1.04rem] text-(length:--ui-text-sm) font-normal tracking-[0.06em] text-vsc-icon uppercase">
-          <span className="truncate">{labels.title}</span>
+        {top}
+        <h2 className="ide-explorer-title flex h-(--ui-titlebar) shrink-0 items-center justify-between pr-[0.62rem] pl-[1.04rem] text-(length:--ui-text-sm) font-normal tracking-[0.06em] text-vsc-icon uppercase">
+          <span className="flex min-w-0 items-center gap-[0.2rem]">
+            <span className="truncate">{profile.explorerTitle ?? labels.title}</span>
+            {ide === 'pycharm' && <ChevronDownIcon aria-hidden className="size-[0.73rem] shrink-0" />}
+          </span>
           <span className="flex shrink-0 items-center gap-[0.42rem] tracking-normal normal-case">
             <LangSwitch lang={lang} switchToEn={labels.switchToEn} switchToVi={labels.switchToVi} />
             <MoreIcon aria-hidden className="size-(--ui-icon)" />
           </span>
         </h2>
+        <div aria-hidden className="ide-only orca shrink-0 flex-col px-[0.42rem] pb-[0.52rem]">
+          <div className="rounded-[8px] border border-vsc-border bg-vsc-selection px-[0.52rem] py-[0.42rem] text-vsc-heading">
+            <span className="mr-[0.36rem] inline-block size-[0.36rem] rounded-full bg-[#4ade80]" />
+            {rootName}
+            <small className="mt-[0.1rem] block text-(length:--ui-text-sm) text-vsc-muted">main · {labels.agentWorking}</small>
+          </div>
+        </div>
         {view === 'search' && <SearchBox placeholder={labels.searchPlaceholder} />}
         <div className="flex min-h-0 flex-1 flex-col">
           <Panel title={labels.openEditors} defaultOpen={false}>

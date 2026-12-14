@@ -78,6 +78,11 @@ export const IDE_PROFILES: Record<IdeId, IdeProfile> = {
 
 export const IDE_STORAGE_KEY = 'ide'
 
+/** The menu row's top-level names: the localized VS Code ones, or the IDE's own after the localized File. */
+export function menuBarLabels(profile: IdeProfile, localized: readonly string[]): readonly string[] {
+  return profile.menuLabels ? [localized[0], ...profile.menuLabels] : localized
+}
+
 export function parseIde(value: unknown): IdeId {
   return IDE_IDS.find((id) => id === value) ?? 'vscode'
 }

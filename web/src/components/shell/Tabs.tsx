@@ -35,11 +35,11 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
               key={page.id}
               data-tab={page.id}
               {...middleClickClose(page.id)}
-              className={`group relative flex shrink-0 items-center border-r border-vsc-border text-(length:--ui-text) ${
+              className={`ide-tab group relative flex shrink-0 items-center border-r border-vsc-border text-(length:--ui-text) ${
                 active ? 'bg-vsc-tab-active text-white' : 'text-vsc-tab-text hover:text-vsc-text'
               }`}
             >
-              {active && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-vsc-accent" />}
+              {active && <span aria-hidden className="ide-tab-mark absolute inset-x-0 top-0 h-px bg-vsc-accent" />}
               <Link
                 href={page.href}
                 aria-current={active ? 'page' : undefined}

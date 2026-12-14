@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { IDE_BOOT, IDE_IDS, IDE_PROFILES, parseIde } from '@/lib/ide'
+import { IDE_BOOT, IDE_IDS, IDE_PROFILES, menuBarLabels, parseIde } from '@/lib/ide'
+import { ui } from '@/lib/i18n/ui'
 
 const run = (storage: unknown, document: unknown) => new Function('localStorage', 'document', IDE_BOOT)(storage, document)
 
@@ -23,6 +24,23 @@ describe('IDE profiles', () => {
     expect(IDE_PROFILES.pycharm.menuLabels).toEqual(['Edit', 'View', 'Navigate', 'Code', 'Refactor', 'Run', 'Tools', 'Window', 'Help'])
     expect(IDE_PROFILES.pycharm.explorerTitle).toBe('Project')
     expect(IDE_PROFILES.orca.explorerTitle).toBe('Workspaces')
+  })
+})
+
+describe('menuBarLabels', () => {
+  it('gives PyCharm its ten top-level menus, File first', () => {
+    expect(menuBarLabels(IDE_PROFILES.pycharm, ui('en').menuBar)).toEqual([
+      'File', 'Edit', 'View', 'Navigate', 'Code', 'Refactor', 'Run', 'Tools', 'Window', 'Help',
+    ])
+  })
+  it('keeps the localized names for VS Code and the localized File for the others', () => {
+    expect(menuBarLabels(IDE_PROFILES.vscode, ui('vi').menuBar)).toEqual(ui('vi').menuBar)
+    expect(menuBarLabels(IDE_PROFILES.orca, ui('vi').menuBar)[0]).toBe(ui('vi').menuBar[0])
+  })
+  it('names the sidebar Project in PyCharm and Workspaces in Orca', () => {
+    expect(IDE_PROFILES.pycharm.explorerTitle).toBe('Project')
+    expect(IDE_PROFILES.orca.explorerTitle).toBe('Workspaces')
+    expect(IDE_PROFILES.vscode.explorerTitle).toBeUndefined()
   })
 })
 

@@ -38,7 +38,7 @@ export function CertificateView({
               {labels.openOriginal} ↗
             </a>
           )}
-          <a href={pdfUrl} download={fileName} className={`${button} bg-vsc-accent text-white hover:bg-[#1f8ad2]`}>
+          <a href={pdfUrl} download={fileName} className={`${button} bg-vsc-accent text-vsc-accent-text hover:bg-[#1f8ad2]`}>
             {labels.downloadPdf}
           </a>
         </span>

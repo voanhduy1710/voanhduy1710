@@ -62,7 +62,7 @@ export function LangSwitch({
         <span
           key={l}
           aria-hidden
-          className={`px-[0.42rem] py-[0.1rem] uppercase ${l === lang ? 'bg-vsc-accent text-white' : 'text-[#9d9d9d]'}`}
+          className={`px-[0.42rem] py-[0.1rem] uppercase ${l === lang ? 'bg-vsc-accent text-vsc-accent-text' : 'text-[#9d9d9d]'}`}
         >
           {l}
         </span>
