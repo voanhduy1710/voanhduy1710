@@ -77,3 +77,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## IDE logos (`web/public/logos/ide/`)
+
+The names and logos of Claude, Cursor, Antigravity, PyCharm and Orca are trademarks of their owners and are used
+only to identify those products. Sources: `claude.svg`, `cursor.svg`, `antigravity.svg` from
+[@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) (MIT; `cursor.svg` recoloured for a dark
+background); `pycharm.svg` from the JetBrains brand assets; `orca.svg` from
+[stablyai/orca](https://github.com/stablyai/orca).

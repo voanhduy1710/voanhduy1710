@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
+import { IdeBoot } from '@/components/shell/IdeBoot'
 import { SidebarWidthBoot } from '@/components/shell/SidebarWidthBoot'
 import { Shell } from '@/components/shell/Shell'
 import { loadCertificateNumbers } from '@/lib/certificateManifest'
@@ -45,6 +46,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
     <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
       <body className="font-sans">
         <SidebarWidthBoot />
+        <IdeBoot />
         <Shell lang={lang} nav={nav} header={content.header} cvHref={content.cvHref[lang]} preload={preload}>
           {children}
         </Shell>
