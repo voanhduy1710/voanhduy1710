@@ -146,7 +146,7 @@ describe('POST /api/chat', () => {
     expect(await res.text()).toBe('Duy builds data platforms.')
     expect(spy).toHaveBeenCalledTimes(1)
     const [url, init] = spy.mock.calls[0] as [string, RequestInit]
-    expect(String(url)).toContain('gemini-3.8-flash:streamGenerateContent')
+    expect(String(url)).toContain('gemini-3.5-flash-lite:streamGenerateContent')
     expect(String(url)).not.toContain(KEY)
     expect(new Headers(init.headers).get('x-goog-api-key')).toBe(KEY)
     expect(String(init.body)).not.toContain(KEY)
@@ -159,6 +159,19 @@ describe('POST /api/chat', () => {
     const ip = '203.0.113.77'
     for (let i = 0; i < 10; i++) expect((await POST(request(ask(), { ip }))).status).toBe(502)
     expect((await POST(request(ask(), { ip }))).status).toBe(429)
+  })
+
+  it('asks for the least thinking each model accepts', async () => {
+    const level = async () => {
+      const upstream = vi.fn(async () => new Response(sse(['ok']), { headers: { 'Content-Type': 'text/event-stream' } }))
+      vi.stubGlobal('fetch', upstream)
+      await (await POST(request(ask()))).text()
+      const [, init] = upstream.mock.calls[0] as unknown as [string, RequestInit]
+      return JSON.parse(String(init.body)).generationConfig.thinkingConfig.thinkingLevel
+    }
+    expect(await level()).toBe('minimal')
+    vi.stubEnv('GEMINI_MODEL', 'gemini-3.8-flash') // rejects "minimal" with a 400
+    expect(await level()).toBe('low')
   })
 
   it('GEMINI_MODEL overrides the model', async () => {
