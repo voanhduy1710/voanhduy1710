@@ -6,6 +6,7 @@ import type { PreloadTier } from '@/lib/preload/plan'
 import { ActivityBar } from './ActivityBar'
 import { activityLinks } from './activityLinks'
 import { Explorer } from './Explorer'
+import { IdeProvider } from './IdeState'
 import { PreloadScheduler } from './PreloadScheduler'
 import { ReadingPositionRestore } from './ReadingPositionRestore'
 import { SidebarProvider } from './SidebarState'
@@ -33,6 +34,7 @@ export function Shell({
 }) {
   const t = ui(lang)
   return (
+    <IdeProvider>
     <SidebarProvider>
       <div className="flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
         <TitleBar
@@ -117,5 +119,6 @@ export function Shell({
         <StatusBar nav={nav} labels={{ spaces: t.spaces, noProblems: t.noProblems, goLive: t.goLive }} />
       </div>
     </SidebarProvider>
+    </IdeProvider>
   )
 }
