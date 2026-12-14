@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import type { Nav } from '@/lib/nav'
+import { ClaudeButton } from './ChatPanel'
 import { CloseIcon, MoreIcon, OpenChangesIcon, PageIcon, SplitEditorIcon } from './icons'
 import { useOpenTabs } from './useOpenTabs'
 
 const action = 'flex size-[1.35rem] items-center justify-center rounded-[5px] hover:bg-vsc-hover'
 
-export type TabsLabels = { openEditors: string; closeTab: string; openChanges: string; splitEditor: string; moreActions: string }
+export type TabsLabels = { openEditors: string; closeTab: string; openChanges: string; splitEditor: string; moreActions: string; chat: string }
 
 /**
  * Editor tabs: navigating to a page opens its tab (once) and the active tab follows the URL.
@@ -63,8 +64,10 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
           )
         })}
       </nav>
-      {/* Decorative editor actions, as in VS Code's tab strip. */}
-      <div aria-hidden className="hidden shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-vsc-icon sm:flex">
+      {/* Editor actions: the Claude chat button (phones too), then decorative ones as in VS Code's tab strip. */}
+      <div className="flex shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-vsc-icon">
+        <ClaudeButton label={labels.chat} />
+        <span aria-hidden className="hidden items-center gap-[0.2rem] sm:flex">
         <span title={labels.openChanges} className={action}>
           <OpenChangesIcon className="size-(--ui-icon)" />
         </span>
@@ -73,6 +76,7 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
         </span>
         <span title={labels.moreActions} className={action}>
           <MoreIcon className="size-(--ui-icon)" />
+        </span>
         </span>
       </div>
     </div>

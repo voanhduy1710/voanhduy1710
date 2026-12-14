@@ -5,6 +5,8 @@ import type { Nav } from '@/lib/nav'
 import type { PreloadTier } from '@/lib/preload/plan'
 import { ActivityBar, type ActivityLabels } from './ActivityBar'
 import { activityLinks } from './activityLinks'
+import { ChatPanel } from './ChatPanel'
+import { ChatProvider } from './ChatState'
 import { Explorer } from './Explorer'
 import { IdeProvider } from './IdeState'
 import { PreloadScheduler } from './PreloadScheduler'
@@ -52,6 +54,7 @@ export function Shell({
   return (
     <IdeProvider>
     <SidebarProvider>
+    <ChatProvider>
       <div className="flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
         <TitleBar
           name={header.name}
@@ -108,6 +111,7 @@ export function Shell({
                 openChanges: t.openChanges,
                 splitEditor: t.splitEditor,
                 moreActions: t.moreActions,
+                chat: t.chatOpen,
               }}
             />
             <div className="relative min-h-0 flex-1 print:block">
@@ -118,10 +122,12 @@ export function Shell({
               <ReadingPositionRestore />
             </div>
           </div>
+          <ChatPanel lang={lang} />
         </div>
         <PreloadScheduler tiers={preload} />
         <StatusBar nav={nav} labels={{ spaces: t.spaces, noProblems: t.noProblems, goLive: t.goLive, agentWorking: t.ideAgentWorking }} />
       </div>
+    </ChatProvider>
     </SidebarProvider>
     </IdeProvider>
   )

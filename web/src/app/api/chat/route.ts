@@ -11,7 +11,7 @@
  * no text; its slot is given back); 503 `not_configured`. Errors are `{ "error": "…" }`.
  * Logs carry outcome codes only: never the key, the visitor's text or the upstream error.
  */
-import { createGoogle } from '@ai-sdk/google'
+import { createGoogle, type GoogleLanguageModelOptions } from '@ai-sdk/google'
 import { createTextStreamResponse, streamText } from 'ai'
 import { CHAT_LIMITS, checkChat, isForeignOrigin, systemPrompt } from '@/lib/chat'
 import { clientIp, createRateLimiter } from '@/lib/contact'
@@ -54,6 +54,8 @@ export async function POST(request: Request): Promise<Response> {
     messages: turns.map((t) => ({ role: t.role === 'model' ? ('assistant' as const) : ('user' as const), content: t.text })),
     maxOutputTokens: CHAT_LIMITS.maxOutputTokens,
     maxRetries: 0, // a retry spends quota
+    // Gemini 3 thinks by default and maxOutputTokens does not limit it: questions about a CV need little thought.
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: 'low' } } satisfies GoogleLanguageModelOptions },
     abortSignal: request.signal, // closing the panel stops generation
     onError: () => {}, // replaces the default, which logs the whole error
   })
@@ -62,12 +64,17 @@ export async function POST(request: Request): Promise<Response> {
   // the status before anything is sent.
   const parts = result.stream[Symbol.asyncIterator]()
   let first: string | undefined
+  let why = 'no text'
   try {
     for (;;) {
       const next = await parts.next()
       if (next.done) break
       const part = next.value
-      if (part.type === 'error') break
+      if (part.type === 'error') {
+        why = 'error'
+        break
+      }
+      if (part.type === 'finish') why = `no text, finish ${part.finishReason}`
       if (part.type === 'text-delta' && part.text) {
         first = part.text
         break
@@ -75,11 +82,12 @@ export async function POST(request: Request): Promise<Response> {
     }
   } catch {
     first = undefined
+    why = 'stream failed'
   }
   if (first === undefined) {
     limiter.refund(ip, reservedAt)
     await parts.return?.().catch(() => {})
-    return reply(502, 'upstream')
+    return reply(502, 'upstream', `upstream (${why})`)
   }
 
   const text = new ReadableStream<string>({
