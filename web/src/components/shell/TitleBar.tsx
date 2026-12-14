@@ -14,6 +14,7 @@ import {
   RestoreIcon,
   WindowCloseIcon,
 } from './icons'
+import { useChat } from './ChatState'
 import { useIde } from './IdeState'
 import { MenuBar } from './MenuBar'
 import { useSidebar } from './SidebarState'
@@ -61,6 +62,7 @@ function windowTitle(ide: IdeId, ideName: string, name: string, portfolio: strin
 export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabels }) {
   const { toggle, desktopOpen, mobileOpen } = useSidebar()
   const { ide, profile } = useIde()
+  const chat = useChat()
   const title = windowTitle(ide, profile.name, name, labels.portfolio)
   return (
     <header className="grid h-(--ui-titlebar) shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-vsc-border bg-vsc-titlebar font-ui select-none print:hidden">
@@ -110,9 +112,18 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
         <span aria-hidden title={labels.togglePanel} className={`${layoutIcon} max-md:hidden`}>
           <LayoutPanelIcon className="size-(--ui-icon)" />
         </span>
-        <span aria-hidden title={labels.toggleSecondarySidebar} className={`${layoutIcon} max-md:hidden`}>
+        {/* The secondary side bar is the Claude chat. */}
+        <button
+          type="button"
+          onClick={chat.toggle}
+          title={labels.toggleSecondarySidebar}
+          aria-label={labels.toggleSecondarySidebar}
+          aria-controls="claude-chat"
+          aria-pressed={chat.open}
+          className={`${layoutIcon} max-md:hidden`}
+        >
           <LayoutSecondaryIcon className="size-(--ui-icon)" />
-        </span>
+        </button>
         <span aria-hidden className="w-[0.52rem] max-md:hidden" />
         <span aria-hidden title={labels.minimize} className={`${windowButton} hover:bg-vsc-hover`}>
           <MinimizeIcon className="size-[10px] shrink-0" />

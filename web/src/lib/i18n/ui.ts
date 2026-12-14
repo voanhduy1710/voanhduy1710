@@ -154,6 +154,20 @@ export type UiKey =
   | 'ideRun'
   | 'ideDebug'
   | 'ideAgentWorking'
+  | 'chatTitle'
+  | 'chatOpen'
+  | 'chatClose'
+  | 'chatGreeting'
+  | 'chatSuggest1'
+  | 'chatSuggest2'
+  | 'chatSuggest3'
+  | 'chatPlaceholder'
+  | 'chatMessage'
+  | 'chatSend'
+  | 'chatPowered'
+  | 'chatUnavailable'
+  | 'chatRateLimited'
+  | 'chatError'
 
 /** Every label is a string, except the title bar's menu row, which is a list of menu names. */
 export type UiStrings = Record<Exclude<UiKey, 'menuBar'>, string> & { menuBar: readonly string[] }
@@ -313,6 +327,20 @@ const STRINGS: Record<Lang, UiStrings> = {
     ideRun: 'Run',
     ideDebug: 'Debug',
     ideAgentWorking: '1 agent working',
+    chatTitle: "Claude",
+    chatOpen: "Claude chat",
+    chatClose: "Close chat",
+    chatGreeting: "Hi! Ask me about Duy's experience, skills or projects.",
+    chatSuggest1: "What does Duy work on?",
+    chatSuggest2: "Which tools does Duy use for BI?",
+    chatSuggest3: "Is Duy open to work?",
+    chatPlaceholder: "Ask about Duy…",
+    chatMessage: "Message",
+    chatSend: "Send",
+    chatPowered: "Powered by Gemini",
+    chatUnavailable: "The chat is not available right now. Please use the contact details instead.",
+    chatRateLimited: "Too many questions at once. Please wait a minute and try again.",
+    chatError: "Something went wrong. Please try again.",
   },
   vi: {
     explorer: 'Trình duyệt tệp',
@@ -467,6 +495,20 @@ const STRINGS: Record<Lang, UiStrings> = {
     ideRun: 'Chạy',
     ideDebug: 'Gỡ lỗi',
     ideAgentWorking: '1 agent đang chạy',
+    chatTitle: "Claude",
+    chatOpen: "Trò chuyện với Claude",
+    chatClose: "Đóng khung chat",
+    chatGreeting: "Xin chào! Hãy hỏi tôi về kinh nghiệm, kỹ năng hoặc dự án của Duy.",
+    chatSuggest1: "Duy đang làm những gì?",
+    chatSuggest2: "Duy dùng công cụ nào cho BI?",
+    chatSuggest3: "Duy có đang tìm việc không?",
+    chatPlaceholder: "Hỏi về Duy…",
+    chatMessage: "Tin nhắn",
+    chatSend: "Gửi",
+    chatPowered: "Vận hành bởi Gemini",
+    chatUnavailable: "Chat hiện không khả dụng. Vui lòng dùng thông tin liên hệ.",
+    chatRateLimited: "Bạn hỏi quá nhiều cùng lúc. Vui lòng đợi một phút rồi thử lại.",
+    chatError: "Đã có lỗi. Vui lòng thử lại.",
   },
 }
 
