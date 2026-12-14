@@ -75,7 +75,7 @@ function Folder({
       <Guides depth={depth} />
       <ChevronSlot open={open} />
       <FolderIcon folder={folder} open={open} />
-      <span className={`truncate ${dim ? 'text-[#7f859f]' : ''}`}>{name}</span>
+      <span className={`truncate ${dim ? 'text-vsc-dim' : ''}`}>{name}</span>
     </>
   )
   if (!onToggle) {
@@ -100,7 +100,7 @@ function Guides({ depth }: { depth: number }) {
     <span
       key={k}
       aria-hidden
-      className="pointer-events-none absolute inset-y-0 border-l border-[#3a3a3a]"
+      className="pointer-events-none absolute inset-y-0 border-l border-vsc-guide-active"
       style={{ left: `calc(var(--ui-guide) - 2px + ${k} * var(--ui-indent-step))` }}
     />
   ))
@@ -458,7 +458,7 @@ function SearchBox({ placeholder }: { placeholder: string }) {
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-[1.35rem] w-full rounded-[3px] border border-[#3c3c3c] bg-[#313131] px-[0.31rem] text-(length:--ui-text) text-vsc-text placeholder:text-[#8b8b8b] focus:border-vsc-accent focus:outline-none"
+        className="h-[1.35rem] w-full rounded-[3px] border border-vsc-input-border bg-vsc-input px-[0.31rem] text-(length:--ui-text) text-vsc-text placeholder:text-[#8b8b8b] focus:border-vsc-accent focus:outline-none"
       />
     </div>
   )
@@ -482,7 +482,7 @@ export function Explorer({ lang, nav, labels, rootName }: { lang: Lang; nav: Nav
           mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%+var(--ui-activity))] max-md:invisible'
         } ${desktopOpen ? 'md:flex' : 'md:hidden'} flex shrink-0 flex-col select-none print:hidden`}
       >
-        <h2 className="flex h-(--ui-titlebar) shrink-0 items-center justify-between pr-[0.62rem] pl-[1.04rem] text-(length:--ui-text-sm) font-normal tracking-[0.06em] text-[#9d9d9d] uppercase">
+        <h2 className="flex h-(--ui-titlebar) shrink-0 items-center justify-between pr-[0.62rem] pl-[1.04rem] text-(length:--ui-text-sm) font-normal tracking-[0.06em] text-vsc-icon uppercase">
           <span className="truncate">{labels.title}</span>
           <span className="flex shrink-0 items-center gap-[0.42rem] tracking-normal normal-case">
             <LangSwitch lang={lang} switchToEn={labels.switchToEn} switchToVi={labels.switchToVi} />
