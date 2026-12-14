@@ -85,7 +85,8 @@ export async function POST(request: Request): Promise<Response> {
     why = 'stream failed'
   }
   if (first === undefined) {
-    limiter.refund(ip, reservedAt)
+    // Only a provider failure spent nothing. An empty or abandoned reply spent input tokens, so it keeps its slot.
+    if ((why === 'error' || why === 'stream failed') && !request.signal.aborted) limiter.refund(ip, reservedAt)
     await parts.return?.().catch(() => {})
     return reply(502, 'upstream', `upstream (${why})`)
   }

@@ -48,7 +48,8 @@ export function IdeProvider({ children }: { children: ReactNode }) {
   const ide = useSyncExternalStore(subscribe, currentIde, (): IdeId => 'vscode')
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.ide = ide
+    // While hydrating, `ide` is still the server's VS Code: writing it would undo IdeBoot for a frame.
+    if (ide === currentIde()) document.documentElement.dataset.ide = ide
   }, [ide])
 
   return <IdeContext.Provider value={{ ide, profile: IDE_PROFILES[ide], setIde }}>{children}</IdeContext.Provider>
