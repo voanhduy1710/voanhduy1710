@@ -4,7 +4,7 @@
  * tools.
  *
  * Env: `GEMINI_API_KEY` (server-only; the SDK sends it in the `x-goog-api-key` header), `GEMINI_MODEL` (default
- * `gemini-3.8-flash`).
+ * `gemini-3.5-flash-lite`).
  *
  * Answers: 200 `text/plain` (streamed reply; an upstream failure after the first text errors the stream);
  * 400 `invalid`; 403 `forbidden` (another site's Origin); 429 `rate_limited`; 502 `upstream` (Gemini failed or sent
@@ -16,7 +16,7 @@ import { createTextStreamResponse, streamText } from 'ai'
 import { CHAT_LIMITS, checkChat, isForeignOrigin, systemPrompt } from '@/lib/chat'
 import { clientIp, createRateLimiter } from '@/lib/contact'
 
-const DEFAULT_MODEL = 'gemini-3.8-flash'
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 
 /** Per server instance; see createRateLimiter for why this is best effort. */
 const limiter = createRateLimiter(CHAT_LIMITS.rate)
@@ -48,14 +48,15 @@ export async function POST(request: Request): Promise<Response> {
   if (!limiter.take(ip, reservedAt)) return reply(429, 'rate_limited')
 
   const google = createGoogle({ apiKey })
+  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL),
+    model: google(model),
     instructions: systemPrompt(lang),
     messages: turns.map((t) => ({ role: t.role === 'model' ? ('assistant' as const) : ('user' as const), content: t.text })),
     maxOutputTokens: CHAT_LIMITS.maxOutputTokens,
     maxRetries: 0, // a retry spends quota
-    // Gemini 3 thinks by default and maxOutputTokens does not limit it: questions about a CV need little thought.
-    providerOptions: { google: { thinkingConfig: { thinkingLevel: 'low' } } satisfies GoogleLanguageModelOptions },
+    // Gemini 3 thinks by default, which is slow: questions about a CV need little thought. Only flash-lite takes "minimal".
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: model.includes('flash-lite') ? 'minimal' : 'low' } } satisfies GoogleLanguageModelOptions },
     abortSignal: request.signal, // closing the panel stops generation
     onError: () => {}, // replaces the default, which logs the whole error
   })
