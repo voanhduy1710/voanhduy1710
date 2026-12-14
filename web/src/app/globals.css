@@ -14,6 +14,8 @@
   --vsc-focus: #0078d4;
   --vsc-statusbar: #181818;
   --vsc-accent: #0078d4;
+  /* Text on an accent background (menu highlight, primary buttons). */
+  --vsc-accent-text: #ffffff;
   --vsc-text: #cccccc;
   --vsc-muted: #9d9d9d;
   --vsc-heading: #e7e7e7;
@@ -84,6 +86,7 @@ html {
   --color-vsc-focus: var(--vsc-focus);
   --color-vsc-statusbar: var(--vsc-statusbar);
   --color-vsc-accent: var(--vsc-accent);
+  --color-vsc-accent-text: var(--vsc-accent-text);
   --color-vsc-text: var(--vsc-text);
   --color-vsc-muted: var(--vsc-muted);
   --color-vsc-heading: var(--vsc-heading);
