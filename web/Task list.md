@@ -10,6 +10,8 @@
 - ✅ Download the IDE / Claude logos → web/public/logos/ide/ (mockup uses them)
 - ✅ Mockup: proper logos / icons everywhere; removed the atino-booking card from the Orca view
 - ✅ Update the plan to use Vercel AI SDK (ai + @ai-sdk/google)
+- ✅ Chat too slow → model gemini-3.5-flash-lite (about 1 s)
+- ✅ Commit + push (c2f675f) + deploy to Vercel; live /en, /vi, /en/cv, logos and /api/chat checked, CI green
 - ✅ Implement + run locally → branch feat/ide-switcher, http://localhost:3010 (not merged, not on production)
 
 ## 2026-12-11 — READMEVN English link
