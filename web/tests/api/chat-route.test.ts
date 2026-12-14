@@ -154,6 +154,13 @@ describe('POST /api/chat', () => {
     expectNoSecretsInLogs()
   })
 
+  it('empty replies still count against the limit (they spend input tokens)', async () => {
+    gemini({ pieces: [] })
+    const ip = '203.0.113.77'
+    for (let i = 0; i < 10; i++) expect((await POST(request(ask(), { ip }))).status).toBe(502)
+    expect((await POST(request(ask(), { ip }))).status).toBe(429)
+  })
+
   it('GEMINI_MODEL overrides the model', async () => {
     vi.stubEnv('GEMINI_MODEL', 'gemini-test-model')
     const spy = gemini()
