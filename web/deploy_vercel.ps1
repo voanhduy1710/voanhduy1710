@@ -104,6 +104,10 @@ try {
     }
     # Optional: lets the content sync list the Certifications repo on Vercel without the 60 requests/hour limit.
     $hasGithub = [bool](Get-DotEnvValue 'GITHUB_TOKEN')
+    $hasGemini = [bool](Get-DotEnvValue 'GEMINI_API_KEY')
+    if (-not $hasGemini) {
+        Write-Host "   Note: GEMINI_API_KEY is not in web\.env or the profile-repo .env: the chat panel will say it is not available (unless the key is already set in the Vercel project)." -ForegroundColor Yellow
+    }
     # Owner login + CV colour (browser Supabase client): the publishable URL/key are public (they end up in the client
     # bundle; RLS guards the data) but follow the same never-on-argv path. Next inlines NEXT_PUBLIC_* at build time, so
     # Vercel needs them before its build. Without them the site simply has no Log in item.
@@ -114,9 +118,9 @@ try {
     if (-not $hasResend -and -not $hasSupabase) {
         Write-Host "   Warning: with neither key the deployed contact form will show the email fallback." -ForegroundColor Yellow
     }
-    if ($hasResend -or $hasSupabase -or $hasCron -or $hasGithub -or $hasPublicSupabase) {
+    if ($hasResend -or $hasSupabase -or $hasCron -or $hasGithub -or $hasPublicSupabase -or $hasGemini) {
         Write-Host "   Syncing contact form, keep-alive and content-sync settings to the Vercel production environment..." -ForegroundColor Blue
-        foreach ($name in @('RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL', 'CRON_SECRET', 'GITHUB_TOKEN', 'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')) {
+        foreach ($name in @('RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL', 'CRON_SECRET', 'GITHUB_TOKEN', 'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'GEMINI_API_KEY', 'GEMINI_MODEL')) {
             $value = Get-DotEnvValue $name
             if (-not $value) { continue }
             # Public values are plain env vars; everything else is --sensitive (write-only in the Vercel dashboard).
