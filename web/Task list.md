@@ -1,5 +1,17 @@
 # Task list
 
+## 2026-12-14 — IDE switcher + Claude button
+- ✅ Top navigation bar drops down real menus like VS Code; items do nothing (5186d71)
+- ✅ File dropdown: VS Code / Cursor / Antigravity / PyCharm / Orca — each switches the UI to that IDE (5186d71, b9d578a)
+- ✅ Claude button top right (like the Claude / ChatGPT extension buttons), uses GEMINI_API_KEY (c4cc109, b3483dc, 80af162)
+- ✅ Create a plan in the root folder first → PLAN.md (approved, built)
+- ✅ Mockup in the root folder to check the UI → mockup.html
+- ✅ Which harness can be added on the API? (answered in chat)
+- ✅ Download the IDE / Claude logos → web/public/logos/ide/ (mockup uses them)
+- ✅ Mockup: proper logos / icons everywhere; removed the atino-booking card from the Orca view
+- ✅ Update the plan to use Vercel AI SDK (ai + @ai-sdk/google)
+- ✅ Implement + run locally → branch feat/ide-switcher, http://localhost:3010 (not merged, not on production)
+
 ## 2026-12-11 — READMEVN English link
 - ✅ READMEVN "English" link → https://github.com/voanhduy1710 (profile page, like the old link)
 
