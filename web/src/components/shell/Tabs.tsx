@@ -36,7 +36,7 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
               data-tab={page.id}
               {...middleClickClose(page.id)}
               className={`group relative flex shrink-0 items-center border-r border-vsc-border text-(length:--ui-text) ${
-                active ? 'bg-vsc-tab-active text-white' : 'text-[#8d8d8d] hover:text-vsc-text'
+                active ? 'bg-vsc-tab-active text-white' : 'text-vsc-tab-text hover:text-vsc-text'
               }`}
             >
               {active && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-vsc-accent" />}
@@ -64,7 +64,7 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
         })}
       </nav>
       {/* Decorative editor actions, as in VS Code's tab strip. */}
-      <div aria-hidden className="hidden shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-[#9d9d9d] sm:flex">
+      <div aria-hidden className="hidden shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-vsc-icon sm:flex">
         <span title={labels.openChanges} className={action}>
           <OpenChangesIcon className="size-(--ui-icon)" />
         </span>

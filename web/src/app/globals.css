@@ -25,6 +25,23 @@
   --vsc-cyan: #4fc1ff;
   --vsc-teal: #4ec9b0;
 
+  /* Chrome colours (each IDE theme in ide-themes.css overrides these). */
+  --vsc-menu: #1f1f1f;
+  --vsc-menu-border: #454545;
+  --vsc-tooltip: #252526;
+  --vsc-tooltip-text: #dddddd;
+  --vsc-input: #313131;
+  --vsc-input-border: #3c3c3c;
+  --vsc-activity-icon: #868686;
+  --vsc-tab-text: #8d8d8d;
+  --vsc-icon: #9d9d9d;
+  --vsc-window-icon: #aeaeae;
+  --vsc-status-text: #a8a8a8;
+  --vsc-title-text: #b4b4b4;
+  --vsc-remote-hover: #1f8ad2;
+  --vsc-guide-active: #3a3a3a;
+  --vsc-dim: #7f859f;
+
   /*
    * Shell sizes, from the shell-v2 mockup (judged at 100% browser zoom). Every value is in rem so the whole UI
    * still follows the root font size; with the 120% root below (1rem = 19.2px) they render at the mockup's px:
@@ -76,6 +93,21 @@ html {
   --color-vsc-indent-guide: var(--vsc-indent-guide);
   --color-vsc-cyan: var(--vsc-cyan);
   --color-vsc-teal: var(--vsc-teal);
+  --color-vsc-menu: var(--vsc-menu);
+  --color-vsc-menu-border: var(--vsc-menu-border);
+  --color-vsc-tooltip: var(--vsc-tooltip);
+  --color-vsc-tooltip-text: var(--vsc-tooltip-text);
+  --color-vsc-input: var(--vsc-input);
+  --color-vsc-input-border: var(--vsc-input-border);
+  --color-vsc-activity-icon: var(--vsc-activity-icon);
+  --color-vsc-tab-text: var(--vsc-tab-text);
+  --color-vsc-icon: var(--vsc-icon);
+  --color-vsc-window-icon: var(--vsc-window-icon);
+  --color-vsc-status-text: var(--vsc-status-text);
+  --color-vsc-title-text: var(--vsc-title-text);
+  --color-vsc-remote-hover: var(--vsc-remote-hover);
+  --color-vsc-guide-active: var(--vsc-guide-active);
+  --color-vsc-dim: var(--vsc-dim);
   --font-sans: var(--font-geist-sans);
   /* Geist Mono first (loaded with the Vietnamese subset), so code-ish labels look the same everywhere. */
   --font-mono: var(--font-geist-mono), 'Cascadia Code', Consolas, ui-monospace, monospace;

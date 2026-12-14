@@ -48,14 +48,14 @@ export type ActivityLabels = {
 }
 
 const itemClass =
-  'group relative flex h-(--ui-activity) w-(--ui-activity) items-center justify-center text-[#868686] hover:text-white focus-visible:text-white [&>svg]:size-(--ui-activity-icon)'
+  'group relative flex h-(--ui-activity) w-(--ui-activity) items-center justify-center text-vsc-activity-icon hover:text-white focus-visible:text-white [&>svg]:size-(--ui-activity-icon)'
 
 /** Hover/focus tooltip to the right of an activity-bar item. */
 function Tip({ text }: { text: string }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute left-[calc(100%+0.2rem)] z-50 rounded-[4px] border border-[#454545] bg-[#252526] px-[0.42rem] py-[0.15rem] font-ui text-[0.625rem] whitespace-nowrap text-[#dddddd] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden"
+      className="pointer-events-none absolute left-[calc(100%+0.2rem)] z-50 rounded-[4px] border border-vsc-menu-border bg-vsc-tooltip px-[0.42rem] py-[0.15rem] font-ui text-[0.625rem] whitespace-nowrap text-vsc-tooltip-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden"
     >
       {text}
     </span>
@@ -109,7 +109,7 @@ function MenuButton({
         <div
           role="menu"
           aria-label={label}
-          className="absolute bottom-[0.3rem] left-[calc(100%+0.2rem)] z-50 min-w-[10rem] rounded-[6px] border border-[#454545] bg-[#1f1f1f] p-[0.2rem] font-ui text-(length:--ui-text) text-vsc-text shadow-[0_4px_16px_rgb(0_0_0/0.5)]"
+          className="absolute bottom-[0.3rem] left-[calc(100%+0.2rem)] z-50 min-w-[10rem] rounded-[6px] border border-vsc-menu-border bg-vsc-menu p-[0.2rem] font-ui text-(length:--ui-text) text-vsc-text shadow-[0_4px_16px_rgb(0_0_0/0.5)]"
         >
           {children(() => setOpen(false))}
         </div>

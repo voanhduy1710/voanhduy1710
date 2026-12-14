@@ -22,8 +22,8 @@ export type TitleBarLabels = {
   closeWindow: string
 }
 
-const layoutIcon = 'flex h-full w-[1.77rem] items-center justify-center text-[#9d9d9d] hover:bg-vsc-hover hover:text-white'
-const windowButton = 'flex h-full w-[46px] items-center justify-center text-[#aeaeae] hover:text-white'
+const layoutIcon = 'flex h-full w-[1.77rem] items-center justify-center text-vsc-icon hover:bg-vsc-hover hover:text-white'
+const windowButton = 'flex h-full w-[46px] items-center justify-center text-vsc-window-icon hover:text-white'
 
 /**
  * Windows-style title bar: the VS Code icon (owner-supplied `public/vscode_icon.webp`), decorative menu row, centred `<name> - Portfolio`,
@@ -46,7 +46,7 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
           ))}
         </span>
       </div>
-      <p className="truncate px-2 text-(length:--ui-text-title) text-[#b4b4b4] max-sm:hidden">
+      <p className="truncate px-2 text-(length:--ui-text-title) text-vsc-title-text max-sm:hidden">
         {name} - {labels.portfolio}
       </p>
       <div className="flex h-full items-center justify-end">

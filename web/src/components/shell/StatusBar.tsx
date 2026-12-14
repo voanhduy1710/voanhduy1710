@@ -18,9 +18,9 @@ export function StatusBar({ nav, labels }: { nav: Nav; labels: StatusBarLabels }
   const page = findNavPage(nav, usePathname())
   const type = page ? fileTypeOf(page.fileName) : undefined
   return (
-    <footer className="flex h-(--ui-statusbar) shrink-0 items-center justify-between border-t border-vsc-border bg-vsc-statusbar font-ui text-(length:--ui-text-status) text-[#a8a8a8] select-none print:hidden">
+    <footer className="flex h-(--ui-statusbar) shrink-0 items-center justify-between border-t border-vsc-border bg-vsc-statusbar font-ui text-(length:--ui-text-status) text-vsc-status-text select-none print:hidden">
       <div className="flex h-full min-w-0 items-center">
-        <span aria-hidden className="flex h-full items-center bg-vsc-accent px-[0.52rem] text-white hover:bg-[#1f8ad2]">
+        <span aria-hidden className="flex h-full items-center bg-vsc-accent px-[0.52rem] text-white hover:bg-vsc-remote-hover">
           <RemoteIcon className={icon} />
         </span>
         <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className={item}>
