@@ -1,14 +1,20 @@
 'use client'
 
 import Image from 'next/image'
+import type { IdeId } from '@/lib/ide'
 import {
+  BranchIcon,
+  ChevronDownIcon,
+  DebugIcon,
   LayoutPanelIcon,
   LayoutSecondaryIcon,
   LayoutSidebarIcon,
   MinimizeIcon,
+  PlayIcon,
   RestoreIcon,
   WindowCloseIcon,
 } from './icons'
+import { useIde } from './IdeState'
 import { MenuBar } from './MenuBar'
 import { useSidebar } from './SidebarState'
 
@@ -21,27 +27,75 @@ export type TitleBarLabels = {
   minimize: string
   restore: string
   closeWindow: string
+  currentFile: string
+  agentManager: string
+  run: string
+  debug: string
 }
 
 const layoutIcon = 'flex h-full w-[1.77rem] items-center justify-center text-vsc-icon hover:bg-vsc-hover hover:text-white'
 const windowButton = 'flex h-full w-[46px] items-center justify-center text-vsc-window-icon hover:text-white'
+/** A PyCharm title-bar widget (project, branch, run configuration). Decorative. */
+const widget = 'ide-only ide-wide pycharm h-[1.46rem] shrink-0 items-center gap-[0.31rem] rounded-[6px] px-[0.42rem] text-(length:--ui-text) whitespace-nowrap text-vsc-text hover:bg-vsc-hover'
+const runButton = 'ide-only ide-wide pycharm size-[1.46rem] shrink-0 items-center justify-center rounded-[6px] text-[#5fb865] hover:bg-vsc-hover'
+
+/** The centred window title of each look; PyCharm shows widgets instead. */
+function windowTitle(ide: IdeId, ideName: string, name: string, portfolio: string): string {
+  switch (ide) {
+    case 'vscode':
+      return `${name} - ${portfolio}`
+    case 'pycharm':
+      return ''
+    case 'orca':
+      return 'voanhduy1710 · main'
+    default:
+      return `${name} - ${portfolio} - ${ideName}`
+  }
+}
 
 /**
- * Windows-style title bar: the VS Code icon (owner-supplied `public/vscode_icon.webp`), decorative menu row, centred `<name> - Portfolio`,
- * layout toggles (the first one shows/hides the sidebar) and decorative window controls.
+ * Windows-style title bar: the active IDE's mark (VS Code: owner-supplied `public/vscode_icon.webp`), the menu row,
+ * the centred window title, the look's own decorative widgets (PyCharm project/branch/run, Antigravity's Agent
+ * Manager), layout toggles (the first one shows/hides the sidebar) and decorative window controls.
  */
 export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabels }) {
   const { toggle, desktopOpen, mobileOpen } = useSidebar()
+  const { ide, profile } = useIde()
+  const title = windowTitle(ide, profile.name, name, labels.portfolio)
   return (
     <header className="grid h-(--ui-titlebar) shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-vsc-border bg-vsc-titlebar font-ui select-none print:hidden">
       <div className="flex min-w-0 items-center gap-[0.1rem] pl-[0.42rem]">
-        <Image src="/vscode_icon.webp" alt="" width={20} height={20} unoptimized loading="eager" className="mr-[0.42rem] size-[1.04rem] shrink-0" />
+        <Image src={profile.logo} alt="" width={20} height={20} unoptimized loading="eager" className="mr-[0.42rem] size-[1.04rem] shrink-0 object-contain" />
         <MenuBar labels={labels.menuBar} />
+        <span aria-hidden className={`${widget} ml-[0.42rem]`}>
+          <span className="flex size-[1.04rem] items-center justify-center rounded-[5px] bg-[#c77d55] text-[0.52rem] font-bold text-white">V</span>
+          voanhduy1710
+          <ChevronDownIcon className="size-[0.73rem]" />
+        </span>
+        <span aria-hidden className={widget}>
+          <BranchIcon className="size-[0.73rem]" />
+          main
+          <ChevronDownIcon className="size-[0.73rem]" />
+        </span>
       </div>
-      <p className="truncate px-2 text-(length:--ui-text-title) text-vsc-title-text max-sm:hidden">
-        {name} - {labels.portfolio}
-      </p>
+      <p className="truncate px-2 text-(length:--ui-text-title) text-vsc-title-text max-sm:hidden">{title}</p>
       <div className="flex h-full items-center justify-end">
+        <span aria-hidden className={widget}>
+          {labels.currentFile}
+          <ChevronDownIcon className="size-[0.73rem]" />
+        </span>
+        <span aria-hidden title={labels.run} className={runButton}>
+          <PlayIcon className="size-(--ui-icon)" />
+        </span>
+        <span aria-hidden title={labels.debug} className={`${runButton} mr-[0.42rem]`}>
+          <DebugIcon className="size-(--ui-icon)" />
+        </span>
+        <span
+          aria-hidden
+          className="ide-only ide-wide antigravity mr-[0.31rem] h-[1.15rem] shrink-0 items-center rounded-[6px] border border-vsc-menu-border px-[0.52rem] text-(length:--ui-text) whitespace-nowrap text-vsc-text hover:bg-vsc-hover"
+        >
+          {labels.agentManager}
+        </span>
         <button
           type="button"
           onClick={toggle}

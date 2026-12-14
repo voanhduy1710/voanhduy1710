@@ -44,6 +44,11 @@
   --vsc-guide-active: #3a3a3a;
   --vsc-dim: #7f859f;
 
+  /* Fonts (the PyCharm look swaps them in ide-themes.css). Geist Mono first (loaded with the Vietnamese subset), so
+     code-ish labels look the same everywhere; the UI stack is VS Code's own, Segoe UI and the system fonts cover Vietnamese. */
+  --ide-font-mono: var(--font-geist-mono), 'Cascadia Code', Consolas, ui-monospace, monospace;
+  --ide-font-ui: 'Segoe UI', system-ui, -apple-system, Ubuntu, 'Droid Sans', var(--font-geist-sans), sans-serif;
+
   /*
    * Shell sizes, from the shell-v2 mockup (judged at 100% browser zoom). Every value is in rem so the whole UI
    * still follows the root font size; with the 120% root below (1rem = 19.2px) they render at the mockup's px:
@@ -112,10 +117,9 @@ html {
   --color-vsc-guide-active: var(--vsc-guide-active);
   --color-vsc-dim: var(--vsc-dim);
   --font-sans: var(--font-geist-sans);
-  /* Geist Mono first (loaded with the Vietnamese subset), so code-ish labels look the same everywhere. */
-  --font-mono: var(--font-geist-mono), 'Cascadia Code', Consolas, ui-monospace, monospace;
-  /* VS Code's own UI font stack, for the shell chrome. Segoe UI and the system fonts cover Vietnamese. */
-  --font-ui: 'Segoe UI', system-ui, -apple-system, Ubuntu, 'Droid Sans', var(--font-geist-sans), sans-serif;
+  --font-mono: var(--ide-font-mono);
+  /* The shell chrome's font. */
+  --font-ui: var(--ide-font-ui);
 }
 
 html {

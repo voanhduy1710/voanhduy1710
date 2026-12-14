@@ -47,15 +47,25 @@ export type ActivityLabels = {
   auth: AuthMenuLabels
 }
 
-const itemClass =
-  'group relative flex h-(--ui-activity) w-(--ui-activity) items-center justify-center text-vsc-activity-icon hover:text-white focus-visible:text-white [&>svg]:size-(--ui-activity-icon)'
+export type ActivityPlacement = 'left' | 'top'
 
-/** Hover/focus tooltip to the right of an activity-bar item. */
-function Tip({ text }: { text: string }) {
+const itemClasses: Record<ActivityPlacement, string> = {
+  left: 'group relative flex h-(--ui-activity) w-(--ui-activity) items-center justify-center text-vsc-activity-icon hover:text-white focus-visible:text-white [&>svg]:size-(--ui-activity-icon)',
+  // Cursor / Orca: a compact row of rounded icon buttons on top of the sidebar.
+  top: 'group relative flex size-[1.46rem] items-center justify-center rounded-[6px] text-vsc-activity-icon hover:bg-vsc-hover hover:text-white focus-visible:text-white [&>svg]:size-[0.94rem]',
+}
+
+const tipPlacement: Record<ActivityPlacement, string> = {
+  left: 'left-[calc(100%+0.2rem)]',
+  top: 'top-[calc(100%+0.3rem)] left-0',
+}
+
+/** Hover/focus tooltip next to an activity-bar item (right of it, or below it in the top row). */
+function Tip({ text, placement = 'left' }: { text: string; placement?: ActivityPlacement }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute left-[calc(100%+0.2rem)] z-50 rounded-[4px] border border-vsc-menu-border bg-vsc-tooltip px-[0.42rem] py-[0.15rem] font-ui text-[0.625rem] whitespace-nowrap text-vsc-tooltip-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden"
+      className={`pointer-events-none absolute ${tipPlacement[placement]} z-50 rounded-[4px] border border-vsc-menu-border bg-vsc-tooltip px-[0.42rem] py-[0.15rem] font-ui text-[0.625rem] whitespace-nowrap text-vsc-tooltip-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden`}
     >
       {text}
     </span>
@@ -66,11 +76,13 @@ function Tip({ text }: { text: string }) {
 function MenuButton({
   label,
   icon,
+  placement,
   onOpen,
   children,
 }: {
   label: string
   icon: ReactNode
+  placement: ActivityPlacement
   onOpen?: () => void
   children: (close: () => void) => ReactNode
 }) {
@@ -100,16 +112,16 @@ function MenuButton({
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`${itemClass} ${open ? 'text-white' : ''}`}
+        className={`${itemClasses[placement]} ${open ? 'text-white' : ''}`}
       >
         {icon}
-        {!open && <Tip text={label} />}
+        {!open && <Tip text={label} placement={placement} />}
       </button>
       {open && (
         <div
           role="menu"
           aria-label={label}
-          className="absolute bottom-[0.3rem] left-[calc(100%+0.2rem)] z-50 min-w-[10rem] rounded-[6px] border border-vsc-menu-border bg-vsc-menu p-[0.2rem] font-ui text-(length:--ui-text) text-vsc-text shadow-[0_4px_16px_rgb(0_0_0/0.5)]"
+          className={`absolute ${placement === 'top' ? 'top-[calc(100%+0.3rem)] right-0' : 'bottom-[0.3rem] left-[calc(100%+0.2rem)]'} z-50 min-w-[10rem] rounded-[6px] border border-vsc-menu-border bg-vsc-menu p-[0.2rem] font-ui text-(length:--ui-text) text-vsc-text shadow-[0_4px_16px_rgb(0_0_0/0.5)]`}
         >
           {children(() => setOpen(false))}
         </div>
@@ -119,7 +131,7 @@ function MenuButton({
 }
 
 const menuItem =
-  'flex w-full items-center gap-[0.42rem] rounded-[4px] px-[0.52rem] py-[0.25rem] whitespace-nowrap hover:bg-vsc-accent hover:text-white [&>svg]:size-(--ui-icon)'
+  'flex w-full items-center gap-[0.42rem] rounded-[4px] px-[0.52rem] py-[0.25rem] whitespace-nowrap hover:bg-vsc-accent hover:text-vsc-accent-text [&>svg]:size-(--ui-icon)'
 
 /**
  * Left icon strip. Top: Explorer and Search (sidebar views), Source Control (GitHub profile, badge = project count),
@@ -127,7 +139,20 @@ const menuItem =
  * home page, then a GitHub link (the README's GitHub profile, like Source Control). Bottom: Accounts and Settings menus;
  * Accounts ends with the owner login (Log in, or the account + Change password + Log out; see AccountAuth).
  */
-export function ActivityBar({ lang, links, labels }: { lang: Lang; links: ActivityLinks; labels: ActivityLabels }) {
+export function ActivityBar({
+  lang,
+  links,
+  labels,
+  placement = 'left',
+}: {
+  lang: Lang
+  links: ActivityLinks
+  labels: ActivityLabels
+  /** `top`: the Cursor / Orca row inside the sidebar (desktop only, shown by ide-themes.css). */
+  placement?: ActivityPlacement
+}) {
+  const itemClass = itemClasses[placement]
+  const tip = (text: string) => <Tip text={text} placement={placement} />
   const { desktopOpen, mobileOpen, view, showView } = useSidebar()
   const [authDialog, setAuthDialog] = useState<AuthDialogKind | null>(null)
   const closeAuthDialog = useCallback(() => setAuthDialog(null), [])
@@ -135,19 +160,23 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
   const shown = (v: typeof view) => view === v && (mobileOpen || desktopOpen)
   // The sidebar has separate desktop and mobile open states; the mark follows whichever applies.
   const mark = (v: typeof view) =>
-    view === v ? (
+    view === v && placement === 'left' ? (
       <span
         aria-hidden
-        className={`absolute inset-y-[0.42rem] left-0 w-0.5 bg-white ${desktopOpen ? 'md:block' : 'md:hidden'} ${mobileOpen ? 'block' : 'hidden'}`}
+        className={`ide-activity-mark absolute inset-y-[0.42rem] left-0 w-0.5 bg-white ${desktopOpen ? 'md:block' : 'md:hidden'} ${mobileOpen ? 'block' : 'hidden'}`}
       />
     ) : null
 
   return (
     <nav
       aria-label={labels.bar}
-      className="relative z-40 flex w-(--ui-activity) shrink-0 flex-col justify-between border-r border-vsc-border bg-vsc-activitybar print:hidden"
+      className={
+        placement === 'top'
+          ? 'ide-top-only relative z-40 h-[1.98rem] shrink-0 items-center justify-between border-b border-vsc-border px-[0.31rem] print:hidden'
+          : 'ide-left-only relative z-40 flex w-(--ui-activity) shrink-0 flex-col justify-between border-r border-vsc-border bg-vsc-activitybar print:hidden'
+      }
     >
-      <div className="flex flex-col">
+      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem]' : 'flex flex-col'}>
         <button
           type="button"
           onClick={() => showView('explorer')}
@@ -158,7 +187,7 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
         >
           {mark('explorer')}
           <FilesIcon />
-          <Tip text={labels.explorer} />
+          {tip(labels.explorer)}
         </button>
         <button
           type="button"
@@ -170,19 +199,19 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
         >
           {mark('search')}
           <SearchIcon />
-          <Tip text={labels.search} />
+          {tip(labels.search)}
         </button>
         <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label={labels.sourceControl} className={itemClass}>
           <SourceControlIcon />
           {links.projectCount > 0 && (
             <span
               aria-hidden
-              className="absolute right-[0.42rem] bottom-[0.5rem] flex h-[0.83rem] min-w-[0.83rem] items-center justify-center rounded-full bg-vsc-accent px-[0.2rem] text-[0.52rem] leading-none text-white"
+              className={`absolute ${placement === 'top' ? '-right-[0.1rem] -bottom-[0.1rem]' : 'right-[0.42rem] bottom-[0.5rem]'} flex h-[0.83rem] min-w-[0.83rem] items-center justify-center rounded-full bg-vsc-accent px-[0.2rem] text-[0.52rem] leading-none text-vsc-accent-text`}
             >
               {links.projectCount}
             </span>
           )}
-          <Tip text={labels.sourceControl} />
+          {tip(labels.sourceControl)}
         </a>
         <SectionLink
           lang={lang}
@@ -192,7 +221,7 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
           className={itemClass}
         >
           <RunDebugIcon />
-          <Tip text={labels.runDebug} />
+          {tip(labels.runDebug)}
         </SectionLink>
         <SectionLink
           lang={lang}
@@ -202,15 +231,15 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
           className={itemClass}
         >
           <ExtensionsIcon />
-          <Tip text={labels.extensions} />
+          {tip(labels.extensions)}
         </SectionLink>
         <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label={labels.github} className={itemClass}>
           <GitHubMarkIcon />
-          <Tip text={labels.github} />
+          {tip(labels.github)}
         </a>
       </div>
-      <div className="flex flex-col">
-        <MenuButton label={labels.accounts} icon={<AccountIcon />} onOpen={preloadAuthDialog}>
+      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem]' : 'flex flex-col'}>
+        <MenuButton label={labels.accounts} icon={<AccountIcon />} placement={placement} onOpen={preloadAuthDialog}>
           {(close) => (
             <>
               {links.linkedin && (
@@ -233,7 +262,7 @@ export function ActivityBar({ lang, links, labels }: { lang: Lang; links: Activi
             </>
           )}
         </MenuButton>
-        <MenuButton label={labels.settings} icon={<SettingsIcon />}>
+        <MenuButton label={labels.settings} icon={<SettingsIcon />} placement={placement}>
           {(close) => (
             <div role="none" className="flex items-center justify-between gap-3 px-[0.52rem] py-[0.2rem]">
               <span className="text-(length:--ui-text-sm) text-vsc-muted uppercase">{labels.language}</span>

@@ -3,7 +3,7 @@ import type { HeaderData, Lang } from '@/lib/content/types'
 import { ui } from '@/lib/i18n/ui'
 import type { Nav } from '@/lib/nav'
 import type { PreloadTier } from '@/lib/preload/plan'
-import { ActivityBar } from './ActivityBar'
+import { ActivityBar, type ActivityLabels } from './ActivityBar'
 import { activityLinks } from './activityLinks'
 import { Explorer } from './Explorer'
 import { IdeProvider } from './IdeState'
@@ -33,6 +33,22 @@ export function Shell({
   children: ReactNode
 }) {
   const t = ui(lang)
+  const links = activityLinks(header, nav, cvHref, t.downloadCv)
+  const activityLabels: ActivityLabels = {
+    bar: t.activityBar,
+    explorer: t.actExplorer,
+    search: t.actSearch,
+    sourceControl: t.actSourceControl,
+    runDebug: t.actRunDebug,
+    extensions: t.actExtensions,
+    github: t.actGithub,
+    accounts: t.actAccounts,
+    settings: t.actSettings,
+    language: t.language,
+    switchToEn: t.switchToEn,
+    switchToVi: t.switchToVi,
+    auth: { login: t.authLogin, logout: t.authLogout, changePassword: t.authChangePassword, account: t.authAccount },
+  }
   return (
     <IdeProvider>
     <SidebarProvider>
@@ -48,32 +64,19 @@ export function Shell({
             minimize: t.minimize,
             restore: t.restore,
             closeWindow: t.closeWindow,
+            currentFile: t.ideCurrentFile,
+            agentManager: t.ideAgentManager,
+            run: t.ideRun,
+            debug: t.ideDebug,
           }}
         />
         <div className="relative flex min-h-0 flex-1 print:block">
-          <ActivityBar
-            lang={lang}
-            links={activityLinks(header, nav, cvHref, t.downloadCv)}
-            labels={{
-              bar: t.activityBar,
-              explorer: t.actExplorer,
-              search: t.actSearch,
-              sourceControl: t.actSourceControl,
-              runDebug: t.actRunDebug,
-              extensions: t.actExtensions,
-              github: t.actGithub,
-              accounts: t.actAccounts,
-              settings: t.actSettings,
-              language: t.language,
-              switchToEn: t.switchToEn,
-              switchToVi: t.switchToVi,
-              auth: { login: t.authLogin, logout: t.authLogout, changePassword: t.authChangePassword, account: t.authAccount },
-            }}
-          />
+          <ActivityBar lang={lang} links={links} labels={activityLabels} />
           <Explorer
             lang={lang}
             nav={nav}
             rootName="voanhduy1710"
+            top={<ActivityBar lang={lang} links={links} labels={activityLabels} placement="top" />}
             labels={{
               title: t.explorer,
               language: t.language,
@@ -93,6 +96,7 @@ export function Shell({
               folderBi: t.folderBi,
               folderCertifications: t.folderCertifications,
               resizeExplorer: t.resizeExplorer,
+              agentWorking: t.ideAgentWorking,
             }}
           />
           <div className="flex min-w-0 flex-1 flex-col bg-vsc-editor print:block print:bg-transparent">
@@ -116,7 +120,7 @@ export function Shell({
           </div>
         </div>
         <PreloadScheduler tiers={preload} />
-        <StatusBar nav={nav} labels={{ spaces: t.spaces, noProblems: t.noProblems, goLive: t.goLive }} />
+        <StatusBar nav={nav} labels={{ spaces: t.spaces, noProblems: t.noProblems, goLive: t.goLive, agentWorking: t.ideAgentWorking }} />
       </div>
     </SidebarProvider>
     </IdeProvider>

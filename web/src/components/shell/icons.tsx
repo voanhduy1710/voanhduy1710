@@ -57,6 +57,34 @@ export function LayoutSecondaryIcon(props: IconProps) {
   )
 }
 
+/** PyCharm's title-bar Run button. */
+export function PlayIcon(props: IconProps) {
+  return (
+    <svg {...small} {...props}>
+      <path d="M4.5 3v10l8.5-5z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/** PyCharm's title-bar Debug button (a bug). */
+export function DebugIcon(props: IconProps) {
+  return (
+    <svg {...small} {...props}>
+      <rect x="5" y="5" width="6" height="8.5" rx="3" />
+      <path d="M6 5a2 2 0 0 1 4 0M2 7l3 1M14 7l-3 1M2 13l3-2M14 13l-3-2M2.5 10H5M11 10h2.5" />
+    </svg>
+  )
+}
+
+/** A small down chevron for PyCharm's title-bar widgets and sidebar header. */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...small} {...props}>
+      <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+    </svg>
+  )
+}
+
 /*
  * Window buttons: drawn on a 10x10 pixel grid like Windows' caption glyphs. 1px strokes sit on half-pixel
  * coordinates and `crispEdges` keeps them one device pixel wide, so render them at exactly 10x10 CSS px.

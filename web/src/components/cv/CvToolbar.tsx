@@ -18,7 +18,7 @@ export function CvToolbar({ lang, cvHref }: { lang: Lang; cvHref: { en: string; 
   return (
     <div className="cv-toolbar mx-auto flex max-w-[210mm] flex-wrap justify-end gap-3 print:hidden">
       <CvAccentGate lang={lang} />
-      <a href={cvHref[lang]} download className={`${button} bg-vsc-accent text-white hover:bg-[#026ec1]`}>
+      <a href={cvHref[lang]} download className={`${button} bg-vsc-accent text-vsc-accent-text hover:bg-[#026ec1]`}>
         <span aria-hidden>↓</span>
         {t.downloadPdf}
       </a>
