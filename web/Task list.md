@@ -1,5 +1,22 @@
 # Task list
 
+## 2026-12-15 — Atino-booking Preview_4 Kho column
+- ✅ Kho column → dummy data: "KHO CỬA HÀNG" → "Kho A", "Kho Shopee" → "Kho B"; uncommitted
+- ✅ Màu column → dummy data: Màu A–E; uncommitted
+
+## 2026-12-15 — Approval web Preview_3
+- ✅ Preview_3 → Báo cáo P&L > Tổng quát (/dashboard/overview) with demo data: every number 123.000.000 / 12.30% (donut too), line chart no longer clipped, 1720x1075, demo.admin; pushed to Other-private-repo-previews b6a8b92 and voanhduy1710 59e08c6
+- ✅ Redeployed to Vercel production from a clean clone of origin/main 59e08c6 (local uncommitted changes not shipped): voanhduy1710.cv serves the new Preview_3
+
+## 2026-12-14 — Dummy data in previews
+- ✅ Previews with real data → dummy data: Atino-booking Preview_2 + Preview_4 (store, supplier, codes, booking numbers, username), QandaStudy Preview_4 + Preview_5 (names, phone number, request titles); uncommitted
+- ⚠️ Not changed: QandaStudy Preview_6 (block-date notes), GitHub repo listing previews (commit messages) — no personal data, say if you want them changed
+
+## 2026-12-14 — Skills feedback (Hương Trần)
+- ✅ Tech stack too wide → grouped (Languages / Frameworks / Databases / Infrastructure / Data & automation), representatives only
+- ❌ Stars to show which ones are mastered → built, then removed on request
+- ✅ Clean look; uncommitted, local only (http://localhost:3010/en#skills)
+
 ## 2026-12-14 — IDE switcher + Claude button
 - ✅ Top navigation bar drops down real menus like VS Code; items do nothing (5186d71)
 - ✅ File dropdown: VS Code / Cursor / Antigravity / PyCharm / Orca — each switches the UI to that IDE (5186d71, b9d578a)
