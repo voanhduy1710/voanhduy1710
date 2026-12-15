@@ -115,6 +115,8 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 #### [Atino Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
 *Live Platform:* [giacong.atino.vn](https://giacong.atino.vn/)  
 
+*Live demo (sample data):* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)
+
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
@@ -134,6 +136,8 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 #### [QandaStudy Booking Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/1.%20QandaStudy-booking-webapp)
 *Private (NDA): public documentation, system diagrams and UI previews only*
 
+*Live demo (sample data):* [demo-qanda.vercel.app](https://demo-qanda.vercel.app)
+
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-E0234E.svg)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue.svg)](https://www.typescriptlang.org/)
@@ -147,6 +151,8 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 <!-- project: atino-approval-web -->
 #### [Atino Financial & Approval Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 *Private (NDA): public documentation, system diagrams and UI previews only*
+
+*Live demo (sample data):* [demo-approval.vercel.app](https://demo-approval.vercel.app)
 
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
