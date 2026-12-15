@@ -26,6 +26,7 @@ export type UiKey =
   | 'skillsMatrix'
   | 'contact'
   | 'techStack'
+  | 'techGroups'
   | 'screenshots'
   | 'openImage'
   | 'closeImage'
@@ -170,7 +171,11 @@ export type UiKey =
   | 'chatError'
 
 /** Every label is a string, except the title bar's menu row, which is a list of menu names. */
-export type UiStrings = Record<Exclude<UiKey, 'menuBar'>, string> & { menuBar: readonly string[] }
+export type UiStrings = Record<Exclude<UiKey, 'menuBar' | 'techGroups'>, string> & {
+  menuBar: readonly string[]
+  /** In `TechGroupId` order: languages, frameworks, databases, infrastructure, data, more. */
+  techGroups: readonly string[]
+}
 
 const STRINGS: Record<Lang, UiStrings> = {
   en: {
@@ -198,6 +203,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     skillsMatrix: 'Tech skills',
     contact: 'Contact',
     techStack: 'Tech stack',
+    techGroups: ['Languages', 'Frameworks', 'Databases', 'Infrastructure', 'Data & automation', 'More'],
     screenshots: 'Screenshots',
     openImage: 'Enlarge screenshot',
     closeImage: 'Close',
@@ -367,6 +373,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     skillsMatrix: 'Kỹ năng công nghệ',
     contact: 'Liên hệ',
     techStack: 'Công nghệ',
+    techGroups: ['Ngôn ngữ', 'Framework', 'Cơ sở dữ liệu', 'Hạ tầng', 'Dữ liệu & tự động hóa', 'Khác'],
     screenshots: 'Ảnh chụp màn hình',
     openImage: 'Phóng to ảnh',
     closeImage: 'Đóng',
