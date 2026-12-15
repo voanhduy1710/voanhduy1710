@@ -63,6 +63,8 @@ export type Project = {
   repoUrl: string
   liveUrl?: string
   liveLabel?: string
+  /** Further `*Label:* [text](url)` lines after the first one (e.g. a demo next to the live platform). */
+  moreLive?: { liveLabel: string; liveUrl: string }[]
   note?: string
   badges: Badge[]
   description: Inline[][]

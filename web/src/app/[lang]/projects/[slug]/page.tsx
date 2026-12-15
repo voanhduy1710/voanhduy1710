@@ -75,14 +75,14 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
   const afterTitle = (
     <>
       <div data-project-links className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        {project.liveUrl && (
-          <span>
-            {project.liveLabel && <em className="text-vsc-muted">{project.liveLabel}: </em>}
-            <a href={project.liveUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
-              {project.liveUrl.replace(/^https?:\/\/|\/$/g, '')}
+        {[...(project.liveUrl ? [{ liveLabel: project.liveLabel, liveUrl: project.liveUrl }] : []), ...(project.moreLive ?? [])].map((live) => (
+          <span key={live.liveUrl}>
+            {live.liveLabel && <em className="text-vsc-muted">{live.liveLabel}: </em>}
+            <a href={live.liveUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
+              {live.liveUrl.replace(/^https?:\/\/|\/$/g, '')}
             </a>
           </span>
-        )}
+        ))}
         <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
           {t.repository} ↗
         </a>

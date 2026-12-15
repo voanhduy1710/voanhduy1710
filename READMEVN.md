@@ -115,6 +115,8 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 #### [Web Đặt lịch Hẹn trả hàng Atino](https://github.com/voanhduy1710/Atino-booking-webapp)
 *Nền tảng trực tuyến:* [giacong.atino.vn](https://giacong.atino.vn/)  
 
+*Bản demo (dữ liệu mẫu):* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)
+
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
@@ -134,6 +136,8 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 #### [Nền tảng Đặt lịch Studio QandaStudy](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/1.%20QandaStudy-booking-webapp)
 *Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
 
+*Bản demo (dữ liệu mẫu):* [demo-qanda.vercel.app](https://demo-qanda.vercel.app)
+
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-E0234E.svg)](https://nestjs.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue.svg)](https://www.typescriptlang.org/)
@@ -147,6 +151,8 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 <!-- project: atino-approval-web -->
 #### [Nền tảng Quản trị & Phê duyệt Tài chính Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 *Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
+
+*Bản demo (dữ liệu mẫu):* [demo-approval.vercel.app](https://demo-approval.vercel.app)
 
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
