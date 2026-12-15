@@ -3,13 +3,13 @@
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import type { Nav } from '@/lib/nav'
-import { ClaudeButton } from './ChatPanel'
+import { AssistantButton } from './ChatPanel'
 import { CloseIcon, MoreIcon, OpenChangesIcon, PageIcon, SplitEditorIcon } from './icons'
 import { useOpenTabs } from './useOpenTabs'
 
 const action = 'flex size-[1.35rem] items-center justify-center rounded-[5px] hover:bg-vsc-hover'
 
-export type TabsLabels = { openEditors: string; closeTab: string; openChanges: string; splitEditor: string; moreActions: string; chat: string }
+export type TabsLabels = { openEditors: string; closeTab: string; openChanges: string; splitEditor: string; moreActions: string; chat: string; chatGpt: string }
 
 /**
  * Editor tabs: navigating to a page opens its tab (once) and the active tab follows the URL.
@@ -64,9 +64,10 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
           )
         })}
       </nav>
-      {/* Editor actions: the Claude chat button (phones too), then decorative ones as in VS Code's tab strip. */}
+      {/* Editor actions: the Claude and ChatGPT chat buttons (phones too), then decorative ones as in VS Code's tab strip. */}
       <div className="flex shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-vsc-icon">
-        <ClaudeButton label={labels.chat} />
+        <AssistantButton assistant="claude" label={labels.chat} />
+        <AssistantButton assistant="chatgpt" label={labels.chatGpt} />
         <span aria-hidden className="hidden items-center gap-[0.2rem] sm:flex">
         <span title={labels.openChanges} className={action}>
           <OpenChangesIcon className="size-(--ui-icon)" />
