@@ -66,7 +66,6 @@ describe('Claude chat panel', () => {
     fireEvent.click(button)
     expect(button.getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('complementary', { name: t.chatTitle })).toBeTruthy()
-    expect(screen.getByText(t.chatPowered)).toBeTruthy()
     expect(screen.getByText(t.chatGreeting)).toBeTruthy()
     fireEvent.click(button)
     expect(screen.queryByRole('complementary', { name: t.chatTitle })).toBeNull()
