@@ -137,3 +137,25 @@ describe('Claude chat panel', () => {
     expect(JSON.parse(String((spy.mock.calls[0] as [string, RequestInit])[1].body)).turns).toEqual([{ role: 'user', text: t.chatSuggest3 }])
   })
 })
+
+describe('ChatGPT button', () => {
+  it('opens the panel as ChatGPT, switches to Claude, and closes on a second click', async () => {
+    const { AssistantButton } = await import('@/components/shell/ChatPanel')
+    render(
+      <ChatProvider>
+        <AssistantButton assistant="claude" label={t.chatOpen} />
+        <AssistantButton assistant="chatgpt" label={t.chatOpenGpt} />
+        <ChatPanel lang="en" />
+      </ChatProvider>,
+    )
+    const gpt = screen.getByRole('button', { name: t.chatOpenGpt })
+    fireEvent.click(gpt)
+    expect(screen.getByRole('complementary', { name: 'ChatGPT' })).toBeTruthy()
+    expect(gpt.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: t.chatOpen }))
+    expect(screen.getByRole('complementary', { name: 'Claude' })).toBeTruthy()
+    expect(gpt.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: t.chatOpen }))
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+})

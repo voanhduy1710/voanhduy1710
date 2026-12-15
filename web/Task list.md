@@ -1,5 +1,15 @@
 # Task list
 
+## 2026-12-15 — Live demo links
+- Add demo links: approval, QandaStudy booking, Atino Booking
+- Build + tests + local check of each project page
+- Commit only these, push main
+- Redeploy Vercel production from a clean clone
+- Check live voanhduy1710.cv + links 200
+
+## 2026-12-15 — ChatGPT button
+- ✅ Add ChatGPT next to Claude in the tab strip (own logo, title, white send button; same Gemini chat behind it); uncommitted, local only (http://localhost:3010/en)
+
 ## 2026-12-15 — Atino-booking Preview_4 Kho column
 - ✅ Kho column → dummy data: "KHO CỬA HÀNG" → "Kho A", "Kho Shopee" → "Kho B"; uncommitted
 - ✅ Màu column → dummy data: Màu A–E; uncommitted

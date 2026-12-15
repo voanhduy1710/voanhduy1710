@@ -157,6 +157,7 @@ export type UiKey =
   | 'ideAgentWorking'
   | 'chatTitle'
   | 'chatOpen'
+  | 'chatOpenGpt'
   | 'chatClose'
   | 'chatGreeting'
   | 'chatSuggest1'
@@ -335,6 +336,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     ideAgentWorking: '1 agent working',
     chatTitle: "Claude",
     chatOpen: "Claude chat",
+    chatOpenGpt: "ChatGPT chat",
     chatClose: "Close chat",
     chatGreeting: "Hi! Ask me about Duy's experience, skills or projects.",
     chatSuggest1: "What does Duy work on?",
@@ -504,6 +506,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     ideAgentWorking: '1 agent đang chạy',
     chatTitle: "Claude",
     chatOpen: "Trò chuyện với Claude",
+    chatOpenGpt: "Trò chuyện với ChatGPT",
     chatClose: "Đóng khung chat",
     chatGreeting: "Xin chào! Hãy hỏi tôi về kinh nghiệm, kỹ năng hoặc dự án của Duy.",
     chatSuggest1: "Duy đang làm những gì?",

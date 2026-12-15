@@ -6,7 +6,7 @@ Steps:
   2. Trim RAM working set of every process
   3. Combine identical memory pages, flush modified + standby lists (needs admin)
   4. Delete temp files older than N days
-  5. Flush DNS cache, empty Recycle Bin
+  5. Flush DNS cache
   6. Optional: restart Explorer (--restart-explorer)
   Also: --kill-list chrome msedge  -> kill these programs by name
   Prints the top 5 memory-consuming programs before and after.
@@ -261,13 +261,11 @@ def step_temp(age_days, dry_run):
     say(f"   temp freed: {freed / 1024**2:.1f} MB")
 
 
-def step_dns_recycle(dry_run):
-    say("5/6 DNS cache + Recycle Bin")
+def step_dns(dry_run):
+    say("5/6 Flush DNS cache")
     if dry_run:
         return
     subprocess.run(["ipconfig", "/flushdns"], capture_output=True)
-    # SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND
-    shell32.SHEmptyRecycleBinW(None, None, 0x7)
 
 
 def step_explorer(enabled, dry_run):
@@ -307,7 +305,7 @@ def main():
     step_trim(args.dry_run)
     step_memory_lists(admin, args.dry_run)
     step_temp(args.temp_age_days, args.dry_run)
-    step_dns_recycle(args.dry_run)
+    step_dns(args.dry_run)
     step_explorer(args.restart_explorer, args.dry_run)
 
     note = "  (dry run: nothing was freed, any change is other apps' normal drift)" if args.dry_run else ""

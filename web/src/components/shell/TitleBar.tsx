@@ -112,10 +112,10 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
         <span aria-hidden title={labels.togglePanel} className={`${layoutIcon} max-md:hidden`}>
           <LayoutPanelIcon className="size-(--ui-icon)" />
         </span>
-        {/* The secondary side bar is the Claude chat. */}
+        {/* The secondary side bar is the chat (Claude or ChatGPT). */}
         <button
           type="button"
-          onClick={chat.toggle}
+          onClick={() => chat.toggle()}
           title={labels.toggleSecondarySidebar}
           aria-label={labels.toggleSecondarySidebar}
           aria-controls="claude-chat"

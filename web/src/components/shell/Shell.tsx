@@ -112,6 +112,7 @@ export function Shell({
                 splitEditor: t.splitEditor,
                 moreActions: t.moreActions,
                 chat: t.chatOpen,
+                chatGpt: t.chatOpenGpt,
               }}
             />
             <div className="relative min-h-0 flex-1 print:block">

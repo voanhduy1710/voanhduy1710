@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Lang } from '@/lib/content/types'
 import { ui } from '@/lib/i18n/ui'
-import { useChat } from './ChatState'
+import { useChat, type Assistant } from './ChatState'
 import { CloseIcon } from './icons'
 
 type Message = { id: number; role: 'user' | 'model'; text: string }
@@ -20,23 +20,32 @@ function turnsFor(messages: Message[]) {
   return recent.map((m) => ({ role: m.role, text: [...m.text].slice(0, MAX_CHARS).join('') }))
 }
 
-/** The Claude button, first of the editor actions in the tab strip (phones too). */
-export function ClaudeButton({ label }: { label: string }) {
-  const { open, toggle } = useChat()
+/** How each assistant looks: logo, name and the send button's colour. */
+const LOOK: Record<Assistant, { logo: string; name: string; send: string }> = {
+  claude: { logo: '/logos/ide/claude.svg', name: 'Claude', send: 'bg-[#d97757] text-[#1a1a1a] hover:bg-[#e08a6d]' },
+  chatgpt: { logo: '/logos/ide/chatgpt.svg', name: 'ChatGPT', send: 'bg-white text-[#1a1a1a] hover:bg-[#d9d9d9]' },
+}
+
+/** An assistant button among the editor actions in the tab strip (phones too), like the Claude and ChatGPT extensions. */
+export function AssistantButton({ assistant, label }: { assistant: Assistant; label: string }) {
+  const chat = useChat()
+  const active = chat.open && chat.assistant === assistant
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => chat.toggle(assistant)}
       aria-label={label}
       title={label}
-      aria-pressed={open}
+      aria-pressed={active}
       aria-controls="claude-chat"
-      className={`flex size-[1.35rem] shrink-0 items-center justify-center rounded-[5px] hover:bg-vsc-hover ${open ? 'bg-vsc-selection' : ''}`}
+      className={`flex size-[1.35rem] shrink-0 items-center justify-center rounded-[5px] hover:bg-vsc-hover ${active ? 'bg-vsc-selection' : ''}`}
     >
-      <Image src="/logos/ide/claude.svg" alt="" width={18} height={18} unoptimized className="size-[0.94rem] object-contain" />
+      <Image src={LOOK[assistant].logo} alt="" width={18} height={18} unoptimized className="size-[0.94rem] object-contain" />
     </button>
   )
 }
+
+export const ClaudeButton = ({ label }: { label: string }) => <AssistantButton assistant="claude" label={label} />
 
 /**
  * The chat panel on the right of the editor (full width on phones). Questions go to `POST /api/chat`, answered by
@@ -45,7 +54,8 @@ export function ClaudeButton({ label }: { label: string }) {
  */
 export function ChatPanel({ lang }: { lang: Lang }) {
   const t = ui(lang)
-  const { open, close } = useChat()
+  const { open, close, assistant } = useChat()
+  const look = LOOK[assistant]
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -150,14 +160,14 @@ export function ChatPanel({ lang }: { lang: Lang }) {
   return (
     <aside
       id="claude-chat"
-      aria-label={t.chatTitle}
+      aria-label={look.name}
       hidden={!open}
       className="absolute inset-0 z-40 flex flex-col bg-vsc-sidebar font-ui text-(length:--ui-text) text-vsc-text md:static md:z-auto md:w-[17.7rem] md:shrink-0 md:border-l md:border-vsc-border print:hidden"
     >
       <div className="flex h-(--ui-tab) shrink-0 items-center justify-between border-b border-vsc-border pr-[0.42rem] pl-[0.73rem] font-semibold text-vsc-heading">
         <span className="flex items-center gap-[0.42rem]">
-          <Image src="/logos/ide/claude.svg" alt="" width={18} height={18} unoptimized className="size-[0.94rem] object-contain" />
-          {t.chatTitle}
+          <Image src={look.logo} alt="" width={18} height={18} unoptimized className="size-[0.94rem] object-contain" />
+          {look.name}
         </span>
         <button
           type="button"
@@ -224,7 +234,7 @@ export function ChatPanel({ lang }: { lang: Lang }) {
           aria-label={t.chatSend}
           title={t.chatSend}
           disabled={busy}
-          className="flex w-[1.88rem] shrink-0 items-center justify-center rounded-[8px] bg-[#d97757] text-[#1a1a1a] hover:bg-[#e08a6d] disabled:opacity-60"
+          className={`flex w-[1.88rem] shrink-0 items-center justify-center rounded-[8px] ${look.send} disabled:opacity-60`}
         >
           <span aria-hidden>↑</span>
         </button>
