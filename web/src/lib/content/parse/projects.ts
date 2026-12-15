@@ -79,7 +79,6 @@ function parseProject(slug: string, markdown: string, group: string, file: strin
       const note = badges || live ? undefined : noteLine(node)
       if (badges) project.badges.push(...badges)
       else if (live && project.liveUrl === undefined) Object.assign(project, live)
-      else if (live) (project.moreLive ??= []).push(live)
       else if (note !== undefined && project.note === undefined) project.note = note
       else {
         const text = trimInline(toInline(node.children))

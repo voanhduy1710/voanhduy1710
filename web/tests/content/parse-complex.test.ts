@@ -128,13 +128,8 @@ describe('parseProjects', () => {
       liveUrl: 'https://league-of-caro.vercel.app/',
       liveLabel: 'Live Application',
     })
-    expect(projects[0]).toMatchObject({ liveUrl: 'https://giacong.atino.vn/', liveLabel: 'Live Platform' })
+    expect(projects[0]).toMatchObject({ liveUrl: 'https://demo-booking-vad.vercel.app', liveLabel: 'Live Platform' })
     expect(projects[0].note).toBeUndefined()
-  })
-
-  it('keeps a second live line next to the first', () => {
-    const md = '### G\n<!-- project: a -->\n#### [A](https://r)\n*Live:* [x](https://x)\n\n*Live demo:* [y](https://y)'
-    expect(parseProjects(md, 'README.md')[0]).toMatchObject({ liveUrl: 'https://x', moreLive: [{ liveLabel: 'Live demo', liveUrl: 'https://y' }] })
   })
 
   it('reads the private note', () => {

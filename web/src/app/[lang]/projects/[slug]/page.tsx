@@ -75,14 +75,14 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
   const afterTitle = (
     <>
       <div data-project-links className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        {[...(project.liveUrl ? [{ liveLabel: project.liveLabel, liveUrl: project.liveUrl }] : []), ...(project.moreLive ?? [])].map((live) => (
-          <span key={live.liveUrl}>
-            {live.liveLabel && <em className="text-vsc-muted">{live.liveLabel}: </em>}
-            <a href={live.liveUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
-              {live.liveUrl.replace(/^https?:\/\/|\/$/g, '')}
+        {project.liveUrl && (
+          <span>
+            {project.liveLabel && <em className="text-vsc-muted">{project.liveLabel}: </em>}
+            <a href={project.liveUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
+              {project.liveUrl.replace(/^https?:\/\/|\/$/g, '')}
             </a>
           </span>
-        ))}
+        )}
         <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
           {t.repository} ↗
         </a>
@@ -97,7 +97,17 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
         ← {t.backToProjects}
       </SectionLink>
       <p className="mt-6 text-xs tracking-wide text-vsc-muted uppercase">{project.group}</p>
-      {!readmeH1 && <h1 className="mt-1 text-3xl font-semibold tracking-tight text-vsc-heading">{project.title}</h1>}
+      {!readmeH1 && (
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-vsc-heading">
+          {project.liveUrl ? (
+            <a href={project.liveUrl} {...EXTERNAL} className="hover:underline">
+              {project.title}
+            </a>
+          ) : (
+            project.title
+          )}
+        </h1>
+      )}
       {!readmeH1 && afterTitle}
       {!readme && project.badges.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -140,6 +150,7 @@ ${split.lead}`}
             note={readme.lang === lang ? undefined : t.readmeEnglishOnly || undefined}
             dropLanguageLink={readme.lang === 'vi'}
             afterTitle={readmeH1 ? afterTitle : undefined}
+            titleHref={project.liveUrl}
             linkTarget={noRepoLinks}
           />
           <AnalysisCards lang={lang} project={project.slug} analyses={split.analyses} />
@@ -166,6 +177,7 @@ ${split.lead}`}
           note={readme.lang === lang ? undefined : t.readmeEnglishOnly || undefined}
           dropLanguageLink={readme.lang === 'vi'}
           afterTitle={readmeH1 ? afterTitle : undefined}
+          titleHref={project.liveUrl}
         />
       )}
 
