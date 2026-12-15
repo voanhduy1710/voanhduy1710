@@ -166,7 +166,6 @@ export type UiKey =
   | 'chatPlaceholder'
   | 'chatMessage'
   | 'chatSend'
-  | 'chatPowered'
   | 'chatUnavailable'
   | 'chatRateLimited'
   | 'chatError'
@@ -345,7 +344,6 @@ const STRINGS: Record<Lang, UiStrings> = {
     chatPlaceholder: "Ask about Duy…",
     chatMessage: "Message",
     chatSend: "Send",
-    chatPowered: "Powered by Gemini",
     chatUnavailable: "The chat is not available right now. Please use the contact details instead.",
     chatRateLimited: "Too many questions at once. Please wait a minute and try again.",
     chatError: "Something went wrong. Please try again.",
@@ -515,7 +513,6 @@ const STRINGS: Record<Lang, UiStrings> = {
     chatPlaceholder: "Hỏi về Duy…",
     chatMessage: "Tin nhắn",
     chatSend: "Gửi",
-    chatPowered: "Vận hành bởi Gemini",
     chatUnavailable: "Chat hiện không khả dụng. Vui lòng dùng thông tin liên hệ.",
     chatRateLimited: "Bạn hỏi quá nhiều cùng lúc. Vui lòng đợi một phút rồi thử lại.",
     chatError: "Đã có lỗi. Vui lòng thử lại.",

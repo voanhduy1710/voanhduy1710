@@ -217,7 +217,7 @@ export function ChatPanel({ lang }: { lang: Lang }) {
           </p>
         )}
       </div>
-      <form onSubmit={onSubmit} className="flex shrink-0 gap-[0.31rem] px-[0.62rem] pt-[0.52rem] pb-[0.31rem]">
+      <form onSubmit={onSubmit} className="flex shrink-0 gap-[0.31rem] px-[0.62rem] pt-[0.52rem] pb-[0.62rem]">
         <input
           ref={inputRef}
           value={input}
@@ -239,7 +239,6 @@ export function ChatPanel({ lang }: { lang: Lang }) {
           <span aria-hidden>↑</span>
         </button>
       </form>
-      <p className="shrink-0 pb-[0.47rem] text-center text-[0.573rem] text-vsc-muted">{t.chatPowered}</p>
     </aside>
   )
 }
