@@ -105,7 +105,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
 
       <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-10">
         <ExperienceSection title={t.pageExperience} experience={experience} partTime={partTime} />
-        <SkillsSection labels={{ title: t.pageSkills, techStack: t.techStack, skillsMatrix: t.skillsMatrix, no: t.skillsNo, category: t.skillsCategory, tools: t.skillsTools }} techStack={techStack} skills={skills} />
+        <SkillsSection labels={{ title: t.pageSkills, techStack: t.techStack, groups: t.techGroups, skillsMatrix: t.skillsMatrix, no: t.skillsNo, category: t.skillsCategory, tools: t.skillsTools }} techStack={techStack} skills={skills} />
         <ProjectsSection title={t.pageProjects} lang={lang} projects={projects} />
         <ContactSection
           lang={lang}
