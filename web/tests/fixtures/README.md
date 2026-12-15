@@ -107,7 +107,7 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 
 <!-- project: atino-booking -->
 #### [Atino Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
-*Live Platform:* [giacong.atino.vn](https://giacong.atino.vn/)  
+*Live Platform:* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)  
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)

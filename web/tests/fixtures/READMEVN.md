@@ -107,7 +107,7 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 
 <!-- project: atino-booking -->
 #### [Web Đặt lịch Hẹn trả hàng Atino](https://github.com/voanhduy1710/Atino-booking-webapp)
-*Nền tảng trực tuyến:* [giacong.atino.vn](https://giacong.atino.vn/)  
+*Nền tảng trực tuyến:* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)  
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)

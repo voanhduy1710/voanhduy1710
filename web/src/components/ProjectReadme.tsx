@@ -37,6 +37,22 @@ function insertAfterFirstH1(node: HastNode): boolean {
   return false
 }
 
+/** Makes the first H1 a link to `href` (new tab): an existing link in it is re-pointed, otherwise its content is wrapped. */
+function linkFirstH1(node: HastNode, href: string): boolean {
+  const kids = node.children ?? []
+  for (const kid of kids) {
+    if (kid.tagName === 'h1') {
+      const link = { type: 'element', tagName: 'a', properties: { href, target: '_blank', rel: ['noopener', 'noreferrer'] }, children: [] as HastNode[] }
+      const only = kid.children?.length === 1 && kid.children[0].tagName === 'a' ? kid.children[0] : undefined
+      link.children = only ? (only.children ?? []) : (kid.children ?? [])
+      kid.children = [link]
+      return true
+    }
+    if (linkFirstH1(kid, href)) return true
+  }
+  return false
+}
+
 function hasH1(node: HastNode): boolean {
   return node.tagName === 'h1' || (node.children?.some(hasH1) ?? false)
 }
@@ -69,6 +85,7 @@ export function ProjectReadme({
   images,
   note,
   afterTitle,
+  titleHref,
   dropLanguageLink = false,
   linkTarget,
   imageUrl,
@@ -81,6 +98,8 @@ export function ProjectReadme({
   images: readonly string[]
   note?: string
   afterTitle?: ReactNode
+  /** The first H1 links here (new tab), e.g. the project's live demo. */
+  titleHref?: string
   /** READMEVN.md on /vi: drop its `> 🇬🇧 English version: [README.md](README.md)` line (the site has its own switch). */
   dropLanguageLink?: boolean
   /** Where repo-relative links go instead of GitHub (see RewriteContext.linkTarget). */
@@ -93,6 +112,7 @@ export function ProjectReadme({
 }) {
   const tree = renderReadmeTree(markdown, { slug, source: readmeSource(repoUrl), images: new Set(images), dropLanguageLink, linkTarget, imageUrl })
   demoteExtraH1s(tree as HastNode, { seen: false })
+  if (titleHref) linkFirstH1(tree as HastNode, titleHref)
   const placed = afterTitle !== undefined && insertAfterFirstH1(tree as HastNode)
   const components = {
     ...COMPONENTS,
