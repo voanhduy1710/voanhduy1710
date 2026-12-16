@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CvDocument } from '@/components/cv/CvDocument'
+import { CvFit } from '@/components/cv/CvFit'
 import { CvToolbar } from '@/components/cv/CvToolbar'
 import { loadContent } from '@/lib/content'
 import { loadCvHtml } from '@/lib/cv/html'
@@ -28,7 +29,9 @@ export default async function CvPage({ params }: PageProps<'/[lang]/cv'>) {
   return (
     <div className="cv-screen px-4 py-8 sm:px-8">
       <CvToolbar lang={lang} cvHref={cvHref} />
-      <CvDocument cv={loadCvHtml(lang)} />
+      <CvFit>
+        <CvDocument cv={loadCvHtml(lang)} />
+      </CvFit>
     </div>
   )
 }

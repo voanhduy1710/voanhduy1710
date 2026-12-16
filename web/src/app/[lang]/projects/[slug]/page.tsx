@@ -151,6 +151,7 @@ ${split.lead}`}
             dropLanguageLink={readme.lang === 'vi'}
             afterTitle={readmeH1 ? afterTitle : undefined}
             titleHref={project.liveUrl}
+            titleText={project.title}
             linkTarget={noRepoLinks}
           />
           <AnalysisCards lang={lang} project={project.slug} analyses={split.analyses} />
@@ -178,6 +179,7 @@ ${split.lead}`}
           dropLanguageLink={readme.lang === 'vi'}
           afterTitle={readmeH1 ? afterTitle : undefined}
           titleHref={project.liveUrl}
+          titleText={project.title}
         />
       )}
 

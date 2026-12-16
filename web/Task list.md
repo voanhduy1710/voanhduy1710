@@ -1,5 +1,10 @@
 # Task list
 
+## 2026-12-16 — Website projects: no "Atino", add payment request app
+- ✅ Website "My works": remove Atino from project titles (profile READMEs EN + VN; project pages now show the site title instead of each repo README's own H1; page URLs unchanged)
+- ✅ Add the payment request approval web app as a project on the website (new page /projects/payment-approval; README + 5 demo screenshots added to the public Other-private-repo-previews repo, folder 5.; CV entry now links to the page)
+- ✅ Mobile version looks bad: build and fix the mobile layout (phones: menu button + name in the title bar, no window buttons, no side icon bar (icons moved into the drawer), no status bar, base text 100% instead of 120%, CV sheet shrinks to the screen width; checked on iPhone 13 size: home, sections, project page, CV, drawer)
+
 ## 2026-12-16 — CV: say what Atino does
 - ✅ Experience, Atino: add a short note that it is a fashion retail company (EN "Fashion retail chain, 50+ stores & e-commerce", VN "Chuỗi bán lẻ thời trang, hơn 50 cửa hàng & kênh online"; same line as the company name, no extra line; PDFs regenerated; not committed)
 

@@ -31,4 +31,9 @@
     margin: 0;
     box-shadow: none;
   }
+
+  /* CvFit shrinks the sheet on phones; the printed page is always full size. */
+  .cv-fit {
+    zoom: 1 !important;
+  }
 }
