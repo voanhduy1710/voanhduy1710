@@ -1,5 +1,16 @@
 # Task list
 
+## 2026-12-16 — CV: say what Atino does
+- ✅ Experience, Atino: add a short note that it is a fashion retail company (EN "Fashion retail chain, 50+ stores & e-commerce", VN "Chuỗi bán lẻ thời trang, hơn 50 cửa hàng & kênh online"; same line as the company name, no extra line; PDFs regenerated; not committed)
+
+## 2026-12-16 — CV project titles without "Atino"
+- ✅ Remove the word Atino from all project titles (CV EN + VN, 3 titles each; PDFs regenerated; website project pages unchanged; not committed)
+
+## 2026-12-16 — CV projects: add payment request approval
+- ✅ Add the payment request approval web app to the CV projects section (EN + VN; name links to demo-dntt.vercel.app, no website project page yet)
+- ✅ Cut text per project so the projects fit the A4 page (every project now one line; both CVs one A4 page)
+- ✅ Fewer lines so one more project fits (EN 7 → 5 lines, VN 8 → 5 lines with 5 projects; PDFs regenerated; not committed)
+
 ## 2026-12-15 — Live demo links
 - ✅ Add demo links: approval, QandaStudy booking, Atino Booking (kept the giacong.atino.vn link; small parser change for two links)
 - ✅ Remove "Powered by Gemini" line from the chat panel (en + vi)
