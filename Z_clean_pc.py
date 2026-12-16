@@ -64,6 +64,16 @@ kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 kernel32.GetCurrentProcess.restype = wintypes.HANDLE
 psapi.EmptyWorkingSet.argtypes = [wintypes.HANDLE]
 psapi.EmptyWorkingSet.restype = wintypes.BOOL
+# Without these prototypes ctypes passes handles as 32-bit ints, and the
+# current-process pseudo-handle (-1 as an unsigned 64-bit value) overflows.
+advapi32.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+advapi32.OpenProcessToken.restype = wintypes.BOOL
+advapi32.LookupPrivilegeValueW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p]
+advapi32.LookupPrivilegeValueW.restype = wintypes.BOOL
+advapi32.AdjustTokenPrivileges.argtypes = [wintypes.HANDLE, wintypes.BOOL, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p, ctypes.c_void_p]
+advapi32.AdjustTokenPrivileges.restype = wintypes.BOOL
+ntdll.NtSetSystemInformation.argtypes = [wintypes.ULONG, ctypes.c_void_p, wintypes.ULONG]
+ntdll.NtSetSystemInformation.restype = wintypes.LONG
 
 WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 user32.EnumWindows.argtypes = [WNDENUMPROC, wintypes.LPARAM]
