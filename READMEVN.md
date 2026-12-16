@@ -112,7 +112,7 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 ### Ứng dụng Full-Stack & Hệ thống Production
 
 <!-- project: atino-booking -->
-#### [Web Đặt lịch Hẹn trả hàng Atino](https://github.com/voanhduy1710/Atino-booking-webapp)
+#### [Web Đặt lịch Hẹn trả hàng](https://github.com/voanhduy1710/Atino-booking-webapp)
 *Bản demo (dữ liệu mẫu):* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
@@ -147,7 +147,7 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 ---
 
 <!-- project: atino-approval-web -->
-#### [Nền tảng Quản trị & Phê duyệt Tài chính Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
+#### [Nền tảng Quản trị & Phê duyệt Tài chính](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 *Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
 
 *Bản demo (dữ liệu mẫu):* [demo-approval.vercel.app](https://demo-approval.vercel.app)
@@ -162,8 +162,24 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 
 ---
 
+<!-- project: payment-approval -->
+#### [Web Đề nghị Thanh toán](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/5.%20Payment-request-approval-web)
+*Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
+
+*Bản demo (dữ liệu mẫu):* [demo-dntt.vercel.app](https://demo-dntt.vercel.app)
+
+[![React](https://img.shields.io/badge/Frontend-React-blue.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue.svg)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Backend-Express-black.svg)](https://expressjs.com/)
+[![Kysely](https://img.shields.io/badge/SQL%20Builder-Kysely-00C4CC.svg)](https://kysely.dev/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791.svg)](https://www.postgresql.org/)
+
+- Quy trình đề nghị thanh toán và phê duyệt nhiều bước nội bộ: biểu mẫu cấu hình được, trình thiết kế quy trình duyệt có chạy thử, hạch toán kế toán.
+
+---
+
 <!-- project: atino-approval-api -->
-#### [Backend FastAPI Phê duyệt Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
+#### [Backend FastAPI Phê duyệt](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
 *Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -177,7 +193,7 @@ Nền tảng vững chắc trong việc thiết kế và triển khai các hệ 
 ---
 
 <!-- project: atino-workspace -->
-#### [Nền tảng Dữ liệu Tác nghiệp Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
+#### [Nền tảng Dữ liệu Tác nghiệp](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
 *Private (NDA): chỉ công khai tài liệu, sơ đồ kiến trúc và giao diện xem trước*
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -279,7 +295,7 @@ Bộ sưu tập các dự án phân tích dữ liệu kinh doanh, mô hình hóa
 ## Xem trước Giao diện Dự án
 
 <!-- project: atino-booking -->
-### [Web Đặt lịch Hẹn trả hàng Atino](https://github.com/voanhduy1710/Atino-booking-webapp)
+### [Web Đặt lịch Hẹn trả hàng](https://github.com/voanhduy1710/Atino-booking-webapp)
 <p align="center">
   <img src="web/public/previews/Atino-booking-webapp/Preview_1.png" height="260" alt="Atino Booking Preview 1"/>
   <img src="web/public/previews/Atino-booking-webapp/Preview_2.png" height="260" alt="Atino Booking Preview 2"/>
@@ -293,20 +309,27 @@ Bộ sưu tập các dự án phân tích dữ liệu kinh doanh, mô hình hóa
 </p>
 
 <!-- project: atino-approval-web -->
-### [Nền tảng Phê duyệt Tài chính Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
+### [Nền tảng Phê duyệt Tài chính](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/2.%20Atino-tong-hop-approval-web/Preview_0.png" height="260" alt="Atino Approval Preview 0"/>
   <img src="web/public/previews/Other-private-repo-previews/2.%20Atino-tong-hop-approval-web/Preview_1.png" height="260" alt="Atino Approval Preview 1"/>
 </p>
 
+<!-- project: payment-approval -->
+### [Web Đề nghị Thanh toán](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/5.%20Payment-request-approval-web)
+<p align="center">
+  <img src="web/public/previews/Other-private-repo-previews/5.%20Payment-request-approval-web/Preview_0.png" height="260" alt="Xem trước Web Đề nghị Thanh toán 0"/>
+  <img src="web/public/previews/Other-private-repo-previews/5.%20Payment-request-approval-web/Preview_3.png" height="260" alt="Xem trước Web Đề nghị Thanh toán 1"/>
+</p>
+
 <!-- project: atino-approval-api -->
-### [Backend FastAPI Phê duyệt Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
+### [Backend FastAPI Phê duyệt](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/3.%20Atino-approval-webapp-FastApi/Preview_0.png" height="280" alt="Atino FastAPI Backend Preview"/>
 </p>
 
 <!-- project: atino-workspace -->
-### [Nền tảng Dữ liệu Tác nghiệp Atino](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
+### [Nền tảng Dữ liệu Tác nghiệp](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/4.%20Atino-workspace-duy/Preview_0.png" height="350" alt="Atino Workspace Preview"/>
 </p>

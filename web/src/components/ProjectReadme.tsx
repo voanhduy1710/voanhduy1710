@@ -37,6 +37,24 @@ function insertAfterFirstH1(node: HastNode): boolean {
   return false
 }
 
+/**
+ * Replaces the first H1's text with `text` (the profile README's project title), keeping a link the H1 holds. The
+ * project repos' READMEs carry their own, older names; the site shows one title per project everywhere.
+ */
+function retitleFirstH1(node: HastNode, text: string): boolean {
+  for (const kid of node.children ?? []) {
+    if (kid.tagName === 'h1') {
+      const only = kid.children?.length === 1 && kid.children[0].tagName === 'a' ? kid.children[0] : undefined
+      const label = [{ type: 'text', value: text } as HastNode]
+      if (only) only.children = label
+      else kid.children = label
+      return true
+    }
+    if (retitleFirstH1(kid, text)) return true
+  }
+  return false
+}
+
 /** Makes the first H1 a link to `href` (new tab): an existing link in it is re-pointed, otherwise its content is wrapped. */
 function linkFirstH1(node: HastNode, href: string): boolean {
   const kids = node.children ?? []
@@ -86,6 +104,7 @@ export function ProjectReadme({
   note,
   afterTitle,
   titleHref,
+  titleText,
   dropLanguageLink = false,
   linkTarget,
   imageUrl,
@@ -100,6 +119,8 @@ export function ProjectReadme({
   afterTitle?: ReactNode
   /** The first H1 links here (new tab), e.g. the project's live demo. */
   titleHref?: string
+  /** The first H1's text is replaced by this (the project's title on the site). */
+  titleText?: string
   /** READMEVN.md on /vi: drop its `> 🇬🇧 English version: [README.md](README.md)` line (the site has its own switch). */
   dropLanguageLink?: boolean
   /** Where repo-relative links go instead of GitHub (see RewriteContext.linkTarget). */
@@ -112,6 +133,7 @@ export function ProjectReadme({
 }) {
   const tree = renderReadmeTree(markdown, { slug, source: readmeSource(repoUrl), images: new Set(images), dropLanguageLink, linkTarget, imageUrl })
   demoteExtraH1s(tree as HastNode, { seen: false })
+  if (titleText) retitleFirstH1(tree as HastNode, titleText)
   if (titleHref) linkFirstH1(tree as HastNode, titleHref)
   const placed = afterTitle !== undefined && insertAfterFirstH1(tree as HastNode)
   const components = {

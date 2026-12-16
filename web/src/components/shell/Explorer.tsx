@@ -498,8 +498,8 @@ export function Explorer({
         ref={asideRef}
         id="explorer"
         aria-label={labels.title}
-        className={`absolute inset-y-0 left-(--ui-activity) z-30 w-(--ui-sidebar) max-w-[calc(100vw-var(--ui-activity))] border-r border-vsc-border bg-vsc-sidebar font-ui text-(length:--ui-text) leading-[1.45] text-vsc-text transition-transform duration-200 motion-reduce:transition-none md:relative md:left-auto md:z-auto md:w-[clamp(170px,var(--sidebar-w,var(--ui-sidebar)),min(50vw,560px))] md:translate-x-0 md:transition-none ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-[calc(100%+var(--ui-activity))] max-md:invisible'
+        className={`absolute inset-y-0 left-0 z-30 w-[min(20rem,85vw)] border-r border-vsc-border bg-vsc-sidebar font-ui text-(length:--ui-text) leading-[1.45] text-vsc-text transition-transform duration-200 motion-reduce:transition-none md:relative md:left-auto md:z-auto md:w-[clamp(170px,var(--sidebar-w,var(--ui-sidebar)),min(50vw,560px))] md:translate-x-0 md:transition-none ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full max-md:invisible'
         } ${desktopOpen ? 'md:flex' : 'md:hidden'} flex shrink-0 flex-col select-none print:hidden`}
       >
         {top}

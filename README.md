@@ -112,7 +112,7 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 ### Full-Stack Applications & Production Systems
 
 <!-- project: atino-booking -->
-#### [Atino Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
+#### [Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
 *Live demo (sample data):* [demo-booking-vad.vercel.app](https://demo-booking-vad.vercel.app)
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
@@ -147,7 +147,7 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 ---
 
 <!-- project: atino-approval-web -->
-#### [Atino Financial & Approval Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
+#### [Financial & Approval Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 *Private (NDA): public documentation, system diagrams and UI previews only*
 
 *Live demo (sample data):* [demo-approval.vercel.app](https://demo-approval.vercel.app)
@@ -162,8 +162,24 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 
 ---
 
+<!-- project: payment-approval -->
+#### [Payment Request Approval Web App](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/5.%20Payment-request-approval-web)
+*Private (NDA): public documentation and UI previews only*
+
+*Live demo (sample data):* [demo-dntt.vercel.app](https://demo-dntt.vercel.app)
+
+[![React](https://img.shields.io/badge/Frontend-React-blue.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/Language-TypeScript-blue.svg)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Backend-Express-black.svg)](https://expressjs.com/)
+[![Kysely](https://img.shields.io/badge/SQL%20Builder-Kysely-00C4CC.svg)](https://kysely.dev/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791.svg)](https://www.postgresql.org/)
+
+- Internal payment-request and multi-step approval workflow: configurable forms, approval process designer with a sandbox test run, and accounting booking.
+
+---
+
 <!-- project: atino-approval-api -->
-#### [Atino Approval FastAPI Backend](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
+#### [Approval FastAPI Backend](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
 *Private (NDA): public documentation, system diagrams and UI previews only*
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -177,7 +193,7 @@ Proven background in architecting end-to-end data systems: from aggregating larg
 ---
 
 <!-- project: atino-workspace -->
-#### [Atino Workspace Data Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
+#### [Workspace Data Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
 *Private (NDA): public documentation, system diagrams and UI previews only*
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -280,7 +296,7 @@ A curated collection of business analytics, modeling, and automation implementat
 ## Project Previews
 
 <!-- project: atino-booking -->
-### [Atino Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
+### [Booking Web App](https://github.com/voanhduy1710/Atino-booking-webapp)
 <p align="center">
   <img src="web/public/previews/Atino-booking-webapp/Preview_1.png" height="260" alt="Atino Booking Preview 1"/>
   <img src="web/public/previews/Atino-booking-webapp/Preview_2.png" height="260" alt="Atino Booking Preview 2"/>
@@ -294,20 +310,27 @@ A curated collection of business analytics, modeling, and automation implementat
 </p>
 
 <!-- project: atino-approval-web -->
-### [Atino Financial & Approval Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
+### [Financial & Approval Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/2.%20Atino-tong-hop-approval-web)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/2.%20Atino-tong-hop-approval-web/Preview_0.png" height="260" alt="Atino Approval Preview 0"/>
   <img src="web/public/previews/Other-private-repo-previews/2.%20Atino-tong-hop-approval-web/Preview_1.png" height="260" alt="Atino Approval Preview 1"/>
 </p>
 
+<!-- project: payment-approval -->
+### [Payment Request Approval Web App](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/5.%20Payment-request-approval-web)
+<p align="center">
+  <img src="web/public/previews/Other-private-repo-previews/5.%20Payment-request-approval-web/Preview_0.png" height="260" alt="Payment Request Approval Preview 0"/>
+  <img src="web/public/previews/Other-private-repo-previews/5.%20Payment-request-approval-web/Preview_3.png" height="260" alt="Payment Request Approval Preview 1"/>
+</p>
+
 <!-- project: atino-approval-api -->
-### [Atino Approval FastAPI Backend](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
+### [Approval FastAPI Backend](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/3.%20Atino-approval-webapp-FastApi)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/3.%20Atino-approval-webapp-FastApi/Preview_0.png" height="280" alt="Atino FastAPI Backend Preview"/>
 </p>
 
 <!-- project: atino-workspace -->
-### [Atino Workspace Data Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
+### [Workspace Data Platform](https://github.com/voanhduy1710/Other-private-repo-previews/tree/main/4.%20Atino-workspace-duy)
 <p align="center">
   <img src="web/public/previews/Other-private-repo-previews/4.%20Atino-workspace-duy/Preview_0.png" height="350" alt="Atino Workspace Preview"/>
 </p>
