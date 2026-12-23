@@ -14,16 +14,31 @@
  *     and no policies, so only this secret key can insert.
  *   Either side may be unconfigured; it is then skipped. With neither, the route answers 503 `not_configured` and
  *   the form shows the email fallback.
+ *   - `CONTACT_TEST_MODE=1`, for trying the form on a local machine: with neither key set, the fields are checked and
+ *     the answer is `{ok:true, test:true}` instead of that 503; nothing is sent. It is ignored on Vercel and as soon as
+ *     either key is set, so it can never swallow a real message.
  *
  * Answers: 200 `{ok:true, emailed, saved}` when at least one of email / save worked (or `{ok:true}` for a filled
- * honeypot, silently dropped); 400 `invalid` / `too_fast` / `stale` / `too_many_links`; 429 `rate_limited`;
+ * honeypot, silently dropped); 400 `invalid` / `no_contact` (neither email nor phone) / `bad_email` /
+ * `bad_phone` / `too_fast` / `stale` / `too_many_links`; 429 `rate_limited`;
  * 502 `send_failed` when every configured side failed (its rate-limit slot is given back); 503 `not_configured`.
- * Logs carry outcome codes only: never a key, and never the visitor's message or address.
+ * Logs carry outcome codes only: never a key, and never the visitor's message, address or number.
+ *
+ * The phone number and the table: `web/db/2026-12-contact-phone.sql` (run by hand) adds the `phone` column and lets
+ * `email` be empty. Before it has run:
+ *   - email only: saved as always (the insert does not mention `phone`);
+ *   - email and phone: the unknown column is refused (nothing stored), so the row is inserted again with the number
+ *     written above the message (or before the User-Agent when the message is full);
+ *   - phone only: the same, but a table that insists on an email refuses that too. The notification email then carries
+ *     everything; if email is off or fails as well, the answer is 502 and the visitor keeps the text and is told.
+ *   No made-up address is ever stored.
  */
 import {
   buildEmail,
+  charLength,
   checkContact,
   clientIp,
+  CONTACT_LIMITS,
   createRateLimiter,
   DEFAULT_CONTACT_FROM,
   DEFAULT_CONTACT_TO,
@@ -75,25 +90,47 @@ async function sendEmail(apiKey: string, data: ContactMessage): Promise<Outcome>
   }
 }
 
+/** Cut by code points (never inside a surrogate pair), matching Postgres char_length. */
+const cutUserAgent = (s: string) => [...s].slice(0, MAX_USER_AGENT).join('') || null
+
+/** For a table without the `phone` column: where the number goes instead. */
+function phoneElsewhere({ phone, message }: ContactMessage, userAgent: string) {
+  const text = `Phone: ${phone}\n\n${message}`
+  return charLength(text) <= CONTACT_LIMITS.messageMax
+    ? { message: text }
+    : { user_agent: cutUserAgent(`Phone: ${phone} | ${userAgent}`) }
+}
+
 /** Inserts the message row (values as checked, not HTML-escaped: they are data); never throws. */
 async function saveMessage(secretKey: string, data: ContactMessage, userAgent: string, emailSent: boolean): Promise<Outcome> {
   const base = supabaseBaseUrl()
   const row = {
     name: data.name,
-    email: data.email,
+    email: data.email || null,
     company: data.company || null,
     message: data.message,
     lang: data.lang,
-    // Cut by code points (never inside a surrogate pair), matching Postgres char_length.
-    user_agent: [...userAgent].slice(0, MAX_USER_AGENT).join('') || null,
+    user_agent: cutUserAgent(userAgent),
     email_sent: emailSent,
   }
-  try {
-    const res = await fetch(`${base}/rest/v1/contact_messages`, {
+  const insert = (body: Record<string, unknown>) =>
+    fetch(`${base}/rest/v1/contact_messages`, {
       method: 'POST',
       headers: { apikey: secretKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify(row),
+      body: JSON.stringify(body),
     })
+  try {
+    if (data.phone) {
+      const res = await insert({ ...row, phone: data.phone })
+      if (res.ok) return { ok: true, log: 'ok' }
+      // 400 = refused, so nothing was stored: most likely there is no `phone` column yet. Anything else is a real failure.
+      if (res.status !== 400) return { ok: false, log: `failed (db ${res.status})` }
+      const retry = await insert({ ...row, ...phoneElsewhere(data, userAgent) })
+      return retry.ok
+        ? { ok: true, log: 'ok without phone column' }
+        : { ok: false, log: `failed (db ${retry.status}, without phone column)` }
+    }
+    const res = await insert(row)
     return res.ok ? { ok: true, log: 'ok' } : { ok: false, log: `failed (db ${res.status})` }
   } catch {
     return { ok: false, log: 'failed (db network)' }
@@ -105,7 +142,9 @@ const SKIPPED: Outcome = { ok: false, log: 'skipped' }
 export async function POST(request: Request): Promise<Response> {
   const resendKey = process.env.RESEND_API_KEY?.trim()
   const supabaseKey = process.env.SUPABASE_SECRET_KEY?.trim()
-  if (!resendKey && !supabaseKey) return reply(503, { error: 'not_configured' }, 'not_configured')
+  const configured = Boolean(resendKey || supabaseKey)
+  const testMode = !configured && process.env.CONTACT_TEST_MODE === '1' && !process.env.VERCEL
+  if (!configured && !testMode) return reply(503, { error: 'not_configured' }, 'not_configured')
 
   const raw = await request.text().catch(() => '')
   if (raw.length > MAX_BODY) return reply(400, { error: 'invalid' }, 'invalid (body too large)')
@@ -120,6 +159,8 @@ export async function POST(request: Request): Promise<Response> {
   if (check.kind === 'honeypot') return reply(200, { ok: true }, 'honeypot (dropped)')
   if (check.kind === 'reject') return reply(400, { error: check.error }, check.error)
   if (!(await passesChallenge(check.data))) return reply(400, { error: 'invalid' }, 'challenge_failed')
+
+  if (testMode) return reply(200, { ok: true, test: true }, 'test mode (nothing sent)')
 
   const ip = clientIp(request.headers)
   const reservedAt = Date.now()

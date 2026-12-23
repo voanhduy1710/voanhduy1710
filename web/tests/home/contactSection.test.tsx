@@ -17,10 +17,11 @@ const links = [
 function renderSection(lang: 'en' | 'vi') {
   const t = ui(lang)
   const formLabels = {
-    title: t.formTitle, name: t.formName, email: t.formEmail, company: t.formCompany, message: t.formMessage,
+    title: t.formTitle, name: t.formName, email: t.formEmail, phone: t.formPhone, reachHint: t.formReachHint,
+    noContact: t.formNoContact, badEmail: t.formBadEmail, badPhone: t.formBadPhone, company: t.formCompany, message: t.formMessage,
     optional: t.formOptional, namePlaceholder: t.formNamePlaceholder, emailPlaceholder: t.formEmailPlaceholder,
-    companyPlaceholder: t.formCompanyPlaceholder, messagePlaceholder: t.formMessagePlaceholder, send: t.formSend,
-    sending: t.formSending, sent: t.formSent, error: t.formError, invalid: t.formInvalid, tooFast: t.formTooFast,
+    phonePlaceholder: t.formPhonePlaceholder, companyPlaceholder: t.formCompanyPlaceholder, messagePlaceholder: t.formMessagePlaceholder, send: t.formSend,
+    sending: t.formSending, sent: t.formSent, testMode: t.formTestMode, error: t.formError, invalid: t.formInvalid, tooFast: t.formTooFast,
     stale: t.formStale, rateLimited: t.formRateLimited, fallback: t.formFallback, orEmail: t.formOrEmail,
   }
   return render(
@@ -34,6 +35,16 @@ describe('ContactSection', () => {
     const list = screen.getByRole('heading', { name: 'Links' }).closest('section')!.querySelector('ul')!
     expect(within(list).getAllByRole('link').map((a) => a.textContent)).toEqual(['GitHub', 'LinkedIn', 'CV_EN (PDF)', 'CV_VN (PDF)'])
     expect(list.querySelector('a[href^="mailto:"]')).toBeNull()
+  })
+
+  it('says beside the fields that an email or a phone number is enough, in both languages', () => {
+    renderSection('en')
+    expect(screen.getByText('Leave an email or a phone number, whichever you prefer')).toBeTruthy()
+    expect(screen.getByLabelText('Phone number')).toBeTruthy()
+    cleanup()
+    renderSection('vi')
+    expect(screen.getByText('Để lại email hoặc số điện thoại, tùy bạn')).toBeTruthy()
+    expect(screen.getByLabelText('Số điện thoại')).toBeTruthy()
   })
 
   it('message placeholder is "Leave a message" / "Để lại lời nhắn"', () => {

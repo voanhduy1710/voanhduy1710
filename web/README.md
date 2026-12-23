@@ -29,6 +29,7 @@ script copies them, except the Vercel token).
 | `RESEND_API_KEY` | Contact form: sends the email through Resend. Without it the form shows an email fallback. |
 | `CONTACT_TO`, `CONTACT_FROM` | Contact form recipient and sender (defaults in `.env.example`). |
 | `SUPABASE_SECRET_KEY`, `SUPABASE_URL` | Contact form: saves each message to `public.contact_messages`. Server-only. |
+| `CONTACT_TEST_MODE` | Local only: `1` lets you try the contact form without sending. Works only while neither key above is set, and never on Vercel. |
 | `CRON_SECRET` | Protects `GET /api/keepalive`; Vercel sends it as a Bearer token. |
 | `GITHUB_TOKEN` | Optional: lists the Certifications repo during the content sync without the 60 requests/hour limit. |
 
@@ -54,6 +55,12 @@ images. A running `npm run dev` picks up a re-sync without a restart (the loader
 
 `.\export_cv.ps1` builds the site, serves it on port 3011, prints `/en/cv` and `/vi/cv` with a local Chromium browser and
 writes `CV_Vo Anh Duy_EN.pdf` and `CV_Vo Anh Duy_VN.pdf` to the profile repo root (or the folder given with `-OutDir`).
+
+## Contact form: email or phone number
+
+A visitor leaves an email, a phone number, or both. The table change for this is `db/2026-12-contact-phone.sql`: run it by hand
+in the Supabase SQL editor, before deploying. The site works without it, but then a phone number is stored inside the message
+text, and a message with only a phone number may reach you by email only (details in `src/app/api/contact/route.ts`).
 
 ## Keep-alive
 

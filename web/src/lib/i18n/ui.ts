@@ -93,16 +93,23 @@ export type UiKey =
   | 'readmeEnglishOnly'
   | 'formName'
   | 'formEmail'
+  | 'formPhone'
+  | 'formReachHint'
+  | 'formNoContact'
+  | 'formBadEmail'
+  | 'formBadPhone'
   | 'formCompany'
   | 'formMessage'
   | 'formOptional'
   | 'formNamePlaceholder'
   | 'formEmailPlaceholder'
+  | 'formPhonePlaceholder'
   | 'formCompanyPlaceholder'
   | 'formMessagePlaceholder'
   | 'formSend'
   | 'formSending'
   | 'formSent'
+  | 'formTestMode'
   | 'formError'
   | 'formInvalid'
   | 'formTooFast'
@@ -271,18 +278,25 @@ const STRINGS: Record<Lang, UiStrings> = {
     readmeEnglishOnly: '',
     formName: 'Name',
     formEmail: 'Email',
+    formPhone: 'Phone number',
+    formReachHint: 'Leave an email or a phone number, whichever you prefer',
+    formNoContact: 'Please leave an email or a phone number, so I can get back to you.',
+    formBadEmail: 'This email does not look right. Example: you@example.com',
+    formBadPhone: 'This phone number does not look right. Use 8 to 15 digits, for example 0912 345 678 or +84 912 345 678.',
     formCompany: 'Company',
     formMessage: 'Message',
     formOptional: 'optional',
     formNamePlaceholder: 'Your name',
     formEmailPlaceholder: 'you@example.com',
+    formPhonePlaceholder: '+84 912 345 678',
     formCompanyPlaceholder: 'Where you work',
     formMessagePlaceholder: 'Leave a message',
     formSend: 'Send',
     formSending: 'Sending…',
-    formSent: 'Thanks! Your message was sent. I will reply by email.',
+    formSent: 'Thanks! Your message was sent. I will get back to you soon.',
+    formTestMode: 'Test copy of the site: the form works, but nothing was sent.',
     formError: 'Sorry, the message could not be sent. Please try again later.',
-    formInvalid: 'Please check the fields: a name, a valid email and a message of 10–2000 characters (at most 2 links).',
+    formInvalid: 'Please check the fields: a name, an email or a phone number, and a message of 10–2000 characters (at most 2 links).',
     formTooFast: 'That was quick! Please wait a few seconds and send again.',
     formStale: 'This page has been open too long. Please reload the page and send again.',
     formRateLimited: 'Too many messages from your network. Please try again in a few minutes.',
@@ -440,18 +454,25 @@ const STRINGS: Record<Lang, UiStrings> = {
     readmeEnglishOnly: 'README gốc bằng tiếng Anh',
     formName: 'Họ tên',
     formEmail: 'Email',
+    formPhone: 'Số điện thoại',
+    formReachHint: 'Để lại email hoặc số điện thoại, tùy bạn',
+    formNoContact: 'Vui lòng để lại email hoặc số điện thoại để tôi liên hệ lại với bạn.',
+    formBadEmail: 'Email chưa đúng. Ví dụ: ban@example.com',
+    formBadPhone: 'Số điện thoại chưa đúng. Hãy nhập 8 đến 15 chữ số, ví dụ 0912 345 678 hoặc +84 912 345 678.',
     formCompany: 'Công ty',
     formMessage: 'Nội dung',
     formOptional: 'không bắt buộc',
     formNamePlaceholder: 'Tên của bạn',
     formEmailPlaceholder: 'ban@example.com',
+    formPhonePlaceholder: '0912 345 678',
     formCompanyPlaceholder: 'Nơi bạn làm việc',
     formMessagePlaceholder: 'Để lại lời nhắn',
     formSend: 'Gửi',
     formSending: 'Đang gửi…',
-    formSent: 'Cảm ơn bạn! Tin nhắn đã được gửi. Tôi sẽ trả lời qua email.',
+    formSent: 'Cảm ơn bạn! Tin nhắn đã được gửi. Tôi sẽ sớm liên hệ lại với bạn.',
+    formTestMode: 'Đây là bản chạy thử: biểu mẫu hoạt động nhưng chưa gửi gì cả.',
     formError: 'Xin lỗi, chưa gửi được tin nhắn. Vui lòng thử lại sau.',
-    formInvalid: 'Vui lòng kiểm tra lại: họ tên, email hợp lệ và nội dung 10–2000 ký tự (tối đa 2 liên kết).',
+    formInvalid: 'Vui lòng kiểm tra lại: họ tên, email hoặc số điện thoại, và nội dung 10–2000 ký tự (tối đa 2 liên kết).',
     formTooFast: 'Nhanh quá! Vui lòng đợi vài giây rồi gửi lại.',
     formStale: 'Trang đã mở quá lâu. Vui lòng tải lại trang rồi gửi lại.',
     formRateLimited: 'Mạng của bạn đã gửi quá nhiều tin nhắn. Vui lòng thử lại sau vài phút.',

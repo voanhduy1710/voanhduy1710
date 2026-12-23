@@ -7,12 +7,15 @@ import {
   createRateLimiter,
   escapeHtml,
   isEmail,
+  reachErrors,
   stripControl,
+  tidyPhone,
 } from '@/lib/contact'
 
 const valid = {
   name: 'Jane Doe',
   email: 'jane@example.com',
+  phone: '',
   company: 'Acme',
   message: 'Hello, I would like to talk about a role.',
   website: '',
@@ -24,13 +27,28 @@ describe('checkContact', () => {
   it('accepts a valid submission and trims the fields', () => {
     expect(checkContact({ ...valid, name: '  Jane Doe ' })).toEqual({
       kind: 'send',
-      data: { name: 'Jane Doe', email: 'jane@example.com', company: 'Acme', message: valid.message, lang: 'vi' },
+      data: { name: 'Jane Doe', email: 'jane@example.com', phone: '', company: 'Acme', message: valid.message, lang: 'vi' },
     })
   })
 
   it('company is optional; an unknown lang becomes en', () => {
     const r = checkContact({ ...valid, company: undefined, lang: 'fr' })
     expect(r).toMatchObject({ kind: 'send', data: { company: '', lang: 'en' } })
+  })
+
+  it('email or phone: either is enough, both are fine, neither is no_contact', () => {
+    expect(checkContact({ ...valid, phone: undefined })).toMatchObject({ kind: 'send', data: { email: 'jane@example.com', phone: '' } })
+    expect(checkContact({ ...valid, email: '', phone: ' (+84) 912.345-678 ' })).toMatchObject({ kind: 'send', data: { email: '', phone: '+84912345678' } })
+    expect(checkContact({ ...valid, email: undefined, phone: '0912 345 678' })).toMatchObject({ kind: 'send', data: { email: '', phone: '0912345678' } })
+    expect(checkContact({ ...valid, phone: '0912345678' })).toMatchObject({ kind: 'send', data: { email: 'jane@example.com', phone: '0912345678' } })
+    for (const none of [{ email: '', phone: '' }, { email: '  ', phone: ' ' }, { email: undefined, phone: null }]) {
+      expect(checkContact({ ...valid, ...none })).toEqual({ kind: 'reject', error: 'no_contact' })
+    }
+  })
+
+  it('a filled but invalid email or phone is refused even when the other one is fine', () => {
+    expect(checkContact({ ...valid, email: 'nope', phone: '0912345678' })).toEqual({ kind: 'reject', error: 'bad_email' })
+    expect(checkContact({ ...valid, phone: '12345' })).toEqual({ kind: 'reject', error: 'bad_phone' })
   })
 
   it('honeypot: a filled `website` is dropped quietly, before any other check', () => {
@@ -61,7 +79,7 @@ describe('checkContact', () => {
     expect(bad({ name: '   ' })).toEqual({ kind: 'reject', error: 'invalid' })
     expect(bad({ company: 'c'.repeat(120) }).kind).toBe('send')
     expect(bad({ company: 'c'.repeat(121) })).toEqual({ kind: 'reject', error: 'invalid' })
-    expect(bad({ email: `${'a'.repeat(243)}@example.com` })).toEqual({ kind: 'reject', error: 'invalid' })
+    expect(bad({ email: `${'a'.repeat(243)}@example.com` })).toEqual({ kind: 'reject', error: 'bad_email' })
     expect(bad({ message: 'too short' })).toEqual({ kind: 'reject', error: 'invalid' })
     expect(bad({ message: 'm'.repeat(10) }).kind).toBe('send')
     expect(bad({ message: 'm'.repeat(2000) }).kind).toBe('send')
@@ -96,6 +114,8 @@ describe('checkContact', () => {
       { name: 'Jane\r\nBcc: x@evil.example' },
       { email: 'jane@example.com\nBcc: x@evil.example' },
       { company: 'Acme\rX' },
+      { phone: '0912345678\r\nBcc: x@evil.example' },
+      { phone: 912345678 },
       { name: 42 },
       { message: ['x'] },
     ]) {
@@ -119,6 +139,26 @@ describe('helpers', () => {
     for (const bad of ['', 'a', 'a@b', 'a@b.c', 'a b@c.com', 'a@@b.com', '<a@b.com>', 'a@b..com', 'a@.com']) {
       expect(isEmail(bad)).toBe(false)
     }
+  })
+
+  it('tidyPhone: Vietnamese and international numbers, 8 to 15 digits', () => {
+    const ok: [string, string][] = [
+      ['0912345678', '0912345678'], ['0912.345.678', '0912345678'], ['(024) 3825-1234', '02438251234'],
+      ['+84 912 345 678', '+84912345678'], ['(+84) 912-345-678', '+84912345678'], ['+84 (0)912 345 678', '+84912345678'],
+      ['+1 (415) 555-0132', '+14155550132'], ['+44\u00a020\u20137946 0958', '+442079460958'],
+      ['12345678', '12345678'], ['+123456789012345', '+123456789012345'],
+    ]
+    for (const [typed, sent] of ok) expect(tidyPhone(typed), typed).toBe(sent)
+    for (const bad of ['', '1234567', '1234567890123456', '0912 345 67a', '84+912345678', '++84912345678', '0912/345678', '+', '0912345678 x12', `0912345678${' '.repeat(40)}`]) {
+      expect(tidyPhone(bad), bad).toBeUndefined()
+    }
+  })
+
+  it('reachErrors lists every problem, email first', () => {
+    expect(reachErrors(' ', '')).toEqual(['no_contact'])
+    expect(reachErrors('nope', '123')).toEqual(['bad_email', 'bad_phone'])
+    expect(reachErrors('a@b.co', '')).toEqual([])
+    expect(reachErrors('', ' 0912345678 ')).toEqual([])
   })
 
   it('countLinks counts http(s):// and www.', () => {
@@ -145,7 +185,7 @@ describe('helpers', () => {
 })
 
 describe('buildEmail', () => {
-  const msg = { name: 'Jane <b>', email: 'jane@example.com', company: 'A&B', message: 'Hi <img src=x onerror=alert(1)>\nthere', lang: 'en' as const }
+  const msg = { name: 'Jane <b>', email: 'jane@example.com', phone: '+84912345678', company: 'A&B', message: 'Hi <img src=x onerror=alert(1)>\nthere', lang: 'en' as const }
 
   it('subject, recipients, reply_to and a text body with every field', () => {
     const e = buildEmail(msg, { to: 'owner@example.com', from: 'Portfolio <onboarding@resend.dev>' })
@@ -153,8 +193,19 @@ describe('buildEmail', () => {
     expect(e.to).toEqual(['owner@example.com'])
     expect(e.from).toBe('Portfolio <onboarding@resend.dev>')
     expect(e.reply_to).toBe('jane@example.com')
-    expect(e.text).toContain('Name: Jane <b>\nEmail: jane@example.com\nCompany: A&B\nPage language: en')
+    expect(e.text).toContain('Name: Jane <b>\nEmail: jane@example.com\nPhone: +84912345678\nCompany: A&B\nPage language: en')
     expect(e.text).toContain(msg.message)
+  })
+
+  it('shows both, the phone as a tel: link; without an email there is no reply_to at all', () => {
+    const opts = { to: 'o@example.com', from: 'f@example.com' }
+    expect(buildEmail(msg, opts).html).toContain('<td><a href="tel:+84912345678">+84912345678</a></td>')
+    const phoneOnly = buildEmail({ ...msg, email: '' }, opts)
+    expect(phoneOnly).not.toHaveProperty('reply_to')
+    expect(phoneOnly.text).toContain('Email: -\nPhone: +84912345678')
+    const emailOnly = buildEmail({ ...msg, phone: '' }, opts)
+    expect(emailOnly.html).not.toContain('tel:')
+    expect(emailOnly.text).toContain('Phone: -')
   })
 
   it('escapes every visitor value in the HTML body', () => {

@@ -58,7 +58,7 @@ afterEach(() => {
 
 function expectNoSecretsInLogs() {
   const all = logs.join('\n')
-  for (const secret of [RESEND_KEY, SUPABASE_KEY, MESSAGE, 'jane@example.com']) expect(all).not.toContain(secret)
+  for (const secret of [RESEND_KEY, SUPABASE_KEY, MESSAGE, 'jane@example.com', '912345678']) expect(all).not.toContain(secret)
 }
 
 describe('POST /api/contact: configuration', () => {
@@ -86,6 +86,114 @@ describe('POST /api/contact: configuration', () => {
     expect(await res.json()).toEqual({ ok: true, emailed: false, saved: true })
     expect(s.resendCalls()).toHaveLength(0)
     expect(JSON.parse(s.dbCalls()[0][1].body as string).email_sent).toBe(false)
+  })
+})
+
+describe('POST /api/contact: local test mode', () => {
+  it('says test and calls nothing, but still checks the fields', async () => {
+    configure({ resend: false, db: false })
+    vi.stubEnv('CONTACT_TEST_MODE', '1')
+    vi.stubEnv('VERCEL', '')
+    const s = services()
+    expect(await (await POST(request(form()))).json()).toEqual({ ok: true, test: true })
+    expect((await POST(request(form({ email: '' })))).status).toBe(400)
+    expect(s.spy).not.toHaveBeenCalled()
+  })
+
+  it('is ignored on Vercel and as soon as a key is set', async () => {
+    vi.stubEnv('CONTACT_TEST_MODE', '1')
+    vi.stubEnv('VERCEL', '1')
+    configure({ resend: false, db: false })
+    services()
+    expect((await POST(request(form()))).status).toBe(503)
+    vi.stubEnv('VERCEL', '')
+    configure({ db: false })
+    expect(await (await POST(request(form()))).json()).toEqual({ ok: true, emailed: true, saved: false })
+  })
+})
+
+describe('POST /api/contact: phone number, before and after the table change', () => {
+  beforeEach(() => configure())
+  const PHONE = { phone: '+84 912 345 678' }
+
+  /** Fake services whose table lacks the `phone` column and / or insists on an email, answering as PostgREST does. */
+  function table({ phoneColumn, emailRequired, resend = 200 }: { phoneColumn: boolean; emailRequired: boolean; resend?: number }) {
+    const stored: Record<string, unknown>[] = []
+    const sent: Record<string, unknown>[] = []
+    let inserts = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string) as Record<string, unknown>
+      if (url === RESEND_URL) {
+        if (resend < 300) sent.push(body)
+        return Response.json({}, { status: resend })
+      }
+      inserts++
+      if ('phone' in body && !phoneColumn) return Response.json({ code: 'PGRST204' }, { status: 400 })
+      if (body.email === null && emailRequired) return Response.json({ code: '23502' }, { status: 400 })
+      stored.push(body)
+      return new Response(null, { status: 201 })
+    }))
+    return { stored, sent, inserts: () => inserts }
+  }
+  const post = async (patch: Record<string, unknown>) => {
+    const res = await POST(request(form(patch)))
+    return { status: res.status, body: await res.json() }
+  }
+
+  it('after: phone only is saved with a null email, both with both; one insert each', async () => {
+    const t = table({ phoneColumn: true, emailRequired: false })
+    expect((await post({ ...PHONE, email: '' })).body).toEqual({ ok: true, emailed: true, saved: true })
+    expect((await post(PHONE)).body).toEqual({ ok: true, emailed: true, saved: true })
+    expect(t.stored).toMatchObject([
+      { email: null, phone: '+84912345678', message: MESSAGE },
+      { email: 'jane@example.com', phone: '+84912345678', message: MESSAGE },
+    ])
+    expect(t.inserts()).toBe(2)
+    expect(t.sent[0]).not.toHaveProperty('reply_to')
+    expect(t.sent[1].reply_to).toBe('jane@example.com')
+    expectNoSecretsInLogs()
+  })
+
+  it('before: email only is saved exactly as always, in one insert', async () => {
+    const t = table({ phoneColumn: false, emailRequired: true })
+    expect((await post({})).body).toEqual({ ok: true, emailed: true, saved: true })
+    expect(t.stored[0]).not.toHaveProperty('phone')
+    expect(t.inserts()).toBe(1)
+  })
+
+  it('before: both given: saved once, with the number above the message', async () => {
+    const t = table({ phoneColumn: false, emailRequired: true })
+    expect((await post(PHONE)).body).toEqual({ ok: true, emailed: true, saved: true })
+    expect(t.stored).toHaveLength(1)
+    expect(t.stored[0]).toMatchObject({ email: 'jane@example.com', message: `Phone: +84912345678\n\n${MESSAGE}` })
+    expect(t.stored[0]).not.toHaveProperty('phone')
+    expect(logs).toEqual(['contact: delivered (email ok, save ok without phone column)'])
+  })
+
+  it('before: a full message keeps every character; the number goes before the User-Agent', async () => {
+    const t = table({ phoneColumn: false, emailRequired: true })
+    const message = 'm'.repeat(2000)
+    expect((await post({ ...PHONE, message })).body.saved).toBe(true)
+    expect(t.stored[0]).toMatchObject({ message, user_agent: 'Phone: +84912345678 | TestAgent/1.0' })
+  })
+
+  it('before: phone only: the email carries it; no made-up address is stored', async () => {
+    const t = table({ phoneColumn: false, emailRequired: true })
+    expect(await post({ ...PHONE, email: '' })).toEqual({ status: 200, body: { ok: true, emailed: true, saved: false } })
+    expect(t.stored).toHaveLength(0)
+    expect(t.sent[0].text).toContain('Phone: +84912345678')
+    expect(t.sent[0].text).toContain(MESSAGE)
+  })
+
+  it('before: phone only and the email fails: 502, so the visitor is told and keeps the text', async () => {
+    table({ phoneColumn: false, emailRequired: true, resend: 500 })
+    expect(await post({ ...PHONE, email: '' })).toEqual({ status: 502, body: { error: 'send_failed' } })
+  })
+
+  it('a real database failure is not tried twice (it could store the message twice)', async () => {
+    const s = services({ db: 500 })
+    expect((await post(PHONE)).body).toEqual({ ok: true, emailed: true, saved: false })
+    expect(s.dbCalls()).toHaveLength(1)
   })
 })
 
@@ -191,7 +299,10 @@ describe('POST /api/contact: email + save', () => {
       [form({ elapsedMs: 500 }), 'too_fast'],
       [form({ elapsedMs: 25 * 3600_000 }), 'stale'],
       [form({ message: 'a http://a.b b http://c.d c http://e.f' }), 'too_many_links'],
-      [form({ email: 'not-an-email' }), 'invalid'],
+      [form({ email: 'not-an-email' }), 'bad_email'],
+      [form({ phone: '12' }), 'bad_phone'],
+      [form({ email: '' }), 'no_contact'],
+      [form({ phone: '0912345678\n1' }), 'invalid'],
       [form({ name: 'Jane\r\nBcc: x@evil.example' }), 'invalid'],
       ['{not json', 'invalid'],
       [JSON.stringify({ ...form(), message: 'x'.repeat(20_000) }), 'invalid'],

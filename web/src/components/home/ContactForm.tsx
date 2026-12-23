@@ -1,22 +1,32 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CONTACT_LIMITS } from '@/lib/contact'
+import { flushSync } from 'react-dom'
+import { CONTACT_LIMITS, reachErrors, tidyPhone, type ReachError } from '@/lib/contact'
 
 export type ContactFormLabels = {
   title: string
   name: string
   email: string
+  phone: string
+  /** Says that either an email or a phone number is enough. */
+  reachHint: string
+  noContact: string
+  badEmail: string
+  badPhone: string
   company: string
   message: string
   optional: string
   namePlaceholder: string
   emailPlaceholder: string
+  phonePlaceholder: string
   companyPlaceholder: string
   messagePlaceholder: string
   send: string
   sending: string
   sent: string
+  /** Shown instead of `sent` by a local test copy that sends nothing (CONTACT_TEST_MODE). */
+  testMode: string
   error: string
   invalid: string
   tooFast: string
@@ -26,15 +36,19 @@ export type ContactFormLabels = {
   orEmail: string
 }
 
-type Status = 'idle' | 'sending' | 'sent' | 'error' | 'invalid' | 'tooFast' | 'stale' | 'rateLimited' | 'fallback'
+type Status = 'idle' | 'sending' | 'sent' | 'testMode' | 'error' | 'invalid' | 'tooFast' | 'stale' | 'rateLimited' | 'fallback'
 
 const field =
   'w-full rounded border border-vsc-border bg-vsc-sidebar/80 px-3 py-2 text-sm text-vsc-heading placeholder:text-vsc-muted focus:border-vsc-accent focus:outline-none'
 const label = 'mb-1.5 block text-sm text-vsc-heading'
+const fieldError = 'mt-1.5 text-sm text-[#f48771]'
+
+const REACH_ERRORS: readonly unknown[] = ['no_contact', 'bad_email', 'bad_phone'] satisfies ReachError[]
+const isReachError = (error: unknown): error is ReachError => REACH_ERRORS.includes(error)
 
 /** Maps the route's answer to what the form shows. */
-function statusOf(res: Response, error: unknown): Status {
-  if (res.ok) return 'sent'
+function statusOf(res: Response, error: unknown, test: unknown): Status {
+  if (res.ok) return test === true ? 'testMode' : 'sent'
   if (res.status === 503) return 'fallback'
   if (res.status === 429) return 'rateLimited'
   if (res.status === 400) return error === 'too_fast' ? 'tooFast' : error === 'stale' ? 'stale' : 'invalid'
@@ -46,20 +60,45 @@ function statusOf(res: Response, error: unknown): Status {
  * long the form has been open (`elapsedMs`, from `performance.now()`, so a visitor's skewed clock does not matter);
  * see src/lib/contact.ts for the server's checks. If the site has no email
  * key configured, or sending fails, it offers the owner's address instead.
+ * Email and phone: one of the two is needed, which HTML cannot say, so the form is `noValidate` and checks that pair itself
+ * (same rules as the server); name and message keep the browser's own messages.
  */
 export function ContactForm({ lang, labels, email }: { lang: string; labels: ContactFormLabels; email?: string }) {
   const mountedAt = useRef(0)
   const [status, setStatus] = useState<Status>('idle')
+  const [reach, setReach] = useState<ReachError[]>([])
 
   useEffect(() => {
     mountedAt.current = performance.now()
   }, [])
+
+  /** Shows what is wrong with the email / phone pair and moves to the first field concerned. */
+  function showReach(formEl: HTMLFormElement, errors: ReachError[]) {
+    // Rendered at once, so the field already points to its message when a screen reader lands on it.
+    flushSync(() => {
+      setStatus('idle')
+      setReach(errors)
+    })
+    formEl.querySelector<HTMLInputElement>(errors[0] === 'bad_phone' ? '[name="phone"]' : '[name="email"]')?.focus()
+  }
+
+  /** Typing in a field takes its own message away, and the "neither" one. */
+  function clearReach(error: ReachError) {
+    if (reach.length > 0) setReach(reach.filter((e) => e !== error && e !== 'no_contact'))
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formEl = e.currentTarget
     const data = new FormData(formEl)
     const text = (k: string) => String(data.get(k) ?? '')
+    const nativeOk = (k: string) => formEl.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`)!.reportValidity()
+    // In the order of the fields.
+    const errors = reachErrors(text('email'), text('phone'))
+    setReach(errors)
+    if (!nativeOk('name')) return setStatus('idle')
+    if (errors.length > 0) return showReach(formEl, errors)
+    if (!nativeOk('message')) return setStatus('idle')
     setStatus('sending')
     let next: Status
     try {
@@ -69,6 +108,7 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
         body: JSON.stringify({
           name: text('name'),
           email: text('email'),
+          phone: tidyPhone(text('phone').trim()) ?? '',
           company: text('company'),
           message: text('message'),
           website: text('website'),
@@ -76,8 +116,9 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
           lang,
         }),
       })
-      const body = (await res.json().catch(() => ({}))) as { error?: unknown }
-      next = statusOf(res, body.error)
+      const body = (await res.json().catch(() => ({}))) as { error?: unknown; test?: unknown }
+      if (res.status === 400 && isReachError(body.error)) return showReach(formEl, [body.error])
+      next = statusOf(res, body.error, body.test)
     } catch {
       next = 'error'
     }
@@ -90,6 +131,7 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
     idle: '',
     sending: labels.sending,
     sent: labels.sent,
+    testMode: labels.testMode,
     error: labels.error,
     invalid: labels.invalid,
     tooFast: labels.tooFast,
@@ -99,31 +141,76 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
   }[status]
   const offerEmail = email && (status === 'fallback' || status === 'error' || status === 'rateLimited')
   const tone = status === 'sent' ? 'text-vsc-teal' : status === 'sending' ? 'text-vsc-muted' : 'text-[#f48771]'
+  const noContact = reach.includes('no_contact')
+  const badEmail = reach.includes('bad_email')
+  const badPhone = reach.includes('bad_phone')
+  const describedBy = (own: string | false) =>
+    [noContact && 'contact-reach-error', own, 'contact-reach-hint'].filter(Boolean).join(' ')
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="contact-name" className={label}>
-            {labels.name} <span aria-hidden className="text-vsc-muted">*</span>
-          </label>
-          <input id="contact-name" name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" placeholder={labels.namePlaceholder} className={field} />
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <div>
+        <label htmlFor="contact-name" className={label}>
+          {labels.name} <span aria-hidden className="text-vsc-muted">*</span>
+        </label>
+        <input id="contact-name" name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" placeholder={labels.namePlaceholder} className={field} />
+      </div>
+      <div>
+        <p id="contact-reach-hint" className="mb-3 text-sm text-vsc-muted">
+          {labels.reachHint}
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="contact-email" className={label}>
+              {labels.email}
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              maxLength={CONTACT_LIMITS.email}
+              autoComplete="email"
+              placeholder={labels.emailPlaceholder}
+              aria-invalid={noContact || badEmail || undefined}
+              aria-describedby={describedBy(badEmail && 'contact-email-error')}
+              onChange={() => clearReach('bad_email')}
+              className={field}
+            />
+            {badEmail && (
+              <p id="contact-email-error" className={fieldError}>
+                {labels.badEmail}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="contact-phone" className={label}>
+              {labels.phone}
+            </label>
+            {/* No maxLength: a browser would silently cut a pasted number, which could leave a wrong one. */}
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder={labels.phonePlaceholder}
+              aria-invalid={noContact || badPhone || undefined}
+              aria-describedby={describedBy(badPhone && 'contact-phone-error')}
+              onChange={() => clearReach('bad_phone')}
+              className={field}
+            />
+            {badPhone && (
+              <p id="contact-phone-error" className={fieldError}>
+                {labels.badPhone}
+              </p>
+            )}
+          </div>
         </div>
-        <div>
-          <label htmlFor="contact-email" className={label}>
-            {labels.email} <span aria-hidden className="text-vsc-muted">*</span>
-          </label>
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            required
-            maxLength={CONTACT_LIMITS.email}
-            autoComplete="email"
-            placeholder={labels.emailPlaceholder}
-            className={field}
-          />
-        </div>
+        {noContact && (
+          <p id="contact-reach-error" className={fieldError}>
+            {labels.noContact}
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor="contact-company" className={label}>

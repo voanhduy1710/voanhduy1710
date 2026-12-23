@@ -5,7 +5,8 @@
  *   1. honeypot: a hidden `website` field that people never fill; a filled one is answered "ok" but not sent;
  *   2. time trap: `elapsedMs` (how long the form was open, measured on the visitor's own monotonic clock, so a skewed
  *      system clock does not matter) must be 3 s to 24 h;
- *   3. content checks: field lengths, a simple email check, at most 2 links, no CR/LF in one-line fields;
+ *   3. content checks: field lengths, an email address or a phone number (either is enough, a filled one must be valid),
+ *      at most 2 links, no CR/LF in one-line fields;
  *   4. rate limit: at most 3 sends per 10 minutes per client IP (see `createRateLimiter`).
  * A Cloudflare Turnstile check can be added later as a fifth layer (see the TODO in the route).
  */
@@ -14,6 +15,10 @@ export const CONTACT_LIMITS = {
   name: 100,
   company: 120,
   email: 254,
+  /** As typed; `tidyPhone` leaves at most a `+` and 15 digits. */
+  phone: 40,
+  phoneDigitsMin: 8,
+  phoneDigitsMax: 15,
   messageMin: 10,
   messageMax: 2000,
   maxLinks: 2,
@@ -23,9 +28,21 @@ export const CONTACT_LIMITS = {
 
 export const RATE_LIMIT = { max: 3, windowMs: 10 * 60 * 1000 } as const
 
-export type ContactMessage = { name: string; email: string; company: string; message: string; lang: 'en' | 'vi' }
+export type ContactMessage = {
+  name: string
+  /** Empty when only a phone number was left. */
+  email: string
+  /** Tidied (`+84912345678`), or empty when only an email was left. */
+  phone: string
+  company: string
+  message: string
+  lang: 'en' | 'vi'
+}
 
-export type ContactError = 'invalid' | 'too_fast' | 'stale' | 'too_many_links'
+/** What is wrong with the email / phone pair: neither given, or a filled one that is not valid. */
+export type ReachError = 'no_contact' | 'bad_email' | 'bad_phone'
+
+export type ContactError = 'invalid' | ReachError | 'too_fast' | 'stale' | 'too_many_links'
 
 export type ContactCheck =
   | { kind: 'send'; data: ContactMessage }
@@ -61,6 +78,29 @@ export function isEmail(s: string): boolean {
   return s.length <= CONTACT_LIMITS.email && EMAIL.test(s)
 }
 
+/**
+ * A phone number as it is sent and stored: digits with at most a `+` in front. Spaces, dots, dashes and brackets may be
+ * typed; the `(0)` of `+84 (0)912…` is not dialled after a country code, so it is dropped. Undefined when it is not a
+ * number of 8 to 15 digits (15 is the longest international number, ITU E.164).
+ */
+export function tidyPhone(s: string): string | undefined {
+  if (s.length > CONTACT_LIMITS.phone) return undefined
+  const t = (/^[\s(]*\+/.test(s) ? s.replace('(0)', '') : s).replace(/[ \t\u00a0.()\-\u2010-\u2013]/g, '')
+  const digits = /^\+?(\d+)$/.exec(t)?.[1].length ?? 0
+  return digits >= CONTACT_LIMITS.phoneDigitsMin && digits <= CONTACT_LIMITS.phoneDigitsMax ? t : undefined
+}
+
+/** Everything wrong with the two ways to answer the visitor, email first; the form and the server share it. */
+export function reachErrors(email: string, phone: string): ReachError[] {
+  const e = email.trim()
+  const p = phone.trim()
+  if (!e && !p) return ['no_contact']
+  const errors: ReachError[] = []
+  if (e && !isEmail(e)) errors.push('bad_email')
+  if (p && !tidyPhone(p)) errors.push('bad_phone')
+  return errors
+}
+
 /** A one-line field: undefined if it is not a string or carries CR / LF (header injection). */
 function oneLine(v: unknown): string | undefined {
   if (v === undefined || v === null) return ''
@@ -82,14 +122,16 @@ export function checkContact(body: unknown): ContactCheck {
 
   const name = oneLine(b.name)
   const email = oneLine(b.email)
+  const phone = oneLine(b.phone)
   const company = oneLine(b.company)
   const message = typeof b.message === 'string' ? stripControl(b.message).trim() : undefined
-  if (name === undefined || email === undefined || company === undefined || message === undefined) {
+  if (name === undefined || email === undefined || phone === undefined || company === undefined || message === undefined) {
     return { kind: 'reject', error: 'invalid' }
   }
   if (name === '' || charLength(name) > CONTACT_LIMITS.name) return { kind: 'reject', error: 'invalid' }
   if (charLength(company) > CONTACT_LIMITS.company) return { kind: 'reject', error: 'invalid' }
-  if (!isEmail(email)) return { kind: 'reject', error: 'invalid' }
+  const [reachError] = reachErrors(email, phone)
+  if (reachError) return { kind: 'reject', error: reachError }
   const messageLength = charLength(message)
   if (messageLength < CONTACT_LIMITS.messageMin || messageLength > CONTACT_LIMITS.messageMax) {
     return { kind: 'reject', error: 'invalid' }
@@ -97,7 +139,7 @@ export function checkContact(body: unknown): ContactCheck {
   if (countLinks(message) > CONTACT_LIMITS.maxLinks) return { kind: 'reject', error: 'too_many_links' }
 
   const lang = b.lang === 'vi' ? 'vi' : 'en'
-  return { kind: 'send', data: { name, email, company, message, lang } }
+  return { kind: 'send', data: { name, email, phone: tidyPhone(phone) ?? '', company, message, lang } }
 }
 
 export function escapeHtml(s: string): string {
@@ -107,21 +149,24 @@ export function escapeHtml(s: string): string {
 export const DEFAULT_CONTACT_TO = 'voanhduy1710@gmail.com'
 export const DEFAULT_CONTACT_FROM = 'Portfolio <onboarding@resend.dev>'
 
-/** The JSON body for Resend's `POST /emails`. Every visitor value in the HTML part is escaped. */
+/** The JSON body for Resend's `POST /emails`. Every visitor value in the HTML part is escaped. No email, no `reply_to`. */
 export function buildEmail(m: ContactMessage, opts: { to: string; from: string }) {
   const subject = `Portfolio contact: ${m.name}${m.company ? ` (${m.company})` : ''}`
   const rows: [string, string][] = [
     ['Name', m.name],
-    ['Email', m.email],
+    ['Email', m.email || '-'],
+    ['Phone', m.phone || '-'],
     ['Company', m.company || '-'],
     ['Page language', m.lang],
   ]
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${m.message}\n`
+  const cell = (k: string, v: string) =>
+    k === 'Phone' && m.phone ? `<a href="tel:${escapeHtml(m.phone)}">${escapeHtml(v)}</a>` : escapeHtml(v)
   const html =
     `<table cellpadding="4" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">` +
-    rows.map(([k, v]) => `<tr><th align="left">${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('') +
+    rows.map(([k, v]) => `<tr><th align="left">${escapeHtml(k)}</th><td>${cell(k, v)}</td></tr>`).join('') +
     `</table><p style="font-family:sans-serif;font-size:14px;white-space:pre-wrap">${escapeHtml(m.message)}</p>`
-  return { from: opts.from, to: [opts.to], subject, text, html, reply_to: m.email }
+  return { from: opts.from, to: [opts.to], subject, text, html, ...(m.email ? { reply_to: m.email } : {}) }
 }
 
 /**
