@@ -31,7 +31,20 @@ describe('ProjectReadme', () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toContain('<h2 id="b">')
     expect(readmeHasH1(args.repoUrl, '# A', 's', [])).toBe(true)
+    expect(readmeHasH1(undefined, '# A', 's', [])).toBe(true)
     expect(readmeHasH1(args.repoUrl, 'text only\n\n## sub', 's', [])).toBe(false)
+  })
+})
+
+describe('a README stored in this project (no repository)', () => {
+  it('shows its pictures; relative links are plain text instead of a dead GitHub address', () => {
+    const html = renderToStaticMarkup(
+      <ProjectReadme slug="s" markdown={'![P](web/public/previews/a.png)\n\n[License](LICENSE) [Demo](https://demo.example)'} images={['web/public/previews/a.png.webp']} />,
+    )
+    expect(html).toContain('src="/content/project-readmes/s/web/public/previews/a.png.webp"')
+    expect(html).toContain('<a>License</a>')
+    expect(html).toContain('href="https://demo.example"')
+    expect(html).not.toContain('github.com')
   })
 })
 
@@ -40,7 +53,9 @@ describe('parseProjectReadmeManifest', () => {
     expect(parseProjectReadmeManifest('{"a":{"repoUrl":"https://github.com/o/r","images":["x.png"]}}')).toEqual({
       a: { repoUrl: 'https://github.com/o/r', images: ['x.png'] },
     })
-    for (const bad of ['[]', 'null', '{"a":{"images":[]}}', '{"a":{"repoUrl":"u","images":[1]}}']) {
+    // Without an address: a README stored in this project.
+    expect(parseProjectReadmeManifest('{"a":{"images":[]}}')).toEqual({ a: { images: [] } })
+    for (const bad of ['[]', 'null', '{"a":null}', '{"a":{"repoUrl":1,"images":[]}}', '{"a":{"repoUrl":"u"}}', '{"a":{"repoUrl":"u","images":[1]}}']) {
       expect(() => parseProjectReadmeManifest(bad), bad).toThrow('content/project-readmes.json must map project slugs')
     }
   })

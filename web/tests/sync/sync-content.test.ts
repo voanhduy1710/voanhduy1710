@@ -162,7 +162,7 @@ describe('syncContent', () => {
     }
     expect(readFileSync(join(out, 'content/repo-files/gitignore'), 'utf8')).toBe(GITIGNORE)
     expect(files.sort()).toEqual(['README.md', 'READMEVN.md', '.gitignore', WORKFLOW_PATH, ...COPIED].sort())
-    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'repo-files/ci.yml', 'repo-files/gitignore'])
+    expect(listTree(join(out, 'content')).sort()).toEqual(['README.md', 'READMEVN.md', 'certificates.json', 'project-readmes.json', 'readme-images.json', 'repo-files/ci.yml', 'repo-files/gitignore'])
     // nothing else is written: no web/public asset, no absolute-URL "asset", no staging leftovers
     expect(listTree(join(out, 'public')).sort()).toEqual(
       [...COPIED.map((a) => `content/${a}`), 'content/certificates/1.pdf', 'content/certificates/2.pdf'].sort(),
@@ -236,7 +236,8 @@ describe('syncContent', () => {
     try {
       await syncContent({ source: 'local', profilePath, outDir: out, fsHooks: { renameImpl, retryDelayMs: () => 0 } })
       expect(listTree(join(out, 'public/content'))).not.toContain('stale.pdf')
-      expect(warn).not.toHaveBeenCalled()
+      // The fixture's pictures are not real ones, which is reported too.
+      expect(warn.mock.calls.flat().filter((m) => !String(m).includes('no small copy'))).toEqual([])
     } finally {
       warn.mockRestore()
     }

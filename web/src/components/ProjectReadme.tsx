@@ -85,7 +85,7 @@ function demoteExtraH1s(node: HastNode, state: { seen: boolean }) {
 }
 
 /** Does the README have its own H1? Then the project page uses it as its <h1> and drops the header title. */
-export function readmeHasH1(repoUrl: string, markdown: string, slug: string, images: readonly string[]): boolean {
+export function readmeHasH1(repoUrl: string | undefined, markdown: string, slug: string, images: readonly string[]): boolean {
   return hasH1(renderReadmeTree(markdown, { slug, source: readmeSource(repoUrl), images: new Set(images) }) as HastNode)
 }
 
@@ -112,7 +112,8 @@ export function ProjectReadme({
   className = 'mt-8',
 }: {
   slug: string
-  repoUrl: string
+  /** Absent for a README stored in this project. */
+  repoUrl?: string
   markdown: string
   images: readonly string[]
   note?: string

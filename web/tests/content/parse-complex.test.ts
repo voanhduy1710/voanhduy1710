@@ -169,9 +169,14 @@ describe('parseProjects', () => {
     expect(p[6].group).toBe('Phân tích Dữ liệu & Business Intelligence')
   })
 
-  it('throws naming the slug for a missing or unlinked title', () => {
+  it('throws naming the slug for a missing title', () => {
     expect(() => parseProjects('### G\n<!-- project: a -->\nno heading', 'README.md')).toThrow(/\[README\.md\].*projects.*a/)
-    expect(() => parseProjects('### G\n<!-- project: a -->\n#### Plain', 'README.md')).toThrow(/\[README\.md\].*a.*link/)
+  })
+
+  it('takes a title without a link as a project without a public repository', () => {
+    const [p] = parseProjects('### G\n<!-- project: a -->\n#### Plain\n*Live:* [x](https://x.example)', 'README.md')
+    expect(p).toMatchObject({ title: 'Plain', liveUrl: 'https://x.example' })
+    expect(p.repoUrl).toBeUndefined()
   })
 
   it('throws when a project has no group or there are no projects', () => {

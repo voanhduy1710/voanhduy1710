@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { contentPath } from './contentDir'
-import { assetUrl } from './content/assets'
+import { assetUrl, SITE_PUBLIC_PREFIX } from './content/assets'
 import { README_FILES } from './content/index'
 import type { Lang } from './content/types'
 import { profileReadmeHref } from './nav'
@@ -21,12 +21,28 @@ export { profileReadmeHref }
 const ASSET = /\.(png|jpe?g|gif|svg|webp|avif|pdf)$/i
 const README_OF: Record<string, Lang> = { 'readme.md': 'en', 'readmevn.md': 'vi' }
 
+/** Written by the content sync into content/: the README pictures (`web/public/...`) that have a small WebP copy. */
+export const README_IMAGES_MANIFEST = 'readme-images.json'
+/** Folder of those copies under public/content/ and in their address. */
+export const README_IMAGES_DIR = 'readme-images'
+/** `web/public/logos/Docker.png` -> `readme-images/logos/Docker.png.webp`. */
+export const readmeImageCopy = (path: string) => `${README_IMAGES_DIR}/${path.slice(SITE_PUBLIC_PREFIX.length)}.webp`
+
+const smallCopies = cachedBySyncedFiles(
+  () => (existsSync(contentPath(README_IMAGES_MANIFEST)) ? [contentPath(README_IMAGES_MANIFEST)] : []),
+  (): ReadonlySet<string> => {
+    const file = contentPath(README_IMAGES_MANIFEST)
+    return new Set(existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as string[]) : [])
+  },
+)
+
 /**
- * Served URL of a repo-relative image of the profile README: `web/public/logos/Google Cloud Run.png` ->
- * `/logos/Google%20Cloud%20Run.png` (the site's own public folder), other image files -> the synced `/content/...`
- * copy. Anything else is dropped.
+ * Served URL of a repo-relative image of the profile README: its small copy when the sync made one
+ * (scripts/sync-readme-images.ts), else `web/public/logos/Google Cloud Run.png` -> `/logos/Google%20Cloud%20Run.png` (the
+ * site's own public folder), other image files -> the synced `/content/...` copy. Anything else is dropped.
  */
 export function profileReadmeImageUrl(path: string): string | undefined {
+  if (smallCopies().has(path)) return assetUrl(readmeImageCopy(path))
   return ASSET.test(path) ? assetUrl(path) : undefined
 }
 

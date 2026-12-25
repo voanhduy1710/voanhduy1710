@@ -61,18 +61,18 @@ function groupAt(md: string): (offset: number) => string | undefined {
 }
 
 function parseProject(slug: string, markdown: string, group: string, file: string): Project {
-  const project: Project = { slug, group, title: '', repoUrl: '', badges: [], description: [], bullets: [] }
+  const project: Project = { slug, group, title: '', badges: [], description: [], bullets: [] }
   for (const node of toMdast(markdown).children) {
     if (node.type === 'heading') {
       if (node.depth <= 3) break // the next group's heading: not part of this project
       if (node.depth !== 4) continue
-      if (project.title || project.repoUrl) {
+      if (project.title) {
         throw new ContentError(file, `projects: project ${slug} has more than one #### heading – missing marker?`)
       }
+      // The title links to the project's public repository; a title without a link means there is none.
       const link = node.children.find((c): c is Link => c.type === 'link')
-      if (!link) throw new ContentError(file, `projects: ${slug}: "####" title must be a link to the repository`)
       project.title = inlineText(toInline(node.children)).trim()
-      project.repoUrl = link.url
+      if (link) project.repoUrl = link.url
     } else if (node.type === 'paragraph') {
       const badges = badgeParagraph(node, file, slug)
       const live = badges ? undefined : liveLine(node)
@@ -88,7 +88,7 @@ function parseProject(slug: string, markdown: string, group: string, file: strin
       project.bullets.push(...node.children.map(itemInline))
     }
   }
-  if (!project.repoUrl) throw new ContentError(file, `projects: ${slug}: expected a "#### [Title](repo-url)" heading`)
+  if (!project.title) throw new ContentError(file, `projects: ${slug}: expected a "#### [Title](repo-url)" or "#### Title" heading`)
   return project
 }
 

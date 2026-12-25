@@ -3,6 +3,9 @@
  * `repoUrl` (the profile README's `####` heading link; see src/lib/projectReadme/source.ts), so there is no list to
  * keep in step. Same in local and github content modes (those repos are never local).
  *
+ *   - A project whose README is stored in this project (`<outDir>/stored-readmes/<slug>/`, see STORED_READMES_DIR) needs no
+ *     request at all: text and pictures (`web/public/...`) are read from here. It is for projects without a public
+ *     repository, and it wins when the profile README still names one. A missing picture fails the sync.
  *   - README: raw.githubusercontent.com, then the jsDelivr CDN; if neither serves it the sync fails naming both.
  *   - READMEVN.md (the Vietnamese README in the same folder, for /vi): same sources, optional. Missing (404 on both)
  *     is fine and silent; any other failure warns. Either way /vi then shows the English README.
@@ -20,12 +23,16 @@
  *     repo, to an allow-listed text type (`.md`, `.gs`, `.js`, `.ts`, `.sql`, `.py`; never a README), at most
  *     MAX_LINKED_FILES files of LINKED_FILE_MAX_BYTES each. One that cannot be fetched is skipped with a warning.
  */
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { SITE_PUBLIC_PREFIX } from '../src/lib/content/assets'
 import { findSection } from '../src/lib/content/markers'
 import { parseProjects } from '../src/lib/content/parse/projects'
 import { splitGroups } from '../src/lib/projectGroups'
 import { linkedFiles, splitAnalyses } from '../src/lib/projectReadme/analyses'
 import { relativeImagePaths } from '../src/lib/projectReadme/render'
-import { rawSources, readmeSource, readmeViPath, type ReadmeSource } from '../src/lib/projectReadme/source'
+import { rawSources, readmeSource, readmeViPath, STORED_READMES_DIR, type ReadmeSource } from '../src/lib/projectReadme/source'
 import { attempt, firstWorking } from './sync-certificates'
 
 const HEADERS = { 'User-Agent': 'voanhduy1710-portfolio-sync' }
@@ -51,7 +58,8 @@ export const convertWithSharp: ImageConverter = async (data) => {
 
 export type ProjectReadme = {
   slug: string
-  repoUrl: string
+  /** Absent for a stored README. */
+  repoUrl?: string
   markdown: Buffer
   /** The repo's READMEVN.md next to the README, if it has one. */
   markdownVi?: Buffer
@@ -147,13 +155,42 @@ async function downloadLinkedFiles(
   return files
 }
 
+/** A README stored in this project, with its pictures from `<outDir>/public/`. */
+async function readStored(outDir: string, slug: string, convert: ImageConverter): Promise<ProjectReadme> {
+  const dir = join(outDir, STORED_READMES_DIR, slug)
+  const markdown = await readFile(join(dir, 'README.md'))
+  const markdownVi = existsSync(join(dir, 'READMEVN.md')) ? await readFile(join(dir, 'READMEVN.md')) : undefined
+  const lists = [markdown, ...(markdownVi ? [markdownVi] : [])].map((m) => relativeImagePaths(m.toString('utf8'), readmeSource(undefined)))
+  const paths = [...new Set(lists.flatMap((l) => l.paths))]
+  const bad = [...lists.flatMap((l) => l.rejected), ...paths.filter((p) => !p.startsWith(SITE_PUBLIC_PREFIX) || !IMAGE_EXT.test(p))]
+  if (bad.length > 0) throw new Error(`project ${slug}: a stored README may only show pictures under ${SITE_PUBLIC_PREFIX}: ${bad.join(', ')}`)
+  const images = await Promise.all(
+    paths.map(async (path) => {
+      const data = await readFile(join(outDir, 'public', path.slice(SITE_PUBLIC_PREFIX.length))).catch((e: Error) => {
+        throw new Error(`project ${slug}: cannot read the picture ${path} of its stored README: ${e.message}`)
+      })
+      if (!CONVERT_EXT.test(path)) return { path, data }
+      const webp = await convert(data)
+      return webp.length > 0 && webp.length < data.length ? { path: `${path}.webp`, data: webp } : { path, data }
+    }),
+  )
+  return { slug, markdown, ...(markdownVi && { markdownVi }), images, files: [] }
+}
+
 async function fetchOne(
   fetchImpl: typeof fetch,
-  project: { slug: string; repoUrl: string },
+  project: { slug: string; repoUrl?: string },
   warn: (message: string) => void,
   convert: ImageConverter,
   analytics = false,
+  outDir?: string,
 ): Promise<ProjectReadme> {
+  if (outDir !== undefined && existsSync(join(outDir, STORED_READMES_DIR, project.slug, 'README.md'))) {
+    return readStored(outDir, project.slug, convert)
+  }
+  if (project.repoUrl === undefined) {
+    throw new Error(`project ${project.slug}: its title links to no repository and there is no ${STORED_READMES_DIR}/${project.slug}/README.md`)
+  }
   let src: ReadmeSource
   try {
     src = readmeSource(project.repoUrl)
@@ -208,7 +245,8 @@ async function fetchOne(
 
 /**
  * The READMEs (and their images) of all projects in `readme` (the EN profile README's text). A README
- * without a Projects section needs none (the full parse at build time reports the missing section).
+ * without a Projects section needs none (the full parse at build time reports the missing section). `outDir`: the web
+ * folder with the stored READMEs.
  */
 export async function fetchProjectReadmes(
   readme: string,
@@ -216,10 +254,11 @@ export async function fetchProjectReadmes(
   fetchImpl: typeof fetch,
   warn: (message: string) => void = (m) => console.warn(`\x1b[33m${m}\x1b[0m`),
   convert: ImageConverter = convertWithSharp,
+  outDir?: string,
 ): Promise<ProjectReadme[]> {
   const section = findSection(readme, 'projects')
   if (section === undefined) return []
   const projects = parseProjects(section, readmeFile)
   const analytics = new Set(splitGroups(projects).analytics.map((p) => p.slug))
-  return Promise.all(projects.map((p) => fetchOne(fetchImpl, p, warn, convert, analytics.has(p.slug))))
+  return Promise.all(projects.map((p) => fetchOne(fetchImpl, p, warn, convert, analytics.has(p.slug), outDir)))
 }

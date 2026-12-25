@@ -83,9 +83,11 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
             </a>
           </span>
         )}
-        <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
-          {t.repository} ↗
-        </a>
+        {project.repoUrl && (
+          <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
+            {t.repository} ↗
+          </a>
+        )}
       </div>
       {project.note && <p className="mt-2 text-sm text-vsc-muted italic">{project.note}</p>}
     </>
@@ -148,7 +150,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
 ${split.lead}`}
             images={readme.images}
             note={readme.lang === lang ? undefined : t.readmeEnglishOnly || undefined}
-            dropLanguageLink={readme.lang === 'vi'}
+            dropLanguageLink
             afterTitle={readmeH1 ? afterTitle : undefined}
             titleHref={project.liveUrl}
             titleText={project.title}
@@ -176,7 +178,7 @@ ${split.lead}`}
           markdown={readme.markdown}
           images={readme.images}
           note={readme.lang === lang ? undefined : t.readmeEnglishOnly || undefined}
-          dropLanguageLink={readme.lang === 'vi'}
+          dropLanguageLink
           afterTitle={readmeH1 ? afterTitle : undefined}
           titleHref={project.liveUrl}
           titleText={project.title}

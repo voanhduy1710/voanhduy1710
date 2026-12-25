@@ -60,7 +60,8 @@ export type Project = {
   slug: string
   group: string
   title: string
-  repoUrl: string
+  /** Its public GitHub repository; absent when it has none (the title in the README is not a link). */
+  repoUrl?: string
   liveUrl?: string
   liveLabel?: string
   note?: string

@@ -15,14 +15,25 @@ export type ReadmeSource = {
   dir: string
   /** The README's path inside the repo (`dir/README.md`). */
   path: string
+  /** Stored in this project (STORED_READMES_DIR): there is no public repository a relative link could lead to. */
+  stored?: true
 }
+
+/**
+ * Folder (in web/) for the READMEs kept in this project, so that a build shows exactly these texts and pictures and does not ask
+ * GitHub for them: `<slug>/README.md` and `READMEVN.md`. Their
+ * images are named like those of the profile README (`web/public/previews/...`). A stored README wins over the
+ * project's repository, which its page still links to.
+ */
+export const STORED_READMES_DIR = 'stored-readmes'
 
 const DEFAULT_REF = 'main'
 const NAME = /^[A-Za-z0-9._-]+$/
 const GITHUB_REPO_URL = /^https:\/\/github\.com\/([^/?#]+)\/([^/?#]+?)(?:\.git)?(?:\/tree\/([^/?#]+)((?:\/[^?#]*)?))?\/?(?:[?#].*)?$/
 
-/** The README location for a GitHub repo or repo-folder URL; throws naming the URL if it is neither. */
-export function readmeSource(repoUrl: string): ReadmeSource {
+/** The README location for a GitHub repo or repo-folder URL (none: a stored README); throws naming the URL if it is neither. */
+export function readmeSource(repoUrl: string | undefined): ReadmeSource {
+  if (repoUrl === undefined) return { owner: '', repo: '', ref: '', dir: '', path: 'README.md', stored: true }
   const m = GITHUB_REPO_URL.exec(repoUrl.trim())
   if (!m || !NAME.test(m[1]) || !NAME.test(m[2]) || (m[3] !== undefined && !NAME.test(m[3]))) {
     throw new Error(`not a GitHub repo or repo-folder URL: ${repoUrl}`)
@@ -91,7 +102,7 @@ export function rawSources(s: ReadmeSource, path: string): { label: string; url:
 
 /** Synced README text: `content/<PROJECT_READMES_DIR>/<slug>.md`; images: `public/content/<dir>/<slug>/<repo path>`. */
 export const PROJECT_READMES_DIR = 'project-readmes'
-/** `content/project-readmes.json`: `{ [slug]: { repoUrl, images: [repo paths downloaded] } }`. */
+/** `content/project-readmes.json`: `{ [slug]: { repoUrl?, images: [repo paths downloaded] } }`; no repoUrl = stored README. */
 export const PROJECT_READMES_MANIFEST = 'project-readmes.json'
 
 /**
@@ -100,7 +111,7 @@ export const PROJECT_READMES_MANIFEST = 'project-readmes.json'
  * analyses link to (e.g. `6. SQL_questions.md`), synced to `content/<PROJECT_READMES_DIR>/<slug>/<repo path>` and
  * shown on the analysis page instead of a link to GitHub.
  */
-export type ProjectReadmeEntry = { repoUrl: string; images: string[]; vi?: boolean; files?: string[] }
+export type ProjectReadmeEntry = { repoUrl?: string; images: string[]; vi?: boolean; files?: string[] }
 export type ProjectReadmeManifest = Record<string, ProjectReadmeEntry>
 
 /** Where a downloaded README image is served from. */

@@ -4,12 +4,15 @@
  * `.gitignore` (shown read-only in the site's explorer) -> `<outDir>/content/repo-files/gitignore`; it is required.
  * Certificate PDFs (from the voanhduy1710/Certifications repo, in both modes; see sync-certificates.ts) ->
  * `<outDir>/public/content/certificates/<no>.pdf`, their numbers -> `<outDir>/content/certificates.json`.
- * Every project's own README (from each project's repo, in both modes; see sync-project-readmes.ts) ->
+ * Every project's own README (from each project's repo, in both modes, or from `<outDir>/stored-readmes/`; see
+ * sync-project-readmes.ts) ->
  * `<outDir>/content/project-readmes/<slug>.md`, their repo-relative images ->
  * `<outDir>/public/content/project-readmes/<slug>/<repo path>`, both listed in `<outDir>/content/project-readmes.json`;
  * the repo files an analytics project's analyses link to -> `<outDir>/content/project-readmes/<slug>/<repo path>`.
  * Assets under `web/public/` (logos, previews) are already part of the site, so they are only checked
  * to exist (local: in the profile repo; github: in `<outDir>/public/`), never copied.
+ * Small WebP copies of the pictures the READMEs show (sync-readme-images.ts) -> `<outDir>/public/content/readme-images/`,
+ * listed in `<outDir>/content/readme-images.json`.
  * Reads the local profile repo or GitHub raw. Everything is checked and staged first; the live dirs are
  * swapped only after every file succeeded, so a failed sync leaves the previous content untouched.
  *
@@ -27,6 +30,8 @@ import { README_FILES } from '../src/lib/content/index'
 import { CERTIFICATES_MANIFEST, certificatePdfPath } from '../src/lib/certificates'
 import { SYNCED_REPO_FILES } from '../src/lib/repoFiles'
 import { FETCH_TIMEOUT_MS, fetchCertificates } from './sync-certificates'
+import { README_IMAGES_MANIFEST, readmeImageCopy } from '../src/lib/profileReadme'
+import { readmeImages, type ReadmeImage } from './sync-readme-images'
 import { fetchProjectReadmes, type ProjectReadme } from './sync-project-readmes'
 import { PROJECT_READMES_DIR, PROJECT_READMES_MANIFEST, readmeFileName, type ProjectReadmeManifest } from '../src/lib/projectReadme/source'
 import { isLockedError, renameWithRetry, updateInPlace, withSyncLock, type FsHooks } from './sync-fs'
@@ -134,13 +139,16 @@ function reader(opts: SyncOptions): (path: string) => Promise<Buffer> {
   }
 }
 
+/** Where the site will serve a `web/public/` asset from: name, folder and path in it. */
+const publicPlace = (opts: SyncOptions, path: string) =>
+  opts.source === 'local'
+    ? (['local profile repo', opts.profilePath, path] as const)
+    : (["website's public folder", join(opts.outDir, 'public'), path.slice(SITE_PUBLIC_PREFIX.length)] as const)
+
 /** Fails naming the path unless a `web/public/` asset exists where the site will serve it from. */
 function publicChecker(opts: SyncOptions): (path: string) => Promise<void> {
   return async (path) => {
-    const [where, root, rel] =
-      opts.source === 'local'
-        ? ['local profile repo', opts.profilePath, path]
-        : ["website's public folder", join(opts.outDir, 'public'), path.slice(SITE_PUBLIC_PREFIX.length)]
+    const [where, root, rel] = publicPlace(opts, path)
     if (!(await existsExact(root, rel))) {
       throw new Error(`Cannot find ${path} in the ${where} (${join(root, rel)}): ${NOT_FOUND}`)
     }
@@ -222,6 +230,14 @@ export async function syncContent(opts: SyncOptions): Promise<SyncResult> {
   const inPublic = [...assets].filter((a) => a.startsWith(SITE_PUBLIC_PREFIX))
   const assetList = [...assets].filter((a) => !a.startsWith(SITE_PUBLIC_PREFIX))
   await Promise.all(inPublic.map(publicChecker(opts)))
+  const readmePictures = await readmeImages(
+    [...assets],
+    (path) => {
+      const [, root, rel] = publicPlace(opts, path)
+      return readFile(join(root, rel))
+    },
+    opts.warn ?? ((m) => console.warn(`\x1b[33m${m}\x1b[0m`)),
+  )
   const assetData = await Promise.all(assetList.map(read))
   const repoData = await Promise.all(SYNCED_REPO_FILES.map(([from]) => read(from)))
   const enReadme = README_FILES.en
@@ -236,10 +252,12 @@ export async function syncContent(opts: SyncOptions): Promise<SyncResult> {
     enReadme,
     opts.fetchImpl ?? fetch,
     opts.warn,
+    undefined,
+    opts.outDir,
   )
 
   await mkdir(opts.outDir, { recursive: true })
-  await withSyncLock(opts.outDir, () => stageAndSwap(opts, { readmes, texts, assetList, assetData, repoData, certificates, certNumbers, projectReadmes }), {
+  await withSyncLock(opts.outDir, () => stageAndSwap(opts, { readmes, texts, assetList, assetData, repoData, certificates, certNumbers, projectReadmes, readmePictures }), {
     timeoutMs: opts.lockTimeoutMs,
   })
   return {
@@ -258,6 +276,7 @@ type Staged = {
   certificates: { no: number; data: Buffer }[]
   certNumbers: number[]
   projectReadmes: ProjectReadme[]
+  readmePictures: ReadmeImage[]
 }
 
 /** Writes everything into a fresh staging dir and swaps it in (run under the sync lock). */
@@ -271,6 +290,8 @@ async function stageAndSwap(opts: SyncOptions, d: Staged): Promise<void> {
     await Promise.all(SYNCED_REPO_FILES.map(([, to], i) => writeStaged(join(stage, 'content'), to, repoData[i])))
     await Promise.all(certificates.map((c) => writeStaged(join(stage, 'public-content'), certificatePdfPath(c.no), c.data)))
     await writeStaged(join(stage, 'content'), CERTIFICATES_MANIFEST, Buffer.from(`${JSON.stringify(certNumbers)}\n`))
+    await Promise.all(d.readmePictures.map((p) => writeStaged(join(stage, 'public-content'), readmeImageCopy(p.path), p.data)))
+    await writeStaged(join(stage, 'content'), README_IMAGES_MANIFEST, Buffer.from(`${JSON.stringify(d.readmePictures.map((p) => p.path))}\n`))
     await stageProjectReadmes(stage, projectReadmes)
     await swapIn(stage, opts.outDir, opts.fsHooks)
   } finally {
@@ -292,7 +313,7 @@ async function stageProjectReadmes(stage: string, projects: ProjectReadme[]): Pr
   const manifest: ProjectReadmeManifest = {}
   for (const p of projects) {
     manifest[p.slug] = {
-      repoUrl: p.repoUrl,
+      ...(p.repoUrl !== undefined && { repoUrl: p.repoUrl }),
       images: p.images.map((i) => i.path),
       ...(p.markdownVi && { vi: true }),
       ...(p.files.length > 0 && { files: p.files.map((f) => f.path) }),

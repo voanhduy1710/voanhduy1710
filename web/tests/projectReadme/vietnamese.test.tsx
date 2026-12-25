@@ -104,7 +104,7 @@ describe('project page on /vi', () => {
     }))
     vi.doMock('@/lib/projectReadmeManifest', () => ({
       loadProjectReadme: (slug: string, lang: 'en' | 'vi') => {
-        if (slug === 'caro-app') return { repoUrl: REPO, images: IMAGES, vi: true, lang, markdown: lang === 'vi' ? CARO_VI : CARO_EN }
+        if (slug === 'caro-app') return { repoUrl: REPO, images: IMAGES, vi: true, lang, markdown: lang === 'vi' ? CARO_VI : CARO_EN.replace('\n\n', '\n\n> 🇻🇳 Bản tiếng Việt: [READMEVN.md](READMEVN.md)\n\n') }
         if (slug === 'qandastudy-booking') {
           return { repoUrl: 'https://github.com/o/r', images: [], lang: 'en', markdown: '# Qanda\n\nEnglish only.\n' }
         }
@@ -139,9 +139,10 @@ describe('project page on /vi', () => {
     expect(page.textContent).toContain('README gốc bằng tiếng Anh')
   })
 
-  it('/en is unchanged: the English README, no note', async () => {
+  it('/en: the English README, no note, no switch line', async () => {
     const page = await renderPage('en', 'caro-app')
     expect(page.textContent).toContain('Uses a TURN relay')
+    expect(page.textContent).not.toContain('READMEVN.md')
     expect(page.textContent).not.toContain('README gốc bằng tiếng Anh')
   })
 })

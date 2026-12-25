@@ -94,9 +94,11 @@ export default async function AnalysisPage({ params }: PageProps<'/[lang]/projec
             {t.openDashboard} ↗
           </a>
         )}
-        <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
-          {t.repository} ↗
-        </a>
+        {project.repoUrl && (
+          <a href={project.repoUrl} {...EXTERNAL} className="text-vsc-link hover:underline">
+            {t.repository} ↗
+          </a>
+        )}
       </div>
 
       <ProjectReadme
@@ -125,7 +127,7 @@ export default async function AnalysisPage({ params }: PageProps<'/[lang]/projec
               linkTarget={linkTarget}
             />
           ) : (
-            <CodeView embedded root={project.repoUrl.split('/').pop() ?? project.slug} name={f.name} icon="file" syntax="ts" text={f.text} />
+            <CodeView embedded root={project.repoUrl?.split('/').pop() ?? project.slug} name={f.name} icon="file" syntax="ts" text={f.text} />
           )}
         </section>
       ))}

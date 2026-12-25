@@ -12,10 +12,10 @@
  *   - shields.io badges -> `<badge-chip>` elements (rendered as native BadgeChips);
  *   - other absolute images -> a link to the image, labelled with its alt text (plain text inside a link);
  *   - `<picture><source>` variants -> dropped (the fallback `<img>` stays);
- *   - repo-relative links -> the file on GitHub (`/blob/<ref>/<path>`), or where `linkTarget` says (an in-page
+ *   - repo-relative links -> the file on GitHub (`/blob/<ref>/<path>`; no link for a stored README), or where `linkTarget` says (an in-page
  *     anchor, or no link); absolute links open in a new tab;
  *     in-page `#anchors` stay (headings get GitHub-style ids, via github-slugger: `#3-cấu-hình-biến-môi-trường`);
- *   - with `dropLanguageLink` (READMEVN.md on /vi): the `> 🇬🇧 English version: [README.md](README.md)` blockquote
+ *   - with `dropLanguageLink` (the project pages): the `> 🇬🇧 English version: [README.md](README.md)` blockquote
  *     is dropped, as the site has its own EN/VI switch.
  */
 import type { Element, ElementContent, Root, RootContent } from 'hast'
@@ -194,7 +194,8 @@ function rewriteLink(a: Element, ctx: RewriteContext): void {
       delete a.properties.href
       return
     }
-    const local = ctx.linkTarget?.(path)
+    const asked = ctx.linkTarget?.(path)
+    const local = asked === undefined && ctx.source.stored ? null : asked
     if (local === null) {
       delete a.properties.href
       return

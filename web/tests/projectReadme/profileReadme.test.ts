@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Element, Root } from 'hast'
 import { toHtml } from 'hast-util-to-html'
-import { describe, expect, it } from 'vitest'
+import sharp from 'sharp'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { readmeImages } from '../../scripts/sync-readme-images'
 import { PROFILE_REPO_URL, profileReadmeImageUrl, profileReadmeLinkTarget } from '../../src/lib/profileReadme'
 import { renderReadmeTree } from '../../src/lib/projectReadme/render'
 import { readmeSource } from '../../src/lib/projectReadme/source'
@@ -17,7 +19,15 @@ function all(node: Root | Element, tag: string): Element[] {
   return node.children.flatMap((c) => (c.type === 'element' ? [...(c.tagName === tag ? [c] : []), ...all(c, tag)] : []))
 }
 
-describe('profile README paths', () => {
+const withoutCopies = (what: string, run: () => void) =>
+  describe(what, () => {
+    beforeAll(() => void vi.stubEnv('CONTENT_DIR', 'tests/fixtures'))
+    afterAll(() => void vi.unstubAllEnvs())
+    run()
+  })
+
+withoutCopies('profile README paths', () => {
+  // Without a list of small copies (the fixtures have none) the originals are used.
   it('serves web/public/X from the site root /X (encoded), other images from the synced /content copy', () => {
     expect(profileReadmeImageUrl('web/public/logos/Docker.png')).toBe('/logos/Docker.png')
     expect(profileReadmeImageUrl('web/public/logos/Google Cloud Run.png')).toBe('/logos/Google%20Cloud%20Run.png')
@@ -35,7 +45,33 @@ describe('profile README paths', () => {
   })
 })
 
-describe('profile README rendering', () => {
+describe('small copies of the README pictures', () => {
+  it('the page asks for them, and all together they are light', () => {
+    const urls = ['README.md', 'READMEVN.md'].flatMap((f) => all(tree(readFileSync(join('content', f), 'utf8')), 'img').map((i) => String(i.properties.src)))
+    expect(urls.length).toBeGreaterThan(60)
+    expect(urls.filter((u) => !/^\/content\/readme-images\/(logos|previews)\/.+\.webp$/.test(u))).toEqual([])
+    const bytes = (kind: string) => [...new Set(urls)].filter((u) => u.includes(`/${kind}/`)).reduce((n, u) => n + statSync(join('public', decodeURI(u))).size, 0)
+    expect(bytes('logos')).toBeLessThan(120_000)
+    expect(bytes('previews')).toBeLessThan(900_000)
+  })
+
+  it('a logo is 80 px high at most and never enlarged; a broken file has no copy', async () => {
+    const picture = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#336699' } }).png().toBuffer()
+    const files: Record<string, Buffer> = {
+      'web/public/logos/Big.png': await picture(4000, 2000),
+      'web/public/logos/Small.png': await picture(300, 60),
+      'web/public/previews/Wide.png': await picture(2400, 1200),
+      'web/public/logos/Broken.png': Buffer.from('not a picture'),
+    }
+    const warnings: string[] = []
+    const made = await readmeImages([...Object.keys(files), 'web/public/logos/x.svg', 'CV.pdf'], async (p) => files[p], (m) => warnings.push(m))
+    const sizes = await Promise.all(made.map(async (m) => [m.path.split('/').pop(), (await sharp(m.data).metadata()).width, (await sharp(m.data).metadata()).height]))
+    expect(sizes).toEqual([['Big.png', 160, 80], ['Small.png', 300, 60], ['Wide.png', 1600, 800]])
+    expect(warnings).toEqual([expect.stringContaining('web/public/logos/Broken.png')])
+  })
+})
+
+withoutCopies('profile README rendering', () => {
   it('rewrites the logo strip to /logos/..., lazy, keeping height and align', () => {
     const html = render('<p align="left">\n  <img src="web/public/logos/Google Cloud Run.png" alt="Google Cloud Run" height="40"/>\n</p>')
     expect(html).toContain('<p align="left">')

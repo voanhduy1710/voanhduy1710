@@ -10,7 +10,7 @@ import {
   type ProjectReadmeManifest,
 } from './projectReadme/source'
 
-/** Parses `content/project-readmes.json`; throws naming the file if it is not `{ slug: { repoUrl, images[] } }`. */
+/** Parses `content/project-readmes.json`; throws naming the file if it is not `{ slug: { repoUrl?, images[] } }`. */
 export function parseProjectReadmeManifest(text: string): ProjectReadmeManifest {
   const value: unknown = JSON.parse(text)
   const ok =
@@ -19,14 +19,14 @@ export function parseProjectReadmeManifest(text: string): ProjectReadmeManifest 
     !Array.isArray(value) &&
     Object.values(value).every(
       (e: unknown) =>
-        typeof (e as ProjectReadmeEntry)?.repoUrl === 'string' &&
-        Array.isArray((e as ProjectReadmeEntry).images) &&
+        ['undefined', 'string'].includes(typeof (e as ProjectReadmeEntry)?.repoUrl) &&
+        Array.isArray((e as ProjectReadmeEntry)?.images) &&
         (e as ProjectReadmeEntry).images.every((i) => typeof i === 'string') &&
         ['undefined', 'boolean'].includes(typeof (e as ProjectReadmeEntry).vi) &&
         ((e as ProjectReadmeEntry).files === undefined ||
           (Array.isArray((e as ProjectReadmeEntry).files) && (e as ProjectReadmeEntry).files!.every((f) => typeof f === 'string'))),
     )
-  if (!ok) throw new Error(`content/${PROJECT_READMES_MANIFEST} must map project slugs to { repoUrl, images, vi?, files? }`)
+  if (!ok) throw new Error(`content/${PROJECT_READMES_MANIFEST} must map project slugs to { repoUrl?, images, vi?, files? }`)
   return value as ProjectReadmeManifest
 }
 
