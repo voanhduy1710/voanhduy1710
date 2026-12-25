@@ -377,6 +377,9 @@ def run_site(base: str, timeout: int) -> tuple[Section, dict[str, Resp]]:
     r = http(base + "/api/keepalive", timeout=timeout, headers={"Authorization": "Bearer wrong"})
     sec.check("GET /api/keepalive with a wrong secret -> 401", r.status == 401, f"{r.status}")
     json_h = {"Content-Type": "application/json"}
+    r = http(base + "/api/contact", method="POST", data=b"{}", headers=json_h, timeout=timeout)
+    sec.check("POST /api/contact that names no page of this site -> 403", r.status == 403, f"{r.status}  {r.text[:60]}")
+    json_h["Origin"] = base
     # 503 is accepted where the server has no email/database keys (then it refuses before reading the body).
     r = http(base + "/api/contact", method="POST", data=b"not json", headers=json_h, timeout=timeout)
     sec.check("POST /api/contact with a non-JSON body -> 400", r.status in (400, 503), f"{r.status}  {r.text[:60]}")
