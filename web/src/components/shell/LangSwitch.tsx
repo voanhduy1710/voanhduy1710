@@ -56,13 +56,13 @@ export function LangSwitch({
         if (isPlainClick(e)) saveReadingPosition(href, HOME_SECTIONS)
         onNavigate?.()
       }}
-      className={`inline-flex cursor-pointer overflow-hidden rounded-[5px] border border-[#3c3c3c] text-[0.625rem] hover:border-[#6b6b6b] ${className}`}
+      className={`inline-flex cursor-pointer overflow-hidden rounded-[5px] border border-[#3c3c3c] text-[0.625rem] max-md:text-[0.8125rem] hover:border-[#6b6b6b] ${className}`}
     >
       {LANGS.map((l) => (
         <span
           key={l}
           aria-hidden
-          className={`px-[0.42rem] py-[0.1rem] uppercase ${l === lang ? 'bg-vsc-accent text-vsc-accent-text' : 'text-[#9d9d9d]'}`}
+          className={`px-[0.42rem] py-[0.1rem] uppercase max-md:flex max-md:h-9 max-md:items-center max-md:px-3 ${l === lang ? 'bg-vsc-accent text-vsc-accent-text' : 'text-[#9d9d9d]'}`}
         >
           {l}
         </span>

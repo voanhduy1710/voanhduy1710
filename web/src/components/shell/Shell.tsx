@@ -12,6 +12,7 @@ import { IdeProvider } from './IdeState'
 import { PreloadScheduler } from './PreloadScheduler'
 import { ReadingPositionRestore } from './ReadingPositionRestore'
 import { SidebarProvider } from './SidebarState'
+import { SkipLink } from './SkipLink'
 import { StatusBar } from './StatusBar'
 import { Tabs } from './Tabs'
 import { TileBackground } from './TileBackground'
@@ -55,6 +56,7 @@ export function Shell({
     <IdeProvider>
     <SidebarProvider>
     <ChatProvider>
+      <SkipLink label={t.skipToContent} />
       <div className="flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
         <TitleBar
           name={header.name}
@@ -117,7 +119,7 @@ export function Shell({
             />
             <div className="relative min-h-0 flex-1 print:block">
               <TileBackground />
-              <main id="editor" className="relative h-full overflow-auto print:h-auto print:overflow-visible">
+              <main id="editor" tabIndex={-1} className="relative outline-none h-full overflow-auto print:h-auto print:overflow-visible">
                 {children}
               </main>
               <ReadingPositionRestore />

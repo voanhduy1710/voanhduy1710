@@ -40,7 +40,7 @@
   --vsc-window-icon: #aeaeae;
   --vsc-status-text: #a8a8a8;
   --vsc-title-text: #b4b4b4;
-  --vsc-remote-hover: #1f8ad2;
+  --vsc-remote-hover: #026ec1;
   --vsc-guide-active: #3a3a3a;
   --vsc-dim: #7f859f;
 
@@ -81,6 +81,21 @@ html {
 @media screen and (max-width: 767.98px) {
   html {
     font-size: 100%;
+  }
+  /* Made for a finger: rows and bars 40 to 44 px, text 14 px. `html:root` also beats the sizes of a look (ide-themes.css). */
+  html:root {
+    --ui-text: 0.875rem;
+    --ui-text-sm: 0.75rem;
+    --ui-text-status: 0.75rem;
+    --ui-text-title: 0.8125rem;
+    --ui-icon: 1.125rem;
+    --ui-row: 2.5rem;
+    --ui-row-gap: 0.5rem;
+    --ui-indent-step: 1rem;
+    --ui-guide: 2.24rem;
+    --ui-titlebar: 2.75rem;
+    --ui-tab: 2.75rem;
+    --ui-panel-header: 2.5rem;
   }
 }
 

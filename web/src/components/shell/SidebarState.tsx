@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 
 const MOBILE_QUERY = '(max-width: 767px)'
 
@@ -36,6 +36,20 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [view, setView] = useState<SidebarView>('explorer')
   const [query, setQuery] = useState('')
+
+  // Escape closes the phone's drawer; the focus goes back to where it was when it opened.
+  const opener = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!mobileOpen) return
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      setMobileOpen(false)
+      opener.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
 
   const isMobile = () => window.matchMedia(MOBILE_QUERY).matches
 

@@ -52,7 +52,7 @@ export type ActivityPlacement = 'left' | 'top'
 const itemClasses: Record<ActivityPlacement, string> = {
   left: 'group relative flex h-(--ui-activity) w-(--ui-activity) items-center justify-center text-vsc-activity-icon hover:text-white focus-visible:text-white [&>svg]:size-(--ui-activity-icon)',
   // Cursor / Orca: a compact row of rounded icon buttons on top of the sidebar.
-  top: 'group relative flex size-[1.46rem] items-center justify-center rounded-[6px] text-vsc-activity-icon hover:bg-vsc-hover hover:text-white focus-visible:text-white [&>svg]:size-[0.94rem]',
+  top: 'group relative flex size-[1.46rem] max-md:h-11 max-md:w-full items-center justify-center rounded-[6px] text-vsc-activity-icon hover:bg-vsc-hover hover:text-white focus-visible:text-white [&>svg]:size-[0.94rem] max-md:[&>svg]:size-5',
 }
 
 const tipPlacement: Record<ActivityPlacement, string> = {
@@ -88,6 +88,12 @@ function MenuButton({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  // The item with the focus goes away with the menu.
+  const close = useCallback(() => {
+    if (ref.current?.contains(document.activeElement)) buttonRef.current?.focus()
+    setOpen(false)
+  }, [])
   useEffect(() => {
     if (!open) return
     onOpen?.()
@@ -95,18 +101,22 @@ function MenuButton({
       if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      close()
     }
     document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
+    // `capture`: before the phone's drawer, which would close as well.
+    document.addEventListener('keydown', onKey, true)
     return () => {
       document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKey, true)
     }
-  }, [open, onOpen])
+  }, [open, onOpen, close])
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative max-md:flex-1">
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={label}
@@ -123,7 +133,8 @@ function MenuButton({
           aria-label={label}
           className={`absolute ${placement === 'top' ? 'top-[calc(100%+0.3rem)] right-0' : 'bottom-[0.3rem] left-[calc(100%+0.2rem)]'} z-50 min-w-[10rem] rounded-[6px] border border-vsc-menu-border bg-vsc-menu p-[0.2rem] font-ui text-(length:--ui-text) text-vsc-text shadow-[0_4px_16px_rgb(0_0_0/0.5)]`}
         >
-          {children(() => setOpen(false))}
+          {/* eslint-disable-next-line react-hooks/refs -- `close` reads the refs only when an item calls it */}
+          {children(close)}
         </div>
       )}
     </div>
@@ -131,7 +142,7 @@ function MenuButton({
 }
 
 const menuItem =
-  'flex w-full items-center gap-[0.42rem] rounded-[4px] px-[0.52rem] py-[0.25rem] whitespace-nowrap hover:bg-vsc-accent hover:text-vsc-accent-text [&>svg]:size-(--ui-icon)'
+  'flex w-full items-center gap-[0.42rem] rounded-[4px] px-[0.52rem] py-[0.25rem] whitespace-nowrap max-md:min-h-11 hover:bg-vsc-accent hover:text-vsc-accent-text [&>svg]:size-(--ui-icon)'
 
 /**
  * Left icon strip. Top: Explorer and Search (sidebar views), Source Control (GitHub profile, badge = project count),
@@ -172,11 +183,11 @@ export function ActivityBar({
       aria-label={labels.bar}
       className={
         placement === 'top'
-          ? 'ide-top-only relative z-40 h-[1.98rem] shrink-0 items-center justify-between border-b border-vsc-border px-[0.31rem] print:hidden'
+          ? 'ide-top-only relative z-40 h-[1.98rem] max-md:h-11 shrink-0 items-center justify-between border-b border-vsc-border px-[0.31rem] print:hidden'
           : 'ide-left-only relative z-40 flex w-(--ui-activity) shrink-0 flex-col justify-between border-r border-vsc-border bg-vsc-activitybar print:hidden'
       }
     >
-      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem]' : 'flex flex-col'}>
+      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem] max-md:flex-[6] max-md:gap-0' : 'flex flex-col'}>
         <button
           type="button"
           onClick={() => showView('explorer')}
@@ -206,7 +217,7 @@ export function ActivityBar({
           {links.projectCount > 0 && (
             <span
               aria-hidden
-              className={`absolute ${placement === 'top' ? '-right-[0.1rem] -bottom-[0.1rem]' : 'right-[0.42rem] bottom-[0.5rem]'} flex h-[0.83rem] min-w-[0.83rem] items-center justify-center rounded-full bg-vsc-accent px-[0.2rem] text-[0.52rem] leading-none text-vsc-accent-text`}
+              className={`absolute ${placement === 'top' ? '-right-[0.1rem] -bottom-[0.1rem] max-md:right-0 max-md:bottom-1' : 'right-[0.42rem] bottom-[0.5rem]'} flex h-[0.83rem] min-w-[0.83rem] items-center justify-center rounded-full bg-vsc-accent px-[0.2rem] text-[0.52rem] max-md:h-4 max-md:text-[0.6875rem] leading-none text-vsc-accent-text`}
             >
               {links.projectCount}
             </span>
@@ -238,7 +249,7 @@ export function ActivityBar({
           {tip(labels.github)}
         </a>
       </div>
-      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem]' : 'flex flex-col'}>
+      <div className={placement === 'top' ? 'flex items-center gap-[0.1rem] max-md:flex-[2] max-md:gap-0' : 'flex flex-col'}>
         <MenuButton label={labels.accounts} icon={<AccountIcon />} placement={placement} onOpen={preloadAuthDialog}>
           {(close) => (
             <>

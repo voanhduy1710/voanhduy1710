@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { HomeSectionId } from '@/lib/sections'
 import { elementInEditor, visibleEditor } from './editorPane'
+import { samePlace } from './readingPosition'
 
 /**
  * Which home section is in view (scroll-spy), shared by the home page's <SectionSpy> and the explorer, plus the
@@ -61,7 +62,7 @@ export function scrollToSection(id: HomeSectionId, { instant = false } = {}) {
   if (!el) return
   const smooth = !instant && !reducedMotion()
   setActiveSection(id)
-  if (`#${id}` !== window.location.hash) window.history.replaceState(null, '', `#${id}`)
+  if (`#${id}` !== window.location.hash) window.history.replaceState(samePlace(), '', `#${id}`)
   holdUntilScrollEnd(id)
   el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' })
 }

@@ -1,6 +1,6 @@
 import type { Badge } from '@/lib/content/types'
 
-/** Dark text on light backgrounds, white on dark ones (WCAG relative luminance). */
+/** Dark or white text, whichever has the higher contrast on this colour (WCAG relative luminance). */
 function textOn(hex: string): string {
   const h = hex.replace('#', '')
   const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h
@@ -9,7 +9,7 @@ function textOn(hex: string): string {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.4 ? '#1f1f1f' : '#ffffff'
+  return luminance > 0.2086 ? '#1f1f1f' : '#ffffff'
 }
 
 /** A shields.io-style two-part chip (label | message) drawn natively: no image request. */

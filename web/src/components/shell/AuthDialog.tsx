@@ -57,7 +57,7 @@ export default function AuthDialog({ lang, kind, onClose }: { lang: Lang; kind: 
           <h2 id={titleId} className="text-(length:--ui-text-sm) font-semibold tracking-wide text-vsc-heading uppercase">
             {kind === 'login' ? t.authDialogLogin : t.authDialogPassword}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t.authClose} className="rounded p-[0.15rem] text-[#c5c5c5] hover:bg-[#3c3c3c] [&>svg]:size-(--ui-icon)">
+          <button type="button" onClick={onClose} aria-label={t.authClose} className="flex items-center justify-center rounded p-[0.15rem] text-[#c5c5c5] max-md:size-10 hover:bg-[#3c3c3c] [&>svg]:size-(--ui-icon)">
             <CloseIcon />
           </button>
         </div>
@@ -68,9 +68,9 @@ export default function AuthDialog({ lang, kind, onClose }: { lang: Lang; kind: 
 }
 
 const input =
-  'mt-[0.2rem] w-full rounded-[2px] border border-[#3c3c3c] bg-[#3c3c3c] px-[0.45rem] py-[0.3rem] text-vsc-heading outline-none placeholder:text-[#8b8b8b] focus:border-vsc-accent'
-const primary = 'rounded-[2px] bg-vsc-accent px-[0.8rem] py-[0.3rem] text-vsc-accent-text hover:bg-[#026ec1] disabled:opacity-60'
-const secondary = 'rounded-[2px] bg-[#3a3d41] px-[0.8rem] py-[0.3rem] text-white hover:bg-[#45494e]'
+  'mt-[0.2rem] w-full rounded-[2px] border border-[#3c3c3c] bg-[#3c3c3c] px-[0.45rem] py-[0.3rem] text-vsc-heading outline-none placeholder:text-[#8b8b8b] focus:border-vsc-accent max-md:min-h-11 max-md:text-base'
+const primary = 'rounded-[2px] bg-vsc-accent px-[0.8rem] py-[0.3rem] text-vsc-accent-text hover:bg-vsc-remote-hover disabled:opacity-60 max-md:min-h-11'
+const secondary = 'rounded-[2px] bg-[#3a3d41] px-[0.8rem] py-[0.3rem] text-white hover:bg-[#45494e] max-md:min-h-11'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

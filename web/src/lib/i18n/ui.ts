@@ -113,7 +113,6 @@ export type UiKey =
   | 'formError'
   | 'formInvalid'
   | 'formTooFast'
-  | 'formStale'
   | 'formRateLimited'
   | 'formFallback'
   | 'formTitle'
@@ -166,6 +165,7 @@ export type UiKey =
   | 'chatOpen'
   | 'chatOpenGpt'
   | 'chatClose'
+  | 'skipToContent'
   | 'chatGreeting'
   | 'chatSuggest1'
   | 'chatSuggest2'
@@ -298,7 +298,6 @@ const STRINGS: Record<Lang, UiStrings> = {
     formError: 'Sorry, the message could not be sent. Please try again later.',
     formInvalid: 'Please check the fields: a name, an email or a phone number, and a message of 10–2000 characters (at most 2 links).',
     formTooFast: 'That was quick! Please wait a few seconds and send again.',
-    formStale: 'This page has been open too long. Please reload the page and send again.',
     formRateLimited: 'Too many messages from your network. Please try again in a few minutes.',
     formFallback: 'The contact form is not available right now. Email me directly:',
     formTitle: 'Send a message',
@@ -351,6 +350,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     chatOpen: "Claude chat",
     chatOpenGpt: "ChatGPT chat",
     chatClose: "Close chat",
+    skipToContent: "Skip to content",
     chatGreeting: "Hi! Ask me about Duy's experience, skills or projects.",
     chatSuggest1: "What does Duy work on?",
     chatSuggest2: "Which tools does Duy use for BI?",
@@ -474,7 +474,6 @@ const STRINGS: Record<Lang, UiStrings> = {
     formError: 'Xin lỗi, chưa gửi được tin nhắn. Vui lòng thử lại sau.',
     formInvalid: 'Vui lòng kiểm tra lại: họ tên, email hoặc số điện thoại, và nội dung 10–2000 ký tự (tối đa 2 liên kết).',
     formTooFast: 'Nhanh quá! Vui lòng đợi vài giây rồi gửi lại.',
-    formStale: 'Trang đã mở quá lâu. Vui lòng tải lại trang rồi gửi lại.',
     formRateLimited: 'Mạng của bạn đã gửi quá nhiều tin nhắn. Vui lòng thử lại sau vài phút.',
     formFallback: 'Biểu mẫu liên hệ hiện không khả dụng. Hãy email trực tiếp cho tôi:',
     formTitle: 'Gửi tin nhắn',
@@ -527,6 +526,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     chatOpen: "Trò chuyện với Claude",
     chatOpenGpt: "Trò chuyện với ChatGPT",
     chatClose: "Đóng khung chat",
+    skipToContent: "Đi thẳng đến nội dung",
     chatGreeting: "Xin chào! Hãy hỏi tôi về kinh nghiệm, kỹ năng hoặc dự án của Duy.",
     chatSuggest1: "Duy đang làm những gì?",
     chatSuggest2: "Duy dùng công cụ nào cho BI?",

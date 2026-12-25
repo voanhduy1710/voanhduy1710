@@ -3,6 +3,9 @@
  * scrollTop would land somewhere else: on the home page the place is "section id + how far into that section" (a
  * fraction of the section's height); on other pages it is a fraction of the scrollable height. The switch stores it
  * in sessionStorage for the target path; the new page restores it before it is painted.
+ *
+ * And across Back and Forward: the pane is the same element on every page and the browser remembers only how far the
+ * window has scrolled, so the last scrollTop of each history entry is kept here for the visit.
  */
 
 import { visibleEditor } from './editorPane'
@@ -89,6 +92,7 @@ export function takeRestoredFlag(): boolean {
 
 /** Restores a position stored for the current path (instant, no smooth scroll). Returns whether it did. */
 export function restoreReadingPosition(sectionIds: readonly string[], path: string): boolean {
+  restored = false // left over from a page without sections: nobody asked for it there
   const el = pane()
   if (!el) return false
   let raw: string | null = null
@@ -101,6 +105,45 @@ export function restoreReadingPosition(sectionIds: readonly string[], path: stri
   const pos = parseStored(raw, path.replace(/\/$/, '') || '/', Date.now())
   if (!pos) return false
   el.scrollTo({ top: scrollTopFor(pos, el.scrollHeight - el.clientHeight, sectionBoxes(el, sectionIds)), behavior: 'instant' })
+  restored = true
+  return true
+}
+
+const lastTop = new Map<number, number>()
+let places = 0
+type Entry = { place?: number } | null
+
+/**
+ * The number of the current history entry, and whether the visitor came back to it. It is kept in the entry's own state: a
+ * link makes an entry without one, Back and Forward find the one it had. (Not a popstate listener: Next's own one comes
+ * first and has already shown the other page when the next listener is called.)
+ */
+export function historyPlace(): { place: number; back: boolean } {
+  const { place } = (window.history.state as Entry) ?? {}
+  if (place !== undefined) {
+    places = Math.max(places, place)
+    return { place, back: true }
+  }
+  // With Next's own fields in it, Next takes this call for its own and does not navigate.
+  window.history.replaceState({ ...window.history.state, place: ++places }, '')
+  return { place: places, back: false }
+}
+
+/** What a changed hash must keep of the entry's state. */
+export const samePlace = () => ({ place: (window.history.state as Entry)?.place })
+
+/** Keeps how far down the page of this history entry is, for `restoreLastTop`. */
+export function saveLastTop(place: number): void {
+  const el = pane()
+  if (el) lastTop.set(place, el.scrollTop)
+}
+
+/** After Back or Forward: the pane goes where it was when this entry was left. */
+export function restoreLastTop(place: number): boolean {
+  const el = pane()
+  const top = lastTop.get(place)
+  if (!el || top === undefined) return false
+  el.scrollTo({ top, behavior: 'instant' })
   restored = true
   return true
 }

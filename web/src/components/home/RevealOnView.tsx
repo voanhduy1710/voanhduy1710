@@ -13,8 +13,13 @@ export function RevealOnView({ className, children }: { className?: string; chil
   useEffect(() => {
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') return
+    if (el.dataset.reveal === 'shown') return
     const r = el.getBoundingClientRect()
-    if (r.top < window.innerHeight && r.bottom > 0) return
+    // Next keeps a page the visitor leaves and shows it again later: a title still marked hidden must show then too.
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.dataset.reveal = 'shown'
+      return
+    }
     el.dataset.reveal = 'hidden'
     const io = new IntersectionObserver(
       (entries) => {

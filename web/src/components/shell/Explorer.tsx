@@ -250,11 +250,11 @@ function OpenEditors({ nav, closeLabel }: { nav: Nav; closeLabel: string }) {
               onClick={() => close(page.id)}
               aria-label={`${closeLabel} ${page.label}`}
               title={closeLabel}
-              className={`flex size-[0.94rem] shrink-0 items-center justify-center rounded hover:bg-white/10 ${
+              className={`flex size-[0.94rem] shrink-0 items-center justify-center rounded hover:bg-white/10 max-md:size-10 ${
                 active ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100'
               }`}
             >
-              <CloseIcon className="size-[0.52rem]" />
+              <CloseIcon className="size-[0.52rem] max-md:size-3" />
             </button>
             <Link
               href={page.href}
@@ -457,11 +457,13 @@ function SearchBox({ placeholder }: { placeholder: string }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') showView('explorer')
+          if (e.key !== 'Escape') return
+          e.preventDefault()
+          showView('explorer')
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-[1.35rem] w-full rounded-[3px] border border-vsc-input-border bg-vsc-input px-[0.31rem] text-(length:--ui-text) text-vsc-text placeholder:text-[#8b8b8b] focus:border-vsc-accent focus:outline-none"
+        className="h-[1.35rem] w-full rounded-[3px] max-md:h-11 max-md:text-base border border-vsc-input-border bg-vsc-input px-[0.31rem] text-(length:--ui-text) text-vsc-text placeholder:text-[#8b8b8b] focus:border-vsc-accent focus:outline-none"
       />
     </div>
   )

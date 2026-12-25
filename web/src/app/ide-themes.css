@@ -16,6 +16,7 @@
     --vsc-hover: #232323;
     --vsc-selection: #2e2e2e;
     --vsc-accent: #81a1c1;
+    --vsc-accent-text: #000000;
     --vsc-focus: #81a1c1;
     --vsc-remote-hover: #93b0cc;
     --vsc-menu: #1b1b1b;
@@ -38,6 +39,7 @@
     --vsc-hover: #1f2735;
     --vsc-selection: #2a3446;
     --vsc-accent: #4c8df6;
+    --vsc-accent-text: #000000;
     --vsc-focus: #4c8df6;
     --vsc-remote-hover: #6aa0f8;
     --vsc-menu: #171d27;
@@ -63,7 +65,9 @@
     --vsc-hover: #393b40;
     --vsc-selection: #2e436e;
     --vsc-accent: #3574f0;
+    --vsc-accent-text: #000000;
     --vsc-focus: #3574f0;
+    --vsc-remote-hover: #5a8ff5;
     --vsc-text: #dfe1e5;
     --vsc-muted: #9da0a8;
     --vsc-menu: #2b2d30;

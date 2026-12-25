@@ -54,11 +54,11 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
                 onClick={() => close(page.id)}
                 aria-label={`${labels.closeTab} ${page.label}`}
                 title={labels.closeTab}
-                className={`mr-[0.42rem] flex size-[0.94rem] items-center justify-center rounded hover:bg-vsc-hover ${
+                className={`mr-[0.42rem] flex size-[0.94rem] items-center justify-center rounded max-md:mr-0 max-md:size-10 hover:bg-vsc-hover ${
                   active ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100'
                 }`}
               >
-                <CloseIcon className="size-[0.52rem]" />
+                <CloseIcon className="size-[0.52rem] max-md:size-3" />
               </button>
             </div>
           )
