@@ -128,6 +128,30 @@ describe('Claude chat panel', () => {
     expect(screen.getByText('Partial answer')).toBeTruthy()
   })
 
+  it('closing the panel frees it even when the question never got out; so does the time limit', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+      const input = setup()
+      type(input, 'hi')
+      enter(input)
+      const send = () => screen.getByRole('button', { name: t.chatSend }) as HTMLButtonElement
+      expect(send().disabled).toBe(true)
+      fireEvent.click(screen.getByRole('button', { name: t.chatClose }))
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      fireEvent.click(screen.getByRole('button', { name: t.chatOpen }))
+      expect(send().disabled).toBe(false)
+      expect(input.value).toBe('hi')
+      expect(screen.queryByText(t.chatError)).toBeNull()
+      enter(input)
+      await act(async () => vi.advanceTimersByTimeAsync(35_000))
+      expect(screen.getByText(t.chatError)).toBeTruthy()
+      expect(send().disabled).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a suggestion chip asks its question', async () => {
     const spy = stubFetch(() => new Response('Yes.'))
     setup()

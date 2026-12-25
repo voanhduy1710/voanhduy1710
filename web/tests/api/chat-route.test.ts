@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAT_LIMITS, checkChat, systemPrompt } from '@/lib/chat'
+import { createRateLimits } from '@/lib/contact'
 
 const KEY = 'gemini_test_not_a_real_key'
 const QUESTION = 'What does Duy work on?'
@@ -7,7 +8,7 @@ let ipCounter = 0
 let logs: string[] = []
 
 /** Each request gets its own IP unless one is given, so the module-level rate limiter does not leak between tests. */
-function request(body: unknown, { ip = `198.51.100.${++ipCounter}`, origin }: { ip?: string; origin?: string } = {}): Request {
+function request(body: unknown, { ip = `198.51.100.${++ipCounter}`, origin = 'http://localhost' }: { ip?: string; origin?: string } = {}): Request {
   const headers: Record<string, string> = { 'content-type': 'application/json', 'x-forwarded-for': ip, host: 'localhost' }
   if (origin) headers.origin = origin
   return new Request('http://localhost/api/chat', {
@@ -20,12 +21,12 @@ function request(body: unknown, { ip = `198.51.100.${++ipCounter}`, origin }: { 
 const ask = (text = QUESTION) => ({ lang: 'en', turns: [{ role: 'user', text }] })
 
 /** Gemini's streamGenerateContent answer as server-sent events, one event per text piece. */
-function sse(pieces: string[], { failAfter }: { failAfter?: boolean } = {}): ReadableStream<Uint8Array> {
+function sse(pieces: string[], { failAfter, finish = 'STOP' }: { failAfter?: boolean; finish?: string } = {}): ReadableStream<Uint8Array> {
   const enc = new TextEncoder()
   const events = pieces.map((text, i) => {
     const last = i === pieces.length - 1 && !failAfter
     const chunk = {
-      candidates: [{ content: { role: 'model', parts: [{ text }] }, ...(last ? { finishReason: 'STOP' } : {}), index: 0 }],
+      candidates: [{ content: { role: 'model', parts: [{ text }] }, ...(last ? { finishReason: finish } : {}), index: 0 }],
       ...(last ? { usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 } } : {}),
     }
     return enc.encode(`data: ${JSON.stringify(chunk)}\r\n\r\n`)
@@ -41,13 +42,13 @@ function sse(pieces: string[], { failAfter }: { failAfter?: boolean } = {}): Rea
   })
 }
 
-type Upstream = { status?: number; pieces?: string[]; failAfter?: boolean; text?: string }
-function gemini({ status = 200, pieces = ['Duy builds ', 'data platforms.'], failAfter, text }: Upstream = {}) {
+type Upstream = { status?: number; pieces?: string[]; failAfter?: boolean; finish?: string; text?: string }
+function gemini({ status = 200, pieces = ['Duy builds ', 'data platforms.'], failAfter, finish, text }: Upstream = {}) {
   const spy = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     void input
     void init
     if (status !== 200) return new Response(text ?? JSON.stringify({ error: { code: status, message: 'upstream secret detail' } }), { status })
-    return new Response(sse(pieces, { failAfter }), { status: 200, headers: { 'content-type': 'text/event-stream' } })
+    return new Response(sse(pieces, { failAfter, finish }), { status: 200, headers: { 'content-type': 'text/event-stream' } })
   })
   vi.stubGlobal('fetch', spy)
   return spy
@@ -58,7 +59,7 @@ let POST: (request: Request) => Promise<Response>
 beforeEach(async () => {
   logs = []
   vi.spyOn(console, 'info').mockImplementation((...args: unknown[]) => void logs.push(args.join(' ')))
-  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void logs.push(args.map(String).join(' ')))
+  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void logs.push(`ERROR ${args.map(String).join(' ')}`))
   vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => void logs.push(args.map(String).join(' ')))
   vi.stubEnv('CONTENT_DIR', 'tests/fixtures')
   vi.stubEnv('GEMINI_API_KEY', KEY)
@@ -105,7 +106,10 @@ describe('POST /api/chat', () => {
     expect(spy).not.toHaveBeenCalled()
   })
 
-  it('403 forbidden for a foreign Origin; same origin is fine', async () => {
+  it('403 forbidden for a foreign or missing Origin; same origin is fine', async () => {
+    const none = request(ask())
+    none.headers.delete('origin')
+    expect((await POST(none)).status).toBe(403)
     const spy = gemini()
     const res = await POST(request(ask(), { origin: 'https://evil.example' }))
     expect(res.status).toBe(403)
@@ -116,7 +120,7 @@ describe('POST /api/chat', () => {
 
   it('429 rate_limited on the 11th call in a minute from one IP', async () => {
     gemini()
-    for (let i = 0; i < CHAT_LIMITS.rate.max; i++) {
+    for (let i = 0; i < CHAT_LIMITS.rates[0].max; i++) {
       const res = await POST(request(ask(), { ip: '192.0.2.7' }))
       expect(res.status).toBe(200)
       await res.text()
@@ -124,6 +128,84 @@ describe('POST /api/chat', () => {
     const res = await POST(request(ask(), { ip: '192.0.2.7' }))
     expect(res.status).toBe(429)
     expect(await res.json()).toEqual({ error: 'rate_limited' })
+  })
+
+  it('a day has a cap per visitor and one for everybody together', () => {
+    const day = 24 * 60 * 60 * 1000
+    expect(CHAT_LIMITS.rates).toContainEqual({ per: 'ip', max: 40, windowMs: day })
+    expect(CHAT_LIMITS.rates).toContainEqual({ per: 'all', max: 300, windowMs: day })
+    const limits = createRateLimits(CHAT_LIMITS.rates)
+    // One visitor, one question every 2 minutes: the 41st is refused although no minute was busy.
+    for (let i = 0; i < 40; i++) expect(limits.take('a', i * 120_000)).toBe(true)
+    expect(limits.take('a', 40 * 120_000)).toBe(false)
+    // Many visitors: 260 more questions fit, then nobody gets one until the day has passed.
+    for (let i = 0; i < 260; i++) expect(limits.take(`v${i}`, 5_000_000)).toBe(true)
+    expect(limits.take('new', 5_000_000)).toBe(false)
+    expect(limits.take('new', 5_000_000 + day)).toBe(true)
+  })
+
+  describe('gives up on an answer that takes too long', () => {
+    /** The time limit, ended by the test. */
+    function limit() {
+      const c = new AbortController()
+      const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(c.signal)
+      return { timeout, end: () => c.abort(new DOMException('', 'TimeoutError')) }
+    }
+
+    it('before the first word: 502', async () => {
+      const { timeout, end } = limit()
+      const hanging = vi.fn((_: unknown, init?: RequestInit) => new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))))
+      vi.stubGlobal('fetch', hanging)
+      const answer = POST(request(ask()))
+      await vi.waitFor(() => expect(hanging).toHaveBeenCalled())
+      end()
+      expect((await answer).status).toBe(502)
+      expect(timeout).toHaveBeenCalledWith(CHAT_LIMITS.timeoutMs)
+      expect(logs.join()).toMatch(/chat: upstream \((abort|error|stream failed)\)/)
+    })
+
+    it('in the middle: the visitor sees that it broke off', async () => {
+      const { end } = limit()
+      const enc = new TextEncoder()
+      const body = new ReadableStream<Uint8Array>({
+        start: (c) => c.enqueue(enc.encode(`data: ${JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: 'Duy ' }] }, index: 0 }] })}\r\n\r\n`)),
+      })
+      vi.stubGlobal('fetch', vi.fn(async (_: unknown, init?: RequestInit) => {
+        init?.signal?.addEventListener('abort', () => void body.cancel().catch(() => {}))
+        return new Response(body, { headers: { 'content-type': 'text/event-stream' } })
+      }))
+      const res = await POST(request(ask()))
+      expect(res.status).toBe(200)
+      const text = expect(res.text()).rejects.toThrow()
+      end()
+      await text
+      expect(logs.join()).not.toContain('answered')
+    })
+  })
+
+  it.each([['MAX_TOKENS', 'length'], ['SAFETY', 'content-filter']])('an answer cut off by %s does not look finished', async (finish, reason) => {
+    gemini({ finish })
+    const res = await POST(request(ask()))
+    await expect(res.text()).rejects.toThrow()
+    expect(logs).toEqual([`ERROR chat: cut off (${reason})`])
+  })
+
+  it.each([429, 403, 404])('logs the status %i, so a used-up quota, a wrong key and a retired model can be told apart', async (status) => {
+    gemini({ status })
+    expect((await POST(request(ask()))).status).toBe(502)
+    expect(logs).toEqual([`ERROR chat: upstream (error ${status})`])
+    expectNoSecretsInLogs()
+  })
+
+  it('asks for a short answer, with room for models that think first', async () => {
+    const tokens = async () => {
+      const spy = gemini()
+      await (await POST(request(ask()))).text()
+      return JSON.parse(String((spy.mock.calls[0][1] as RequestInit).body)).generationConfig.maxOutputTokens
+    }
+    expect(await tokens()).toBe(500)
+    vi.stubEnv('GEMINI_MODEL', 'gemini-3.8-flash')
+    expect(await tokens()).toBe(1500)
   })
 
   it('502 upstream on a Gemini 500, after exactly one call, without the upstream text or the key', async () => {
@@ -210,5 +292,14 @@ describe('systemPrompt', () => {
     expect(en).toMatch(/Vo Anh Duy|Võ Anh Duy/)
     expect(en).toMatch(/only/i)
     expect(systemPrompt('vi')).toMatch(/Vietnamese/)
+  })
+
+  it('gives the CV as a full address, which a visitor can click', () => {
+    vi.stubEnv('CONTENT_DIR', 'tests/fixtures')
+    for (const lang of ['en', 'vi'] as const) {
+      const prompt = systemPrompt(lang)
+      expect(prompt).toMatch(/https?:\/\/[^\s/]+\/content\/CV_[^\s]+\.pdf/)
+      expect(prompt).not.toMatch(/: \/content\//)
+    }
   })
 })

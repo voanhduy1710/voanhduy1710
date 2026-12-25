@@ -1,22 +1,35 @@
 /**
- * Chat panel: the pure parts behind `POST /api/chat` (validation, the origin check, the system prompt). The route
+ * Chat panel: the pure parts behind `POST /api/chat` (validation, limits, the system prompt). The route
  * spends a secret Gemini key on a public endpoint, so it answers only questions about Duy from the site's own public
  * content, with tight size and rate limits.
  */
 import { loadContent } from '@/lib/content'
 import { inlineText } from '@/lib/content/inline'
 import type { Inline, Lang } from '@/lib/content/types'
-import { charLength, stripControl } from '@/lib/contact'
+import { charLength, stripControl, type RateRule } from '@/lib/contact'
+import { SITE_URL } from '@/lib/i18n/paths'
 
 export type ChatTurn = { role: 'user' | 'model'; text: string }
 export type ChatRequest = { lang: Lang; turns: ChatTurn[] }
+
+const DAY = 24 * 60 * 60 * 1000
 
 export const CHAT_LIMITS = {
   maxTurns: 10,
   maxChars: 1000,
   maxBody: 32 * 1024,
-  maxOutputTokens: 2048,
-  rate: { max: 10, windowMs: 60_000 },
+  /** About twice the 120 words the instructions allow. */
+  maxOutputTokens: 500,
+  /** On top for models that cannot do without thinking: their thoughts count as output. */
+  thinkingTokens: 1000,
+  /** One answer, start to finish. */
+  timeoutMs: 30_000,
+  /** Every rule must allow a question. `all` counts every visitor together, which caps what a day can cost. */
+  rates: [
+    { per: 'ip', max: 10, windowMs: 60_000 },
+    { per: 'ip', max: 40, windowMs: DAY },
+    { per: 'all', max: 300, windowMs: DAY },
+  ] satisfies RateRule[],
 } as const
 
 /** Checks a parsed JSON body: 1..10 turns of known roles with 1..1000 characters each, the last one the visitor's. */
@@ -38,22 +51,6 @@ export function checkChat(body: unknown): { ok: true; data: ChatRequest } | { ok
   return { ok: true, data: { lang: b.lang, turns } }
 }
 
-/**
- * True when the request carries an `Origin` of another site. Browsers send `Origin` on every cross-site POST, so a
- * page elsewhere cannot use this endpoint from its visitors' browsers; a request without `Origin` (not a browser
- * form/fetch from another site) is left to the rate limit.
- */
-export function isForeignOrigin(headers: Headers, url: string): boolean {
-  const origin = headers.get('origin')
-  if (!origin) return false
-  const host = headers.get('host') ?? new URL(url).host
-  try {
-    return new URL(origin).host !== host
-  } catch {
-    return true
-  }
-}
-
 const lines = (blocks: Inline[][]) => blocks.map((b) => inlineText(b).trim()).filter(Boolean)
 
 /** The instructions for the model: rules first, then the site's public content in the page language. */
@@ -71,7 +68,8 @@ export function systemPrompt(lang: Lang): string {
     `Title: ${h.title}`,
     h.status ? `Status: ${h.status}` : '',
     h.roles.length ? `Roles: ${h.roles.join(', ')}` : '',
-    ...h.links.map((l) => `${l.label}: ${l.href}`),
+    // The CV links are paths of this site: the visitor needs the whole address.
+    ...h.links.map((l) => `${l.label}: ${new URL(l.href, SITE_URL).href}`),
   ])
   add('Summary', lines(c.summary))
   add('Tech stack', [c.techStack.map((t) => t.name).join(', ')])
