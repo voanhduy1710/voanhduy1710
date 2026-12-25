@@ -1,5 +1,5 @@
 -- Contact form: a visitor may leave a phone number instead of an email address.
--- NOT applied anywhere yet. Run it by hand in the Supabase project the site saves to, before deploying.
+-- Already applied to the live database: do not run it there again. Another database needs it once, by hand.
 -- It only adds and loosens: no row changes, and the old and the new site both work before and after it
 -- (src/app/api/contact/route.ts says how). Running it twice is harmless.
 --

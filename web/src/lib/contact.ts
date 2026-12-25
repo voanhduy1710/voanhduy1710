@@ -4,11 +4,11 @@
  * Spam layers, in the order the route applies them:
  *   1. honeypot: a hidden `website` field that people never fill; a filled one is answered "ok" but not sent;
  *   2. time trap: `elapsedMs` (how long the form was open, measured on the visitor's own monotonic clock, so a skewed
- *      system clock does not matter) must be 3 s to 24 h;
+ *      system clock does not matter) must be at least 3 s; there is no upper limit, a tab may stay open for days;
  *   3. content checks: field lengths, an email address or a phone number (either is enough, a filled one must be valid),
  *      at most 2 links, no CR/LF in one-line fields;
- *   4. rate limit: at most 3 sends per 10 minutes per client IP (see `createRateLimiter`).
- * A Cloudflare Turnstile check can be added later as a fifth layer (see the TODO in the route).
+ *   4. rate limits: per client IP and for everyone together (`CONTACT_RATE_RULES`; best effort, see `createRateLimiter`).
+ * The route also refuses posts that do not come from a page of this site (lib/origin.ts) and asks Vercel BotID (lib/botCheck.ts).
  */
 
 export const CONTACT_LIMITS = {
@@ -23,10 +23,16 @@ export const CONTACT_LIMITS = {
   messageMax: 2000,
   maxLinks: 2,
   minFillMs: 3000,
-  maxAgeMs: 24 * 60 * 60 * 1000,
 } as const
 
 export const RATE_LIMIT = { max: 3, windowMs: 10 * 60 * 1000 } as const
+const DAY = 24 * 60 * 60 * 1000
+/** Every rule must allow a send. `all` counts every visitor together. */
+export const CONTACT_RATE_RULES: RateRule[] = [
+  { per: 'ip', ...RATE_LIMIT },
+  { per: 'ip', max: 6, windowMs: DAY },
+  { per: 'all', max: 40, windowMs: DAY },
+]
 
 export type ContactMessage = {
   name: string
@@ -42,7 +48,7 @@ export type ContactMessage = {
 /** What is wrong with the email / phone pair: neither given, or a filled one that is not valid. */
 export type ReachError = 'no_contact' | 'bad_email' | 'bad_phone'
 
-export type ContactError = 'invalid' | ReachError | 'too_fast' | 'stale' | 'too_many_links'
+export type ContactError = 'invalid' | ReachError | 'too_fast' | 'too_many_links'
 
 export type ContactCheck =
   | { kind: 'send'; data: ContactMessage }
@@ -54,14 +60,14 @@ export type ContactCheck =
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:".]+(\.[^\s@<>()[\]\\,;:".]+)*\.[^\s@<>()[\]\\,;:".]{2,}$/
 /** C0 controls except tab and line feed, plus DEL and the C1 range. */
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g
-const LINK = /\bhttps?:\/\/|\bwww\./gi
+const LINK = /\bhttps?:\/\/(?:www\.)?|\bwww\./gi
 
 /** Removes control characters (keeping tab and newline; CRLF / CR become LF). */
 export function stripControl(s: string): string {
   return s.replace(/\r\n?/g, '\n').replace(CONTROL, '')
 }
 
-/** How many links (`http://`, `https://`, `www.`) a text contains. */
+/** How many links (`http://`, `https://`, `www.`, or `https://www.` as one) a text contains. */
 export function countLinks(s: string): number {
   return s.match(LINK)?.length ?? 0
 }
@@ -118,7 +124,6 @@ export function checkContact(body: unknown): ContactCheck {
   const age = typeof b.elapsedMs === 'number' ? b.elapsedMs : Number.NaN
   if (!Number.isFinite(age)) return { kind: 'reject', error: 'invalid' }
   if (age < CONTACT_LIMITS.minFillMs) return { kind: 'reject', error: 'too_fast' }
-  if (age > CONTACT_LIMITS.maxAgeMs) return { kind: 'reject', error: 'stale' }
 
   const name = oneLine(b.name)
   const email = oneLine(b.email)
@@ -213,5 +218,24 @@ export function createRateLimiter({ max, windowMs }: { max: number; windowMs: nu
       times.splice(i, 1)
       if (times.length === 0) hits.delete(key)
     },
+  }
+}
+
+export type RateRule = { per: 'ip' | 'all'; max: number; windowMs: number }
+
+/** Several sliding windows checked together: a request takes a slot in all of them or in none. */
+export function createRateLimits(rules: readonly RateRule[]) {
+  const windows = rules.map((r) => ({ key: (ip: string) => (r.per === 'ip' ? ip : '*'), limiter: createRateLimiter(r) }))
+  const refund = (ip: string, at: number, upTo = windows.length) => windows.slice(0, upTo).forEach((w) => w.limiter.refund(w.key(ip), at))
+  return {
+    take(ip: string, now: number): boolean {
+      for (const [i, w] of windows.entries()) {
+        if (w.limiter.take(w.key(ip), now)) continue
+        refund(ip, now, i)
+        return false
+      }
+      return true
+    },
+    refund: (ip: string, at: number) => refund(ip, at),
   }
 }

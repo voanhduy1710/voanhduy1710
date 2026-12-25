@@ -1,18 +1,26 @@
 /**
- * `GET /api/keepalive`: called once a day by Vercel Cron (see vercel.json) so the free Supabase project is not
- * paused for inactivity. Requires `Authorization: Bearer $CRON_SECRET` (Vercel sends it automatically when the
- * project has CRON_SECRET set); without CRON_SECRET configured every call is refused. Makes one tiny read
- * (`contact_messages?select=id&limit=1`, with the server's secret key) and never returns any of its data.
+ * `GET /api/keepalive`: the daily job, called once a day by Vercel Cron (see vercel.json). It sends contact messages again
+ * whose email did not go out (lib/unsentMessages.ts: last 7 days, at most 10 per run, never twice), and its queries keep the
+ * free Supabase project from being paused for inactivity. Requires `Authorization: Bearer $CRON_SECRET` (Vercel sends it automatically when the
+ * project has CRON_SECRET set); without CRON_SECRET configured every call is refused.
  *
- * Answers: 200 `{ok:true}`; 401 `unauthorized`; 503 `not_configured` (no SUPABASE_SECRET_KEY); 502 `supabase_failed`.
- * Logs carry outcome codes only, never a key.
+ * Only the live deployment (`VERCEL_ENV=production`) with a `RESEND_API_KEY` sends and changes rows; anywhere else the job
+ * only counts.
+ *
+ * Answers: 200 `{ok:true, sent, unsent, tooOld, uncertain}` (numbers only, no data of the rows): `unsent` = how many still
+ * wait, `tooOld` = those of them older than 7 days, `uncertain` = rows of this run whose email may or may not have gone out
+ * (not tried again; look at Resend's list of emails); 401 `unauthorized`; 503 `not_configured` (no SUPABASE_SECRET_KEY);
+ * 502 `supabase_failed`. The log says the same, as an error while anything is unsent or uncertain, and never holds a key.
  */
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { supabaseBaseUrl } from '@/lib/supabase'
+import { sendUnsent } from '@/lib/unsentMessages'
 
+/** Seconds; sending 10 emails takes longer than a normal request. */
+export const maxDuration = 60
 
-function reply(status: number, body: Record<string, unknown>, outcome: string): Response {
-  console.info(`keepalive: ${outcome}`)
+function reply(status: number, body: Record<string, unknown>, outcome: string, log: 'info' | 'error' = 'info'): Response {
+  console[log](`keepalive: ${outcome}`)
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
@@ -33,12 +41,13 @@ export async function GET(request: Request): Promise<Response> {
   }
   const key = process.env.SUPABASE_SECRET_KEY?.trim()
   if (!key) return reply(503, { error: 'not_configured' }, 'not_configured')
-  const base = supabaseBaseUrl()
-  try {
-    const res = await fetch(`${base}/rest/v1/contact_messages?select=id&limit=1`, { headers: { apikey: key } })
-    if (!res.ok) return reply(502, { error: 'supabase_failed' }, `supabase_failed (${res.status})`)
-  } catch {
-    return reply(502, { error: 'supabase_failed' }, 'supabase_failed (network)')
+
+  const live = process.env.VERCEL_ENV === 'production'
+  const { sent, unsent, tooOld, uncertain, failure } = await sendUnsent(supabaseBaseUrl(), key, live ? process.env.RESEND_API_KEY?.trim() || undefined : undefined)
+  const why = failure ? `, first failure: ${failure}` : ''
+  if (unsent === undefined || tooOld === undefined) {
+    return reply(502, { error: 'supabase_failed', sent, uncertain }, `supabase_failed (sent ${sent}, uncertain ${uncertain}${why})`, 'error')
   }
-  return reply(200, { ok: true }, 'ok')
+  const outcome = `sent ${sent}, still unsent ${unsent} (older than 7 days: ${tooOld}), uncertain ${uncertain}${why}`
+  return reply(200, { ok: true, sent, unsent, tooOld, uncertain }, outcome, unsent > 0 || uncertain > 0 ? 'error' : 'info')
 }

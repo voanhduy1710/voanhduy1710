@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from '@/app/api/contact/route'
+import { createRateLimits } from '@/lib/contact'
 
 const RESEND_KEY = 're_test_not_a_real_key'
 const SUPABASE_KEY = 'sb_secret_test_not_a_real_key'
@@ -13,7 +14,7 @@ let logs: string[] = []
 function request(body: unknown, ip = `203.0.113.${++ipCounter}`, userAgent = 'TestAgent/1.0'): Request {
   return new Request('http://localhost/api/contact', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-forwarded-for': ip, 'user-agent': userAgent },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost', 'x-forwarded-for': ip, 'user-agent': userAgent },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   })
 }
@@ -45,6 +46,7 @@ function configure({ resend = true, db = true }: { resend?: boolean; db?: boolea
 beforeEach(() => {
   logs = []
   vi.spyOn(console, 'info').mockImplementation((...args: unknown[]) => void logs.push(args.join(' ')))
+  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void logs.push(`ERROR ${args.join(' ')}`))
   vi.stubEnv('CONTACT_TO', '')
   vi.stubEnv('CONTACT_FROM', '')
   vi.stubEnv('SUPABASE_URL', '')
@@ -109,6 +111,40 @@ describe('POST /api/contact: local test mode', () => {
     vi.stubEnv('VERCEL', '')
     configure({ db: false })
     expect(await (await POST(request(form()))).json()).toEqual({ ok: true, emailed: true, saved: false })
+  })
+})
+
+describe('POST /api/contact: guards', () => {
+  it('refuses posts from another site or without an Origin', async () => {
+    configure()
+    const s = services()
+    for (const origin of ['https://evil.example', 'null', '']) {
+      const r = request(form())
+      if (origin) r.headers.set('origin', origin)
+      else r.headers.delete('origin')
+      expect((await POST(r)).status).toBe(403)
+    }
+    expect(s.spy).not.toHaveBeenCalled()
+  })
+
+  it('gives up on services that never answer', async () => {
+    configure()
+    // The limits are the browser's own timers, which fake timers do not reach: hand out signals the test ends itself.
+    const limits: AbortController[] = []
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      limits.push(new AbortController())
+      return limits[limits.length - 1].signal
+    })
+    const hanging = vi.fn((_: unknown, init?: RequestInit) => new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))))
+    vi.stubGlobal('fetch', hanging)
+    const answer = POST(request(form()))
+    await vi.waitFor(() => expect(hanging).toHaveBeenCalledTimes(1))
+    limits[0].abort(new DOMException('', 'TimeoutError'))
+    await vi.waitFor(() => expect(hanging).toHaveBeenCalledTimes(2))
+    limits[1].abort(new DOMException('', 'TimeoutError'))
+    expect((await answer).status).toBe(502)
+    expect(timeout.mock.calls).toEqual([[8000], [8000]])
+    expect(logs).toEqual(['ERROR contact: send_failed (email failed (no answer), save failed (db network))'])
   })
 })
 
@@ -246,7 +282,20 @@ describe('POST /api/contact: email + save', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ok: true, emailed: false, saved: true })
     expect(JSON.parse(s.dbCalls()[0][1].body as string).email_sent).toBe(false)
-    expect(logs).toEqual(['contact: delivered (email failed (resend 401), save ok)'])
+    // An error, not a note: nobody else tells the owner that a message waits in the table.
+    expect(logs).toEqual(['ERROR contact: delivered (email failed (resend 401), save ok)'])
+    expectNoSecretsInLogs()
+  })
+
+  it('the email carries a key made from the message, so a repeat of the same one is not sent twice', async () => {
+    const s = services()
+    await POST(request(form()))
+    await POST(request(form()))
+    await POST(request(form({ message: `${MESSAGE}!` })))
+    const keys = s.resendCalls().map(([, init]) => (init.headers as Record<string, string>)['Idempotency-Key'])
+    expect(keys[0]).toMatch(/^contact\/[0-9a-f]{64}$/)
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[2]).not.toBe(keys[0])
   })
 
   it('both fail (HTTP or network): 502 send_failed', async () => {
@@ -257,8 +306,8 @@ describe('POST /api/contact: email + save', () => {
       expect(await res.json()).toEqual({ error: 'send_failed' })
     }
     expect(logs).toEqual([
-      'contact: send_failed (email failed (resend 403), save failed (db 500))',
-      'contact: send_failed (email failed (network), save failed (db network))',
+      'ERROR contact: send_failed (email failed (resend 403), save failed (db 500))',
+      'ERROR contact: send_failed (email failed (network), save failed (db network))',
     ])
     expectNoSecretsInLogs()
   })
@@ -293,11 +342,10 @@ describe('POST /api/contact: email + save', () => {
     expect(s.spy).not.toHaveBeenCalled()
   })
 
-  it('400 with the reason for too fast, stale, too many links, bad fields and non-JSON', async () => {
+  it('400 with the reason for too fast, too many links, bad fields and non-JSON', async () => {
     const s = services()
     const cases: [unknown, string][] = [
       [form({ elapsedMs: 500 }), 'too_fast'],
-      [form({ elapsedMs: 25 * 3600_000 }), 'stale'],
       [form({ message: 'a http://a.b b http://c.d c http://e.f' }), 'too_many_links'],
       [form({ email: 'not-an-email' }), 'bad_email'],
       [form({ phone: '12' }), 'bad_phone'],
@@ -342,5 +390,14 @@ describe('POST /api/contact: email + save', () => {
     const statuses = []
     for (let i = 0; i < 4; i++) statuses.push((await POST(request(form(), `10.0.${i}.1, 198.51.100.99`))).status)
     expect(statuses).toEqual([200, 200, 200, 429])
+  })
+})
+
+describe('daily limits', () => {
+  it('counts all visitors together and takes no slot when one rule refuses', () => {
+    const l = createRateLimits([{ per: 'ip', max: 2, windowMs: 1000 }, { per: 'all', max: 3, windowMs: 10_000 }])
+    expect([l.take('a', 1), l.take('a', 2), l.take('a', 3), l.take('b', 4), l.take('c', 5)]).toEqual([true, true, false, true, false])
+    expect(l.take('c', 1500)).toBe(false)
+    expect(l.take('c', 10_100)).toBe(true)
   })
 })

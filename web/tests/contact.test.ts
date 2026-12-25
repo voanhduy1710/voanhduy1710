@@ -57,12 +57,11 @@ describe('checkContact', () => {
     expect(checkContact({ ...valid, website: '   ' }).kind).toBe('send')
   })
 
-  it('time trap: elapsedMs under 3 s is too_fast, over 24 h is stale, missing or not a number is invalid', () => {
+  it('time trap: elapsedMs under 3 s is too_fast, a tab that stayed open for days is fine, missing or not a number is invalid', () => {
     expect(checkContact({ ...valid, elapsedMs: 2999 })).toEqual({ kind: 'reject', error: 'too_fast' })
     expect(checkContact({ ...valid, elapsedMs: 3000 }).kind).toBe('send')
     expect(checkContact({ ...valid, elapsedMs: -5000 })).toEqual({ kind: 'reject', error: 'too_fast' })
-    expect(checkContact({ ...valid, elapsedMs: 24 * 3600_000 }).kind).toBe('send')
-    expect(checkContact({ ...valid, elapsedMs: 24 * 3600_000 + 1 })).toEqual({ kind: 'reject', error: 'stale' })
+    expect(checkContact({ ...valid, elapsedMs: 9 * 24 * 3600_000 }).kind).toBe('send')
     expect(checkContact({ ...valid, elapsedMs: '123' })).toEqual({ kind: 'reject', error: 'invalid' })
     expect(checkContact({ ...valid, elapsedMs: undefined })).toEqual({ kind: 'reject', error: 'invalid' })
     expect(checkContact({ ...valid, elapsedMs: Number.NaN })).toEqual({ kind: 'reject', error: 'invalid' })
@@ -107,6 +106,12 @@ describe('checkContact', () => {
       kind: 'reject',
       error: 'too_many_links',
     })
+  })
+
+  it('counts `https://www...` as one link, so a company page and a LinkedIn profile are fine', () => {
+    expect(countLinks('https://www.a.com')).toBe(1)
+    expect(countLinks('HTTP://WWW.a.com, www.b.com and https://c.com')).toBe(3)
+    expect(checkContact({ ...valid, message: 'https://www.linkedin.com/in/x https://www.a.com' }).kind).toBe('send')
   })
 
   it('rejects CR / LF in one-line fields (header injection) and non-string fields', () => {

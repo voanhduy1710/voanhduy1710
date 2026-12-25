@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { CONTACT_LIMITS, reachErrors, tidyPhone, type ReachError } from '@/lib/contact'
+import { withTimeLimit } from '@/lib/timeLimit'
 
 export type ContactFormLabels = {
   title: string
@@ -30,16 +31,19 @@ export type ContactFormLabels = {
   error: string
   invalid: string
   tooFast: string
-  stale: string
   rateLimited: string
   fallback: string
   orEmail: string
 }
 
-type Status = 'idle' | 'sending' | 'sent' | 'testMode' | 'error' | 'invalid' | 'tooFast' | 'stale' | 'rateLimited' | 'fallback'
+type Status = 'idle' | 'sending' | 'sent' | 'testMode' | 'error' | 'invalid' | 'tooFast' | 'rateLimited' | 'fallback'
+
+/** Longer than the server's own limits together (bot check 5 s, email 8 s, database 8 s). After it the visitor sees the email address. */
+const SEND_LIMIT_MS = 30_000
 
 const field =
-  'w-full rounded border border-vsc-border bg-vsc-sidebar/80 px-3 py-2 text-sm text-vsc-heading placeholder:text-vsc-muted focus:border-vsc-accent focus:outline-none'
+  'w-full rounded border border-vsc-border bg-vsc-sidebar/80 px-3 py-2 text-base text-vsc-heading md:text-sm placeholder:text-vsc-muted focus:border-vsc-accent focus:outline-none'
+// 16 px on phones: below that an iPhone zooms into the page when a field is tapped.
 const label = 'mb-1.5 block text-sm text-vsc-heading'
 const fieldError = 'mt-1.5 text-sm text-[#f48771]'
 
@@ -51,7 +55,7 @@ function statusOf(res: Response, error: unknown, test: unknown): Status {
   if (res.ok) return test === true ? 'testMode' : 'sent'
   if (res.status === 503) return 'fallback'
   if (res.status === 429) return 'rateLimited'
-  if (res.status === 400) return error === 'too_fast' ? 'tooFast' : error === 'stale' ? 'stale' : 'invalid'
+  if (res.status === 400) return error === 'too_fast' ? 'tooFast' : 'invalid'
   return 'error'
 }
 
@@ -102,21 +106,24 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
     setStatus('sending')
     let next: Status
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: text('name'),
-          email: text('email'),
-          phone: tidyPhone(text('phone').trim()) ?? '',
-          company: text('company'),
-          message: text('message'),
-          website: text('website'),
-          elapsedMs: Math.round(performance.now() - mountedAt.current),
-          lang,
-        }),
+      const { res, body } = await withTimeLimit(SEND_LIMIT_MS, async (signal) => {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: text('name'),
+            email: text('email'),
+            phone: tidyPhone(text('phone').trim()) ?? '',
+            company: text('company'),
+            message: text('message'),
+            website: text('website'),
+            elapsedMs: Math.round(performance.now() - mountedAt.current),
+            lang,
+          }),
+          signal,
+        })
+        return { res, body: (await res.json().catch(() => ({}))) as { error?: unknown; test?: unknown } }
       })
-      const body = (await res.json().catch(() => ({}))) as { error?: unknown; test?: unknown }
       if (res.status === 400 && isReachError(body.error)) return showReach(formEl, [body.error])
       next = statusOf(res, body.error, body.test)
     } catch {
@@ -135,7 +142,6 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
     error: labels.error,
     invalid: labels.invalid,
     tooFast: labels.tooFast,
-    stale: labels.stale,
     rateLimited: labels.rateLimited,
     fallback: labels.fallback,
   }[status]
@@ -249,7 +255,7 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center rounded bg-vsc-accent px-5 py-2 text-sm font-medium text-vsc-accent-text hover:bg-[#1f8ad2] disabled:opacity-60"
+          className="inline-flex items-center rounded bg-vsc-accent px-5 py-2 text-sm font-medium text-vsc-accent-text hover:bg-vsc-remote-hover disabled:opacity-60 max-md:min-h-11"
         >
           {sending ? labels.sending : labels.send}
         </button>

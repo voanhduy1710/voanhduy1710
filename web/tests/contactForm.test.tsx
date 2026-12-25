@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ContactForm, type ContactFormLabels } from '@/components/home/ContactForm'
 
@@ -27,7 +27,6 @@ const labels: ContactFormLabels = {
   error: 'Error',
   invalid: 'Invalid',
   tooFast: 'Too fast',
-  stale: 'Please reload the page',
   rateLimited: 'Rate limited',
   fallback: 'Fallback',
   orEmail: 'Or email',
@@ -69,11 +68,22 @@ describe('ContactForm', () => {
     expect(await screen.findByText('Sent')).toBeTruthy()
   })
 
-  it('a `stale` answer asks the visitor to reload the page', async () => {
-    answer(400, { error: 'stale' })
-    render(<ContactForm lang="en" labels={labels} />)
-    fillAndSend()
-    expect(await screen.findByText('Please reload the page')).toBeTruthy()
+  it('a request that never gets an answer ends with the error and the email address; the text stays', async () => {
+    vi.useFakeTimers()
+    try {
+      // Like the bot check when its script gives no answer: nothing is sent and the stop signal is ignored.
+      vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+      render(<ContactForm lang="en" labels={labels} email="owner@example.com" />)
+      fillAndSend()
+      expect(screen.getByRole('button', { name: 'Sending' }).hasAttribute('disabled')).toBe(true)
+      await act(async () => vi.advanceTimersByTimeAsync(30_000))
+      expect(screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')).toBe(false)
+      expect(screen.getByRole('status').textContent).toContain('Error')
+      expect(screen.getByRole('link', { name: 'owner@example.com' })).toBeTruthy()
+      expect((screen.getByLabelText(/Message/) as HTMLTextAreaElement).value).toBe('Hello there, a role for you.')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a `too_fast` answer still shows the wait message', async () => {

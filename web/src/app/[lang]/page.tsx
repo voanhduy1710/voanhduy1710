@@ -134,8 +134,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             error: t.formError,
             invalid: t.formInvalid,
             tooFast: t.formTooFast,
-            stale: t.formStale,
-            rateLimited: t.formRateLimited,
+                    rateLimited: t.formRateLimited,
             fallback: t.formFallback,
             orEmail: t.formOrEmail,
           }}

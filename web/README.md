@@ -30,11 +30,13 @@ script copies them, except the Vercel token).
 | `CONTACT_TO`, `CONTACT_FROM` | Contact form recipient and sender (defaults in `.env.example`). |
 | `SUPABASE_SECRET_KEY`, `SUPABASE_URL` | Contact form: saves each message to `public.contact_messages`. Server-only. |
 | `CONTACT_TEST_MODE` | Local only: `1` lets you try the contact form without sending. Works only while neither key above is set, and never on Vercel. |
-| `CRON_SECRET` | Protects `GET /api/keepalive`; Vercel sends it as a Bearer token. |
+| `CRON_SECRET` | Protects `GET /api/keepalive`; Vercel sends it as a Bearer token. Without it the daily job is refused, and unsent messages stay unsent. |
 | `GITHUB_TOKEN` | Optional: lists the Certifications repo during the content sync without the 60 requests/hour limit. |
 
 `CONTENT_REF` (set by `deploy_vercel.ps1`) pins only the profile repo's files (READMEs, CV PDFs, `.gitignore`); project
 READMEs and certificate PDFs always come from `main` of their own repos (or the branch named in a project's `/tree/<branch>/` link).
+A project with a folder in `stored-readmes/` (the booking app) is never fetched: its README lives there and its pictures in
+`public/previews/`, so a deployment cannot bring back older pictures and needs no answer from GitHub for it.
 
 ## Project README images (sharp)
 
@@ -47,9 +49,12 @@ sync keeps the original bytes and prints a warning, so the build never fails for
 binaries for Linux x64 (installed through npm's optional `@img/sharp-*` packages, so keep optional dependencies on),
 so nothing else needs configuring. The converted images are static files in `public/`.
 
+The README page shows small WebP copies of the logos (80 px high) and previews (at most 1600 px wide), which the sync writes to
+`public/content/readme-images/`. The originals stay for GitHub.
+
 The sync also fetches `READMEVN.md` from the same folder as each project README (optional: a 404 means English only).
-`/vi/projects/<slug>` renders it when present, without its `> 🇬🇧 English version` line; both languages share the
-images. A running `npm run dev` picks up a re-sync without a restart (the loaders re-read synced files when they change).
+`/vi/projects/<slug>` renders it when present; the line that links to the other language's README is dropped on both pages,
+and both languages share the images. A running `npm run dev` picks up a re-sync without a restart (the loaders re-read synced files when they change).
 
 ## CV export
 
@@ -58,14 +63,38 @@ writes `CV_Vo Anh Duy_EN.pdf` and `CV_Vo Anh Duy_VN.pdf` to the profile repo roo
 
 ## Contact form: email or phone number
 
-A visitor leaves an email, a phone number, or both. The table change for this is `db/2026-12-contact-phone.sql`: run it by hand
-in the Supabase SQL editor, before deploying. The site works without it, but then a phone number is stored inside the message
+A visitor leaves an email, a phone number, or both. The table change for this is `db/2026-12-contact-phone.sql`; it is already
+applied to the live database. On a database without it the site works too, but then a phone number is stored inside the message
 text, and a message with only a phone number may reach you by email only (details in `src/app/api/contact/route.ts`).
 
-## Keep-alive
+## Limits for the contact form and the chat
 
-`vercel.json` runs a daily cron (03:00 UTC) on `/api/keepalive`, which makes one tiny read from Supabase so the free
-project is not paused for inactivity.
+| Guard | What it does |
+| --- | --- |
+| Vercel BotID (`src/lib/botCheck.ts`) | Refuses scripts, only on Vercel. It needs OIDC federation switched on in the project settings (Vercel's default). When it gives no answer, both endpoints refuse with 503 and the visitor sees the email address. |
+| Same-site check | Refuses posts that do not come from a page of this site. |
+| Limits per visitor and for everybody together | Form: 3 in 10 minutes, 6 a day, 40 a day for all. Chat: 10 a minute, 40 a day, 300 a day for all. Each server instance counts for itself, so the real total can be higher. |
+| Time limits | 5 s for BotID, 8 s for email and database, 30 s for a chat answer. |
+
+The counters are only as good as one server instance. Two settings outside the code make the limits firm:
+
+- **Vercel, Firewall, Custom Rules**, one rule: request method equals `POST` and path is any of `/api/contact`, `/api/chat`;
+  rate limit, fixed window 10 minutes, 20 requests per IP address, answer 429.
+- **Google**: a daily quota and a budget alert for the Gemini key.
+
+## Daily job: unsent messages and keep-alive
+
+`vercel.json` runs a daily cron (03:00 UTC) on `/api/keepalive`. It
+
+- sends messages again whose notification email failed (`email_sent = false` in `public.contact_messages`): of the last 7 days, at
+  most 10 per run, never twice. Portfolio v3 saves to the same table, so its messages are covered too. Only the live deployment sends;
+- answers and logs how many are still unsent (`{ok, sent, unsent, tooOld, uncertain}`), as an error line (`keepalive:`) while any are.
+  `tooOld` are never sent by the job: read them in the table and set `email_sent` to true. `uncertain` may or may not have gone out;
+  look at the list of emails in Resend;
+- keeps the free Supabase project from being paused for inactivity.
+
+The job marks a row before it sends, so the server's database key needs the right to change rows of that table (Supabase's secret keys have it by
+default). Without it nothing is sent and the log says `row not claimed`.
 
 ## Default language
 

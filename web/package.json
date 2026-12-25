@@ -19,6 +19,7 @@
     "@ai-sdk/google": "4.0.139",
     "@supabase/supabase-js": "2.119.0",
     "ai": "7.1.5",
+    "botid": "1.5.17",
     "hast-util-to-jsx-runtime": "2.3.7",
     "next": "16.4.5",
     "react": "19.3.0",

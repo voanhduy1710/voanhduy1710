@@ -22,7 +22,7 @@ function renderSection(lang: 'en' | 'vi') {
     optional: t.formOptional, namePlaceholder: t.formNamePlaceholder, emailPlaceholder: t.formEmailPlaceholder,
     phonePlaceholder: t.formPhonePlaceholder, companyPlaceholder: t.formCompanyPlaceholder, messagePlaceholder: t.formMessagePlaceholder, send: t.formSend,
     sending: t.formSending, sent: t.formSent, testMode: t.formTestMode, error: t.formError, invalid: t.formInvalid, tooFast: t.formTooFast,
-    stale: t.formStale, rateLimited: t.formRateLimited, fallback: t.formFallback, orEmail: t.formOrEmail,
+    rateLimited: t.formRateLimited, fallback: t.formFallback, orEmail: t.formOrEmail,
   }
   return render(
     <ContactSection lang={lang} labels={{ title: 'Contact', links: 'Links' }} formLabels={formLabels} contact={[]} links={links} />,

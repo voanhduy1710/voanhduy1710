@@ -20,9 +20,12 @@
  *
  * Answers: 200 `{ok:true, emailed, saved}` when at least one of email / save worked (or `{ok:true}` for a filled
  * honeypot, silently dropped); 400 `invalid` / `no_contact` (neither email nor phone) / `bad_email` /
- * `bad_phone` / `too_fast` / `stale` / `too_many_links`; 429 `rate_limited`;
- * 502 `send_failed` when every configured side failed (its rate-limit slot is given back); 503 `not_configured`.
- * Logs carry outcome codes only: never a key, and never the visitor's message, address or number.
+ * `bad_phone` / `too_fast` / `too_many_links`; 403 `forbidden` (not sent from a page of this site) or `bot` (Vercel BotID,
+ * lib/botCheck.ts); 429 `rate_limited`; 502 `send_failed` when every configured side failed (its rate-limit slot is given
+ * back); 503 `not_configured`, or `unverified` when BotID gave no answer.
+ * Logs carry outcome codes only: never a key, and never the visitor's message, address or number. A failed email is logged
+ * as an error even when the message was saved: the visitor reads "sent", so the log is the only place that tells. The daily
+ * job (/api/keepalive) sends such rows again.
  *
  * The phone number and the table: `web/db/2026-12-contact-phone.sql` (run by hand) adds the `phone` column and lets
  * `email` be empty. Before it has run:
@@ -34,61 +37,36 @@
  *   No made-up address is ever stored.
  */
 import {
-  buildEmail,
   charLength,
   checkContact,
   clientIp,
   CONTACT_LIMITS,
-  createRateLimiter,
-  DEFAULT_CONTACT_FROM,
+  CONTACT_RATE_RULES,
+  createRateLimits,
   DEFAULT_CONTACT_TO,
   type ContactMessage,
 } from '@/lib/contact'
+import { botVerdict } from '@/lib/botCheck'
+import { isSameOrigin } from '@/lib/origin'
+import { sendOwnerEmail } from '@/lib/ownerEmail'
 import { supabaseBaseUrl } from '@/lib/supabase'
 
-const RESEND_URL = 'https://api.resend.com/emails'
 /** The database allows at most 400 characters (code points); a longer User-Agent is cut. */
 const MAX_USER_AGENT = 400
 /** The form's JSON is a few KB at most; anything far larger is not a real submission. */
 const MAX_BODY = 16 * 1024
+/** A hanging database must not hold the visitor's request open. */
+const TIMEOUT_MS = 8000
 
 /** Per server instance; see createRateLimiter for why this is best effort. */
-const limiter = createRateLimiter()
+const limits = createRateLimits(CONTACT_RATE_RULES)
 
-function reply(status: number, body: Record<string, unknown>, outcome: string): Response {
-  console.info(`contact: ${outcome}`)
+function reply(status: number, body: Record<string, unknown>, outcome: string, log: 'info' | 'error' = 'info'): Response {
+  console[log](`contact: ${outcome}`)
   return Response.json(body, { status })
 }
 
-/**
- * TODO(turnstile): hook for a Cloudflare Turnstile check, not enabled (the owner decides later). When enabled,
- * the form sends the widget's token and this verifies it at
- * https://challenges.cloudflare.com/turnstile/v0/siteverify with a TURNSTILE_SECRET_KEY env var.
- */
-async function passesChallenge(message: ContactMessage): Promise<boolean> {
-  void message
-  return true
-}
-
 type Outcome = { ok: boolean; log: string }
-
-/** Sends the email; never throws. */
-async function sendEmail(apiKey: string, data: ContactMessage): Promise<Outcome> {
-  const email = buildEmail(data, {
-    to: process.env.CONTACT_TO?.trim() || DEFAULT_CONTACT_TO,
-    from: process.env.CONTACT_FROM?.trim() || DEFAULT_CONTACT_FROM,
-  })
-  try {
-    const res = await fetch(RESEND_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(email),
-    })
-    return res.ok ? { ok: true, log: 'ok' } : { ok: false, log: `failed (resend ${res.status})` }
-  } catch {
-    return { ok: false, log: 'failed (network)' }
-  }
-}
 
 /** Cut by code points (never inside a surrogate pair), matching Postgres char_length. */
 const cutUserAgent = (s: string) => [...s].slice(0, MAX_USER_AGENT).join('') || null
@@ -118,6 +96,7 @@ async function saveMessage(secretKey: string, data: ContactMessage, userAgent: s
       method: 'POST',
       headers: { apikey: secretKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     })
   try {
     if (data.phone) {
@@ -140,6 +119,7 @@ async function saveMessage(secretKey: string, data: ContactMessage, userAgent: s
 const SKIPPED: Outcome = { ok: false, log: 'skipped' }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!isSameOrigin(request.headers, request.url)) return reply(403, { error: 'forbidden' }, 'forbidden')
   const resendKey = process.env.RESEND_API_KEY?.trim()
   const supabaseKey = process.env.SUPABASE_SECRET_KEY?.trim()
   const configured = Boolean(resendKey || supabaseKey)
@@ -158,23 +138,24 @@ export async function POST(request: Request): Promise<Response> {
   const check = checkContact(body)
   if (check.kind === 'honeypot') return reply(200, { ok: true }, 'honeypot (dropped)')
   if (check.kind === 'reject') return reply(400, { error: check.error }, check.error)
-  if (!(await passesChallenge(check.data))) return reply(400, { error: 'invalid' }, 'challenge_failed')
-
+  const verdict = await botVerdict()
+  if (verdict === 'bot') return reply(403, { error: 'bot' }, 'bot')
+  if (verdict === 'unknown') return reply(503, { error: 'unverified' }, 'unverified (BotID gave no answer)')
   if (testMode) return reply(200, { ok: true, test: true }, 'test mode (nothing sent)')
 
   const ip = clientIp(request.headers)
   const reservedAt = Date.now()
-  if (!limiter.take(ip, reservedAt)) return reply(429, { error: 'rate_limited' }, 'rate_limited')
+  if (!limits.take(ip, reservedAt)) return reply(429, { error: 'rate_limited' }, 'rate_limited')
 
-  const emailed = resendKey ? await sendEmail(resendKey, check.data) : SKIPPED
+  const emailed = resendKey ? await sendOwnerEmail(resendKey, process.env.CONTACT_TO?.trim() || DEFAULT_CONTACT_TO, check.data) : SKIPPED
   const saved = supabaseKey
     ? await saveMessage(supabaseKey, check.data, request.headers.get('user-agent') ?? '', emailed.ok)
     : SKIPPED
   const log = `email ${emailed.log}, save ${saved.log}`
   if (!emailed.ok && !saved.ok) {
     // Nothing reached the owner: the attempt does not count against the visitor's limit.
-    limiter.refund(ip, reservedAt)
-    return reply(502, { error: 'send_failed' }, `send_failed (${log})`)
+    limits.refund(ip, reservedAt)
+    return reply(502, { error: 'send_failed' }, `send_failed (${log})`, 'error')
   }
-  return reply(200, { ok: true, emailed: emailed.ok, saved: saved.ok }, `delivered (${log})`)
+  return reply(200, { ok: true, emailed: emailed.ok, saved: saved.ok }, `delivered (${log})`, resendKey && !emailed.ok ? 'error' : 'info')
 }
