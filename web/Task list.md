@@ -20,24 +20,12 @@
 - ✅ Add demo links: approval, QandaStudy booking, Atino Booking (kept the giacong.atino.vn link; small parser change for two links)
 - ✅ Remove "Powered by Gemini" line from the chat panel (en + vi)
 - ✅ Build + tests + local check of each project page (569 tests)
-- ✅ Commit, push main (f1194f0 demo links, 8f50a2f credit line; two commits because f1194f0 was already pushed)
-- ✅ Redeploy Vercel production from a clean clone (dpl_FpbGWiDuXmR5AdxDRbyWRbEjGYtQ)
+- ✅ Commit, push main
+- ✅ Redeploy Vercel production from a clean clone
 - ✅ Check live voanhduy1710.cv + links 200
 
 ## 2026-12-15 — ChatGPT button
-- ✅ Add ChatGPT next to Claude in the tab strip (own logo, title, white send button; same Gemini chat behind it); committed and pushed in 2c39b99
-
-## 2026-12-15 — Atino-booking Preview_4 Kho column
-- ✅ Kho column → dummy data: "KHO CỬA HÀNG" → "Kho A", "Kho Shopee" → "Kho B"; uncommitted
-- ✅ Màu column → dummy data: Màu A–E; uncommitted
-
-## 2026-12-15 — Approval web Preview_3
-- ✅ Preview_3 → Báo cáo P&L > Tổng quát (/dashboard/overview) with demo data: every number 123.000.000 / 12.30% (donut too), line chart no longer clipped, 1720x1075, demo.admin; pushed to Other-private-repo-previews b6a8b92 and voanhduy1710 59e08c6
-- ✅ Redeployed to Vercel production from a clean clone of origin/main 59e08c6 (local uncommitted changes not shipped): voanhduy1710.cv serves the new Preview_3
-
-## 2026-12-14 — Dummy data in previews
-- ✅ Previews with real data → dummy data: Atino-booking Preview_2 + Preview_4 (store, supplier, codes, booking numbers, username), QandaStudy Preview_4 + Preview_5 (names, phone number, request titles); uncommitted
-- ⚠️ Not changed: QandaStudy Preview_6 (block-date notes), GitHub repo listing previews (commit messages) — no personal data, say if you want them changed
+- ✅ Add ChatGPT next to Claude in the tab strip (own logo, title, white send button; same Gemini chat behind it); committed and pushed
 
 ## 2026-12-14 — Skills feedback (Hương Trần)
 - ✅ Tech stack too wide → grouped (Languages / Frameworks / Databases / Infrastructure / Data & automation), representatives only
@@ -45,9 +33,9 @@
 - ✅ Clean look; uncommitted, local only (http://localhost:3010/en#skills)
 
 ## 2026-12-14 — IDE switcher + Claude button
-- ✅ Top navigation bar drops down real menus like VS Code; items do nothing (5186d71)
-- ✅ File dropdown: VS Code / Cursor / Antigravity / PyCharm / Orca — each switches the UI to that IDE (5186d71, b9d578a)
-- ✅ Claude button top right (like the Claude / ChatGPT extension buttons), uses GEMINI_API_KEY (c4cc109, b3483dc, 80af162)
+- ✅ Top navigation bar drops down real menus like VS Code; items do nothing
+- ✅ File dropdown: VS Code / Cursor / Antigravity / PyCharm / Orca — each switches the UI to that IDE
+- ✅ Claude button top right (like the Claude / ChatGPT extension buttons), uses GEMINI_API_KEY
 - ✅ Create a plan in the root folder first → PLAN.md (approved, built)
 - ✅ Mockup in the root folder to check the UI → mockup.html
 - ✅ Which harness can be added on the API? (answered in chat)
@@ -55,7 +43,7 @@
 - ✅ Mockup: proper logos / icons everywhere; removed the atino-booking card from the Orca view
 - ✅ Update the plan to use Vercel AI SDK (ai + @ai-sdk/google)
 - ✅ Chat too slow → model gemini-3.5-flash-lite (about 1 s)
-- ✅ Commit + push (c2f675f) + deploy to Vercel; live /en, /vi, /en/cv, logos and /api/chat checked, CI green
+- ✅ Commit + push + deploy to Vercel; live /en, /vi, /en/cv, logos and /api/chat checked, CI green
 - ✅ Implement + run locally → branch feat/ide-switcher, http://localhost:3010 (not merged, not on production)
 
 ## 2026-12-11 — READMEVN English link
@@ -63,26 +51,26 @@
 
 ## 2026-12-11 — Rename workflow
 - ✅ Rename .github/workflows/deploy.yml → ci.yml (it checks, does not deploy); site sidebar + page updated, CI green as "ci"
-- ✅ Commit + push (3e38d62) + deploy to Vercel (content 3e38d62); /en + /vi/files/ci.yml live, badge "ci - passing"
+- ✅ Commit + push + deploy to Vercel; /en + /vi/files/ci.yml live, badge "ci - passing"
 
 ## 2026-12-11 — .github folder
 - ✅ Sidebar .github: not filler → real GitHub Actions workflow .github/workflows/deploy.yml (sync, lint, test, build on every push; first run green in 2 min); sidebar .github › workflows › deploy.yml opens it as a YAML view with live status badge + link to runs (EN/VI)
 
 ## 2026-12-11 — GitHub README language switch
-- ✅ GitHub README: restore EN / VN switch link (removed in 788a1b8) — top of README.md + READMEVN.md; commit a27db3b, deployed, /en/readme + /vi/readme show it
+- ✅ GitHub README: restore EN / VN switch link — top of README.md + READMEVN.md; deployed, /en/readme + /vi/readme show it
 
 ## 2026-12-11 — Domain voanhduy1710.cv
 - ✅ Turn off auto renew on ola.cv
 - ✅ Configure voanhduy1710.cv in Vercel — domain + www redirect added, DNS records on ola.cv (A @ 216.198.79.1, CNAME www → Vercel); live, HTTP 200
 - ✅ Update all links voanhduy1710.vercel.app → voanhduy1710.cv (READMEs, CV EN/VN + PDFs, SITE_URL, drift check, deploy/tester scripts, tests); site host list keeps vercel.app + .dev; 524 tests pass
-- ✅ Commit + push (9884712) + deploy to Vercel (content 9884712); live /en, /vi, /en/cv, /vi/cv, www checked
+- ✅ Commit + push + deploy to Vercel; live /en, /vi, /en/cv, /vi/cv, www checked
 
 ## 2026-11-19 — Part-time work: store type
 - ✅ Add store type everywhere (CV EN/VN, README EN/VN, website): Vinmart Mart, Bach Hoa Xanh Mart, Billa Mart, Familia Off-price retailer — README/READMEVN new "Type" column (VN: Siêu thị / Bán lẻ hàng giảm giá), CV EN+VN ("– Mart, Russia"), home page; PDFs re-exported (1 A4 page)
-- ✅ Commit + push (d6156d7) + deploy to Vercel; live /en, /vi, /en/cv, /vi/cv checked
+- ✅ Commit + push + deploy to Vercel; live /en, /vi, /en/cv, /vi/cv checked
 
 ## 2026-11-18 — CV: Tech stack + Part-time work
-- ✅ Kill local dev server → commit + push (bd33834) → deploy to Vercel (content bd33834); live /en, /vi, /en/cv, /vi/cv checked
+- ✅ Kill local dev server → commit + push → deploy to Vercel; live /en, /vi, /en/cv, /vi/cv checked
 - ✅ Website home page: add Part-time work (README `part-time` section → shown under Work Experience, EN + VI; parser + tests)
 - ✅ CV: rename section "Skills" → "Tech stack" (EN + VN)
 - ✅ CV: add section "Part-time work" — 2018 Familia (RU), 2017 Billa (RU), 2016 Bach Hoa Xanh (VN), 2015 Vinmart (VN); Sales Assistant; EN + VN; PDFs re-exported (1 A4 page each); uncommitted
@@ -102,7 +90,7 @@
 - ✅ LinkedIn: the old link is right → https://www.linkedin.com/in/duy-v-983894369/ (README.md, READMEVN.md, CV_EN/VN.html, test fixtures; PDFs re-exported, 1 page each). Other public repos have no LinkedIn link.
 
 ## 2026-11-05 — Final ship
-- ✅ Commit (0c07570) + push + deploy with deploy_vercel.ps1 (content 0c07570); live tester: site 73/73, speed 58/58, 125/125 files
+- ✅ Commit + push + deploy with deploy_vercel.ps1; live tester: site 73/73, speed 58/58, 125/125 files
 
 ## 2026-11-05 — Vercel Git deploys
 - ✅ Turned off Vercel Git auto-deploys (`vercel git disconnect`): pushes no longer create (failing) deployments; deploy only with web\deploy_vercel.ps1. Cause of the failure emails: project Root Directory "." (repo root) instead of web/. To reconnect later: Vercel → Project voanhduy1710 → Settings → Git (and set Root Directory to web).
@@ -126,18 +114,18 @@
 - ✅ README row in the explorer UI should open README.md (/en) / READMEVN.md (/vi) inside the site, not the GitHub profile (new page /{lang}/readme: markdown preview in an editor tab, row + tab labelled README.md / READMEVN.md, "View on GitHub ↗" at the top; uncommitted)
 
 ## 2026-11-05 — Lazada Power BI link
-- ✅ Portfolio-projects: Lazada dashboard link bit.ly → direct app.powerbi.com link (565c4c5: README.md, READMEVN.md, 5. Lazada Sales Report/README.md); website re-synced, button uses it (uncommitted)
+- ✅ Portfolio-projects: Lazada dashboard link bit.ly → direct app.powerbi.com link (README.md, READMEVN.md, 5. Lazada Sales Report/README.md); website re-synced, button uses it (uncommitted)
 
 ## 2026-11-05 — Remove dashboard sentences
 - ✅ Uber Trips, Supply Chain & Sales, Lazada: removed the "Analyzing … Interactive dashboard can be found here (Full details …)" paragraph from the web UI (EN + VI); the button already links the dashboard; README on GitHub unchanged
 
 ## 2026-11-05 — Commit + CV fix
-- ✅ Commit and push (a19c589 CV YAML, 181f776 BI split + Lazada + icons; pushed, not redeployed)
+- ✅ Commit and push (CV YAML, BI split + Lazada + icons; not redeployed)
 - ✅ Pull back my old CV (CV_Vo Anh Duy_EN.pdf / CV_Vo Anh Duy_VN.pdf restored from git = the original 2025 CV, 1 page each) (cv.en/vi.yaml now hold the June 2025 CV word for word, and the template copies its layout. Exceptions: the current LinkedIn URL is used, MongoDB is back as on the old CV, and the page is now A4 instead of Letter. PDFs re-exported; uncommitted)
 - ✅ Add rule: CV => only 1 A4 page (`npm run check:cv` prints both languages with Chrome and fails if either is longer than 1 page; it also runs in project_tester Part 2. export_cv.ps1 refuses to replace the PDFs on overflow. The on-screen sheet marks where the A4 page ends)
 
 ## 2026-11-05 — Website domain links
-- ✅ Replace voanhduy1710.dev with voanhduy1710.vercel.app in all public repos (commits: Certifications 7764fb4, Other-private-repo-previews 4426d9a, Portfolio-projects e2b19ba; others had no match)
+- ✅ Replace voanhduy1710.dev with voanhduy1710.vercel.app in all public repos
 
 ### Where the website link lives (find & replace these when the domain is bought)
 | Repo | File | Line | Link now | Note |
@@ -164,7 +152,7 @@ Hint: when the domain is bought, also add it as a Vercel project domain + DNS re
 
 ## 2026-11-05 — Lazada Sales Report
 - ✅ Excel – Adidas Sales: Excel icon instead of Power BI (rule: Excel without Power BI)
-- ✅ Update the web with the new "5. Lazada Sales Report" and the renamed files in Portfolio-projects (3d8dfeb) (7 analyses; /{lang}/projects/data-analyst-portfolio/lazada-sales-report; Power BI icon + dashboard button via its bit.ly link; SQL/Apps Script read 6./7. files; old slugs unchanged; uncommitted)
+- ✅ Update the web with the new "5. Lazada Sales Report" and the renamed files in Portfolio-projects (7 analyses; /{lang}/projects/data-analyst-portfolio/lazada-sales-report; Power BI icon + dashboard button via its bit.ly link; SQL/Apps Script read 6./7. files; old slugs unchanged; uncommitted)
 
 ## 2026-11-05 — CV file
 - ✅ CV as its own file, separate from the README (goes through HR): YAML (web/public/cv/cv.en.yaml + cv.vi.yaml — owner: move into web/public) + one template (strict validation + EN/VI parity check fail the build; also served at /cv/cv.*.yaml; uncommitted)
@@ -178,7 +166,7 @@ Hint: when the domain is bought, also add it as a Vercel project domain + DNS re
 - ✅ Change the SQL interview questions and the Apps Script rows to another logo (database icon + Apps Script fan icon, chosen from each section's skills line; Excel/others can get a rule later)
 
 ## 2026-11-05 — Ship
-- ✅ Commit + push + redeploy to Vercel (f65b16d fix, 7bed0dc tester; live tester run 99/99)
+- ✅ Commit + push + redeploy to Vercel (live tester run 99/99)
 
 ## 2026-11-05 — Tester run
 - ✅ Update CLAUDE.md with the new task list place (web/Task list.md)
@@ -195,7 +183,7 @@ Hint: when the domain is bought, also add it as a Vercel project domain + DNS re
 
 ## 2026-11-04 — Ship it
 - ⏸ CV PDFs still mention MongoDB — owner: ignore for now
-- ✅ After the sub-agents finished: committed (clean history: 9a70ba8 + 843583c, DEPLOY_SCRIPTS.md + old UI iterations gone), force-pushed main, deployed to Vercel (live, checks pass)
+- ✅ After the sub-agents finished: committed, pushed, deployed to Vercel (live, checks pass)
 
 ## 2026-11-04 — Remove MongoDB
 - ✅ Remove MongoDB from the repo: logo in README.md + READMEVN.md, test fixtures, web\public\logos\MongoDB.png deleted, test counts updated
@@ -325,7 +313,7 @@ Hint: when the domain is bought, also add it as a Vercel project domain + DNS re
 - Remove about_me.ts from the explorer (Task 15c, queued after 15b)
 - Add .gitignore, .vercelignore, package.json, tsconfig.json (+ next.config.ts as the extra pick) at the root of the explorer; clicking shows the real file contents (Task 15c)
 - Two .gitignore files → keep one (merge web\.gitignore into the root one, delete web\.gitignore) (Task 15c)
-- ⏸ Remove web\DEPLOY_SCRIPTS.md and scrub it from commit history — NOT YET, do it during the later history cleanup (touches commits 983cb20, 4f5b8af, a8f48b9; needs force push)
+- ⏸ Remove web\DEPLOY_SCRIPTS.md and scrub it from commit history — NOT YET, do it during the later history cleanup
 
 ## 2026-11-04 — Remove Education + speed
 - Remove Education from the website (Task 15b; stays in README + CV)
