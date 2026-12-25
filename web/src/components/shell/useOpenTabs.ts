@@ -14,12 +14,27 @@ function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
-const readStored = () => sessionStorage.getItem(STORAGE_KEY) ?? '[]'
+/** The tabs while the browser blocks storage (they last until the page is reloaded); `null` = storage works. */
+let memory: string | null = null
+const readStored = () => {
+  if (memory !== null) return memory
+  try {
+    return sessionStorage.getItem(STORAGE_KEY) ?? '[]'
+  } catch {
+    return (memory = '[]')
+  }
+}
 /** `null` = storage not readable yet (server render and hydration): only the current page's tab is shown. */
 const readServer = () => null
 
 function writeStored(ids: string[]) {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ids))
+  const value = JSON.stringify(ids)
+  try {
+    sessionStorage.setItem(STORAGE_KEY, value)
+    memory = null
+  } catch {
+    memory = value // blocked or full
+  }
   for (const l of listeners) l()
 }
 

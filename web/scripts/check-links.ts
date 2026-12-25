@@ -35,7 +35,7 @@ import { existsExact } from './sync-content'
 export type BrokenLink = { page: string; attr: string; url: string }
 
 const ATTR_URL = /\s(href|src)\s*=\s*"([^"]*)"/gi
-const ABSOLUTE_OK = /^(https?:|mailto:|tel:|#)/i
+const ABSOLUTE_OK = /^(https?:|mailto:|tel:|data:image\/|#)/i
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

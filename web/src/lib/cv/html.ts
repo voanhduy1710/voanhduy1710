@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { parse, serialize } from 'parse5'
 import type { Lang } from '../content/types'
 
@@ -79,5 +79,6 @@ export function parseCvHtml(html: string, lang: Lang, file = CV_HTML_FILES[lang]
 /** The CV for `lang`, read from disk on every call (so `next dev` shows an edit on reload; pages are static in a build). */
 export function loadCvHtml(lang: Lang): CvHtml {
   const file = CV_HTML_FILES[lang]
-  return parseCvHtml(readFileSync(join(process.cwd(), file), 'utf8'), lang, file)
+  // The folder is spelled out: with an open path the build packs the whole project into the pages that call this.
+  return parseCvHtml(readFileSync(join(process.cwd(), 'public', 'cv', basename(file)), 'utf8'), lang, file)
 }

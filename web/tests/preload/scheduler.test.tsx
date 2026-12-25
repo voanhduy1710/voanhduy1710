@@ -87,6 +87,13 @@ describe('preloadBrowser', () => {
     expect(skipHeavy(page, { connection: { downlink: 0.4 } })).toBe(false)
   })
 
+  it('skipHeavy: no PDFs on phones, where the certificate page shows only a link', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(max-width: 767.98px)' }))
+    expect(skipHeavy({ kind: 'document', url: '/content/certificates/1.pdf' }, {})).toBe(true)
+    expect(skipHeavy({ kind: 'image', url: '/content/x.webp' }, {})).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
   it('doneStore: files persist in sessionStorage, routes stay in memory', () => {
     const a = doneStore()
     a.add('route /en/cv')

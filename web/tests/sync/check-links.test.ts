@@ -37,6 +37,7 @@ describe('findBrokenLinks', () => {
       '<a href="/en/contact">c</a> <a href="/vi/">vi</a> <a href="/">root</a>',
       '<img src="/logos/Google%20Cloud%20Run.png"> <a href="/content/CV_Vo%20Anh%20Duy_EN.pdf?x=1">cv</a>',
       '<a href="/en?lang=1&amp;b=2">q</a>',
+      '<img src="data:image/svg+xml;utf8,%3Csvg%3E%3C/svg%3E">',
     ].join('\n')
     const s = await site({ 'en.html': html })
     expect(await findBrokenLinks({ ...s, routes: ROUTES })).toEqual([])

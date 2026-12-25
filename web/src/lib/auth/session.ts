@@ -88,7 +88,11 @@ export async function signOut(): Promise<void> {
   clearAccent()
   const client = await connect()
   // Default scope 'global': also revokes the refresh tokens of the account's other sessions.
-  if (client) await client.auth.signOut()
+  if (client) {
+    const { error } = await client.auth.signOut()
+    // Not reached (no connection): the login would stay in this browser and be back after a reload. 'local' removes it.
+    if (error) await client.auth.signOut({ scope: 'local' })
+  }
   setState(SIGNED_OUT)
 }
 

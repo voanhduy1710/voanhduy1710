@@ -136,14 +136,17 @@ export const PDF_MIN_DOWNLINK = 5
 /**
  * The PDFs are the bulk of the preload. On a slow link (Chrome's "Slow 4G" reports 4g with ~1.6 Mb/s) they would take
  * the bandwidth a page prefetch or an EN <-> VI switch needs for several seconds, so they are left to the iframe.
- * Without the Network Information API (Safari, Firefox) they are preloaded.
+ * Without the Network Information API (Safari, Firefox) they are preloaded. Never on phones, which do not show them.
  */
 export function skipHeavy(
   task: PreloadTask,
   nav: { connection?: Connection } = navigator as Navigator & { connection?: Connection },
 ): boolean {
+  if (task.kind !== 'document') return false
+  // CertificateView shows only a link to the PDF there.
+  if (typeof matchMedia === 'function' && matchMedia('(max-width: 767.98px)').matches) return true
   const d = nav.connection?.downlink
-  return task.kind === 'document' && typeof d === 'number' && d < PDF_MIN_DOWNLINK
+  return typeof d === 'number' && d < PDF_MIN_DOWNLINK
 }
 
 /** Data saver on, or a 2g-class connection: preload only the most important tier. */

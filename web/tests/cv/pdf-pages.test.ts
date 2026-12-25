@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
@@ -31,7 +31,7 @@ describe('pdfPageCount (the one-A4-page CV rule of check:cv and export_cv.ps1)',
   it('the published CVs in the repo root are one page each', () => {
     for (const name of ['CV_Vo Anh Duy_EN.pdf', 'CV_Vo Anh Duy_VN.pdf']) {
       const file = join(process.cwd(), '..', name)
-      if (existsSync(file)) expect(pdfPageCount(readFileSync(file)), name).toBe(1)
+      expect(pdfPageCount(readFileSync(file)), name).toBe(1)
     }
   })
 })
