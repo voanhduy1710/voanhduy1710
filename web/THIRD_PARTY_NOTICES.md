@@ -85,3 +85,41 @@ only to identify those products. Sources: `claude.svg`, `cursor.svg`, `antigravi
 [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) (MIT; `cursor.svg` recoloured for a dark
 background); `pycharm.svg` from the JetBrains brand assets; `orca.svg` from
 [stablyai/orca](https://github.com/stablyai/orca).
+
+## 3D desk (`public/desk/`, `src/components/desk/`)
+
+All models (furniture, monitors, lamp, cat, plant, window) were made for this site by the scripts in
+`scripts/desk-scene/`; no third-party models are used. The cat's shape, coat and fur are
+made by `cat.py` (with `catshape.py`, `catcoat.py`, `catsleep.py`) and drawn by the site, the hand that pets it by `hand.py`.
+Proportions, the places of the markings and average colours were measured on pictures of a brown tabby cat that the site's
+owner supplied; no part of a picture is in the model or its textures. Its purr is computed in
+the browser from noise, not a recording. The twelve views outside the window were
+made the same way (`scripts/desk-scene/VIEWS.md`). The logos on the skill lights (`public/desk/skills.webp`) are cut from
+`public/logos/`; they belong to their owners and name the tools the site's owner works with. The GitHub mark is also on the
+menu, the mug and a small medallion on the desk, always as a link to the owner's profile. The screenshots
+on the right screen are the owner's own work.
+
+Third-party images that are part of the baked textures:
+
+- **Black Walnut Veneer 02** by Jenelle van Heerden, [Poly Haven](https://polyhaven.com/a/black_walnut_veneer_02),
+  CC0 1.0 (public domain). The wood of the desk.
+- **CGI Moon Kit** colour map, NASA's Scientific Visualization Studio
+  ([svs.gsfc.nasa.gov/4720](https://svs.gsfc.nasa.gov/4720)), public domain. The moon in several of the views. NASA does not
+  endorse this site.
+
+Libraries that ship to the browser, under the MIT License:
+
+- [three.js](https://github.com/mrdoob/three.js), Copyright (c) 2010-2026 three.js authors
+- [@react-three/fiber](https://github.com/pmndrs/react-three-fiber), Copyright (c) Poimandres and its contributors
+- [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder (bundled with three.js), Copyright (c) 2016-2026
+  Arseny Kapoulkine
+
+The MIT License text above (under Octicons) applies to each of them with its own copyright line.
+
+Tools used offline, not shipped: Blender (Cycles) for the light baking, Intel Open Image Denoise, gltfpack.
+
+## Certificates (`public/content/certificates/`, `public/desk/certs/`)
+
+The certificates on the wall, in the certificates panel and on the certificate pages were issued to the site's owner. Their
+artwork, names and logos (Google, IBM, Microsoft, Coursera, DataCamp) belong to the issuers and are shown only
+as proof of the owner's own certificates. No issuer endorses this site.
