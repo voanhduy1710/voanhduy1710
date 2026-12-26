@@ -71,15 +71,16 @@ function World({ assets, props, look, onHand }: { assets: DeskAssets; props: Des
   const certs = useMemo(() => wallCerts(data.certs), [data.certs])
   const [world, setWorld] = useState<DeskWorld | null>(null)
   const { gl, scene, camera, invalidate } = useThree()
+  /** The world from its first frame on; `world` is set when its shaders are ready. */
+  const built = useRef<DeskWorld | null>(null)
 
   useEffect(() => {
     const w = new DeskWorld(assets, { data, strings, certs, quality, reducedMotion })
     // Upload textures and compile shaders before the first visible frame.
-    w.root.traverse((o) => {
-      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial && o.material.map) gl.initTexture(o.material.map)
-    })
+    w.upload(gl)
     w.cat.prepare = (o) => gl.compileAsync(o, camera, scene)
     let alive = true
+    built.current = w
     scene.add(w.root)
     const compiled = gl.compileAsync(scene, camera).then(() => {
       if (alive) setWorld(w)
@@ -87,6 +88,7 @@ function World({ assets, props, look, onHand }: { assets: DeskAssets; props: Des
     })
     return () => {
       alive = false
+      built.current = null
       scene.remove(w.root)
       // Not before the compile has ended: it keeps asking for the state of programs that would be gone.
       void compiled.catch(() => {}).then(() => w.dispose())
@@ -171,8 +173,9 @@ function World({ assets, props, look, onHand }: { assets: DeskAssets; props: Des
   const frames = useRef(0)
   const catMood = useRef<CatMoodName>('idle')
   useFrame((state, dt) => {
+    if (world?.update(Math.min(dt, 0.1), state.camera, look.current.shelf)) state.invalidate()
+    built.current?.upload(state.gl)
     if (!world) return
-    if (world.update(Math.min(dt, 0.1), state.camera, look.current.shelf)) state.invalidate()
     const { mood } = world.cat
     const now = mood.happy ? 'happy' : 'idle'
     if (now !== catMood.current) onCat((catMood.current = now))

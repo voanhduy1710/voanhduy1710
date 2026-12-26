@@ -68,6 +68,8 @@ export class DeskWorld {
   /** Screen meshes, for click hit tests. */
   readonly screens: { left: THREE.Mesh; right: THREE.Mesh }
   private readonly disposables: { dispose(): void }[] = []
+  /** The pictures on the materials, with the version of each that the graphics chip has (see `upload`). */
+  private readonly sent = new Map<THREE.Texture, number>()
   private readonly tubes: THREE.ShaderMaterial[] = []
   private skillGlass?: THREE.ShaderMaterial
   /** The flags on it are pictures and are there a moment later: it is painted again then. */
@@ -137,6 +139,25 @@ export class DeskWorld {
     this.paintLeft()
     this.paintRight()
     void this.loadDemoImages()
+    this.root.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      const m = o.material as THREE.Material & Partial<Pick<THREE.MeshBasicMaterial, 'map'> & Pick<THREE.ShaderMaterial, 'uniforms'>>
+      for (const t of [m.map, ...Object.values(m.uniforms ?? {}).map((u) => u.value as unknown)]) if (t instanceof THREE.Texture) this.sent.set(t, -1)
+    })
+  }
+
+  /**
+   * Sends the pictures that changed to the graphics chip. To be called before a frame is drawn: left alone, three.js sends a
+   * picture at the moment it draws with it. Phones draw in tiles, and an upload in the middle of a frame makes them put the
+   * half-drawn one away and lose the depth of its antialiasing; what is drawn next can then vanish behind something just under it.
+   * So the CV went dark for single frames, about ten times a second, for as long as the left monitor was typing.
+   */
+  upload(gl: THREE.WebGLRenderer) {
+    for (const [t, version] of this.sent) {
+      if (version === t.version) continue
+      this.sent.set(t, t.version)
+      gl.initTexture(t)
+    }
   }
 
   // ------------------------------------------------------------ building
@@ -199,6 +220,7 @@ export class DeskWorld {
     mat.map?.dispose()
     // The picture that belongs to the assets stays usable: React may build the scene a second time from them.
     if (mat.map !== this.assets.view.map) (mat.map?.image as ImageBitmap | undefined)?.close?.()
+    if (mat.map) this.sent.delete(mat.map)
     mat.dispose()
     m.geometry.dispose()
   }
@@ -323,7 +345,9 @@ export class DeskWorld {
       texture.needsUpdate = true
     }
     paint()
-    const mat = this.keep(crisp(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), -0.6))
+    // The sheets under the CV are only 0.15 mm below it. The offset (one pixel's slope) keeps it in front of them also where a phone has
+    // lost the exact depth inside a pixel (see `upload`).
+    const mat = this.keep(crisp(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), -0.6))
     const cv = this.part('cv', mat)
     if (cv) this.root.add(cv)
     for (let i = 0; i < CERT_FRAMES; i++) {
