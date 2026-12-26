@@ -7,6 +7,7 @@ import { ActivityBar, type ActivityLabels } from './ActivityBar'
 import { activityLinks } from './activityLinks'
 import { ChatPanel } from './ChatPanel'
 import { ChatProvider } from './ChatState'
+import { EmbedFrame, LOWER_GROUP_ID } from './EmbedFrame'
 import { Explorer } from './Explorer'
 import { IdeProvider } from './IdeState'
 import { PreloadScheduler } from './PreloadScheduler'
@@ -73,6 +74,7 @@ export function Shell({
             agentManager: t.ideAgentManager,
             run: t.ideRun,
             debug: t.ideDebug,
+            view3d: t.view3d,
           }}
         />
         <div className="relative flex min-h-0 flex-1 print:block">
@@ -124,9 +126,11 @@ export function Shell({
               </main>
               <ReadingPositionRestore />
             </div>
+            <div id={LOWER_GROUP_ID} className="contents print:hidden" />
           </div>
           <ChatPanel lang={lang} />
         </div>
+        <EmbedFrame />
         <PreloadScheduler tiers={preload} />
         <StatusBar nav={nav} labels={{ spaces: t.spaces, noProblems: t.noProblems, goLive: t.goLive, agentWorking: t.ideAgentWorking }} />
       </div>

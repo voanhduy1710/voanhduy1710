@@ -1,4 +1,5 @@
 /** The IDE looks the File menu switches between. Pure data: used by the shell, the boot script and the tests. */
+import { IN_MONITOR } from './desk/embed'
 
 export const IDE_IDS = ['vscode', 'cursor', 'antigravity', 'pycharm', 'orca'] as const
 export type IdeId = (typeof IDE_IDS)[number]
@@ -87,5 +88,5 @@ export function parseIde(value: unknown): IdeId {
   return IDE_IDS.find((id) => id === value) ?? 'vscode'
 }
 
-/** Sets `<html data-ide>` from the stored choice before the first paint. A blocked localStorage is ignored. */
-export const IDE_BOOT = `try{var i=localStorage.getItem(${JSON.stringify(IDE_STORAGE_KEY)});if(${JSON.stringify(IDE_IDS)}.indexOf(i)>=0)document.documentElement.dataset.ide=i}catch(e){}`
+/** Sets `<html data-ide>` from the stored choice before the first paint. A blocked localStorage is ignored. The desk's monitor always shows VS Code. */
+export const IDE_BOOT = `try{var i=${IN_MONITOR}?null:localStorage.getItem(${JSON.stringify(IDE_STORAGE_KEY)});if(${JSON.stringify(IDE_IDS)}.indexOf(i)>=0)document.documentElement.dataset.ide=i}catch(e){}`

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { DeskGate } from '@/components/desk/DeskGate'
 import { ContactSection } from '@/components/home/ContactSection'
 import { ExperienceSection } from '@/components/home/ExperienceSection'
 import { MatrixHand } from '@/components/home/MatrixHand'
@@ -11,13 +12,16 @@ import { SectionLink } from '@/components/shell/SectionLink'
 import { SectionSpy } from '@/components/shell/SectionSpy'
 import { TypingRoles } from '@/components/TypingRoles'
 import { loadContent } from '@/lib/content'
+import { deskStrings } from '@/lib/desk/strings'
+import { contactFormLabels } from '@/lib/i18n/formLabels'
 import { isLang, languageAlternates } from '@/lib/i18n/paths'
 import { ui } from '@/lib/i18n/ui'
 
 export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params
   if (!isLang(lang)) return {}
-  return { title: `${ui(lang).pageHome} – ${loadContent(lang).header.name}`, alternates: languageAlternates('') }
+  // `?view=desk` is this page too: its main address is the one without it.
+  return { title: `${ui(lang).pageHome} – ${loadContent(lang).header.name}`, alternates: { canonical: `/${lang}`, ...languageAlternates('') } }
 }
 
 /**
@@ -31,10 +35,12 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
   if (!isLang(lang)) notFound()
   const t = ui(lang)
   const { header, summary, techStack, skills, projects, experience, partTime, contact, cvHref } = loadContent(lang)
+  const { loading, loadFailed, deviceFailed, tryAgain, close } = deskStrings(lang)
   const github = header.links.find((l) => /^https?:\/\/(www\.)?github\.com\//i.test(l.href))
 
   return (
     <article>
+      <DeskGate lang={lang} name={header.name} title={header.title} labels={{ loading, loadFailed, deviceFailed, tryAgain, close }} />
       {/* Hero: fills the editor pane, left-aligned and vertically centred like the mockup. */}
       <section id="about" aria-label={t.navAbout} className="relative flex min-h-[calc(100dvh-var(--ui-titlebar)-var(--ui-tab)-var(--ui-statusbar))] flex-col justify-center px-5 py-16 font-ui sm:px-[9vw]">
         <h1 className="flex items-center gap-x-[0.3em] text-[clamp(2.167rem,5.4vw,3.667rem)] leading-tight font-normal tracking-[-0.01em] text-[#f2f4fb]">
@@ -110,34 +116,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         <ContactSection
           lang={lang}
           labels={{ title: t.contact, links: t.links }}
-          formLabels={{
-            title: t.formTitle,
-            name: t.formName,
-            email: t.formEmail,
-            phone: t.formPhone,
-            reachHint: t.formReachHint,
-            noContact: t.formNoContact,
-            badEmail: t.formBadEmail,
-            badPhone: t.formBadPhone,
-            company: t.formCompany,
-            message: t.formMessage,
-            optional: t.formOptional,
-            namePlaceholder: t.formNamePlaceholder,
-            emailPlaceholder: t.formEmailPlaceholder,
-            phonePlaceholder: t.formPhonePlaceholder,
-            companyPlaceholder: t.formCompanyPlaceholder,
-            messagePlaceholder: t.formMessagePlaceholder,
-            send: t.formSend,
-            sending: t.formSending,
-            sent: t.formSent,
-            testMode: t.formTestMode,
-            error: t.formError,
-            invalid: t.formInvalid,
-            tooFast: t.formTooFast,
-                    rateLimited: t.formRateLimited,
-            fallback: t.formFallback,
-            orEmail: t.formOrEmail,
-          }}
+          formLabels={contactFormLabels(lang)}
           contact={contact}
           links={header.links}
         />

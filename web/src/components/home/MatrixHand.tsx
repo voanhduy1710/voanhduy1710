@@ -224,7 +224,9 @@ export function MatrixHand({ className = '' }: { className?: string }) {
       }
     }
     const sync = () => {
-      const run = !failed && !reduce && css > 0 && onScreen && !document.hidden
+      // The 3D desk covers the page: nobody sees the hand, and drawing it would cost the desk its frames.
+      const covered = document.documentElement.dataset.desk === 'on'
+      const run = !failed && !reduce && css > 0 && onScreen && !covered && !document.hidden
       if (run && !raf) raf = requestAnimationFrame(frame)
       else if (!run && raf) {
         cancelAnimationFrame(raf)
@@ -285,12 +287,15 @@ export function MatrixHand({ className = '' }: { className?: string }) {
             sync()
           })
     io?.observe(canvas)
+    const desk = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(sync)
+    desk?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-desk'] })
     document.addEventListener('visibilitychange', sync)
     return () => {
       cancelAnimationFrame(raf)
       raf = 0
       ro?.disconnect()
       io?.disconnect()
+      desk?.disconnect()
       document.removeEventListener('visibilitychange', sync)
     }
   }, [])

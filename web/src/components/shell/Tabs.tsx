@@ -68,7 +68,7 @@ export function Tabs({ nav, labels }: { nav: Nav; labels: TabsLabels }) {
       <div className="flex shrink-0 items-center gap-[0.2rem] pr-[0.42rem] pl-[0.2rem] text-vsc-icon">
         <AssistantButton assistant="claude" label={labels.chat} />
         <AssistantButton assistant="chatgpt" label={labels.chatGpt} />
-        <span aria-hidden className="hidden items-center gap-[0.2rem] sm:flex">
+        <span aria-hidden data-deco className="hidden items-center gap-[0.2rem] sm:flex">
         <span title={labels.openChanges} className={action}>
           <OpenChangesIcon className="size-(--ui-icon)" />
         </span>

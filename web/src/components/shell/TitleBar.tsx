@@ -18,6 +18,7 @@ import { useChat } from './ChatState'
 import { useIde } from './IdeState'
 import { MenuBar } from './MenuBar'
 import { useSidebar } from './SidebarState'
+import { ViewSwitch } from './ViewSwitch'
 
 export type TitleBarLabels = {
   menuBar: readonly string[]
@@ -32,6 +33,7 @@ export type TitleBarLabels = {
   agentManager: string
   run: string
   debug: string
+  view3d: string
 }
 
 const layoutIcon = 'flex h-full w-[1.77rem] items-center justify-center text-vsc-icon hover:bg-vsc-hover hover:text-white'
@@ -91,31 +93,33 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
         <Image src={profile.logo} alt="" width={20} height={20} unoptimized loading="eager" className="mr-[0.42rem] size-[1.04rem] shrink-0 object-contain" />
         <span className="truncate text-sm font-medium text-vsc-heading md:hidden">{name}</span>
         <MenuBar labels={labels.menuBar} />
-        <span aria-hidden className={`${widget} ml-[0.42rem]`}>
+        <span aria-hidden data-deco className={`${widget} ml-[0.42rem]`}>
           <span className="flex size-[1.04rem] items-center justify-center rounded-[5px] bg-[#c77d55] text-[0.52rem] font-bold text-white">V</span>
           voanhduy1710
           <ChevronDownIcon className="size-[0.73rem]" />
         </span>
-        <span aria-hidden className={widget}>
+        <span aria-hidden data-deco className={widget}>
           <BranchIcon className="size-[0.73rem]" />
           main
           <ChevronDownIcon className="size-[0.73rem]" />
         </span>
       </div>
       <p className="truncate px-2 text-(length:--ui-text-title) text-vsc-title-text max-sm:hidden">{title}</p>
-      <div className="flex h-full items-center justify-end">
-        <span aria-hidden className={widget}>
+      <div className="flex h-full items-center justify-end max-sm:col-start-3">
+        <ViewSwitch label={labels.view3d} />
+        <span aria-hidden data-deco className={widget}>
           {labels.currentFile}
           <ChevronDownIcon className="size-[0.73rem]" />
         </span>
-        <span aria-hidden title={labels.run} className={runButton}>
+        <span aria-hidden data-deco title={labels.run} className={runButton}>
           <PlayIcon className="size-(--ui-icon)" />
         </span>
-        <span aria-hidden title={labels.debug} className={`${runButton} mr-[0.42rem]`}>
+        <span aria-hidden data-deco title={labels.debug} className={`${runButton} mr-[0.42rem]`}>
           <DebugIcon className="size-(--ui-icon)" />
         </span>
         <span
           aria-hidden
+          data-deco
           className="ide-only ide-wide antigravity mr-[0.31rem] h-[1.15rem] shrink-0 items-center rounded-[6px] border border-vsc-menu-border px-[0.52rem] text-(length:--ui-text) whitespace-nowrap text-vsc-text hover:bg-vsc-hover"
         >
           {labels.agentManager}
@@ -131,7 +135,7 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
         >
           <LayoutSidebarIcon className="size-(--ui-icon)" />
         </button>
-        <span aria-hidden title={labels.togglePanel} className={`${layoutIcon} max-md:hidden`}>
+        <span aria-hidden data-deco title={labels.togglePanel} className={`${layoutIcon} max-md:hidden`}>
           <LayoutPanelIcon className="size-(--ui-icon)" />
         </span>
         {/* The secondary side bar is the chat (Claude or ChatGPT). */}
@@ -147,13 +151,13 @@ export function TitleBar({ name, labels }: { name: string; labels: TitleBarLabel
           <LayoutSecondaryIcon className="size-(--ui-icon)" />
         </button>
         <span aria-hidden className="w-[0.52rem] max-md:hidden" />
-        <span aria-hidden title={labels.minimize} className={`${windowButton} hover:bg-vsc-hover`}>
+        <span aria-hidden data-deco title={labels.minimize} className={`${windowButton} hover:bg-vsc-hover`}>
           <MinimizeIcon className="size-[10px] shrink-0" />
         </span>
-        <span aria-hidden title={labels.restore} className={`${windowButton} hover:bg-vsc-hover`}>
+        <span aria-hidden data-deco title={labels.restore} className={`${windowButton} hover:bg-vsc-hover`}>
           <RestoreIcon className="size-[10px] shrink-0" />
         </span>
-        <span aria-hidden title={labels.closeWindow} className={`${windowButton} hover:bg-[#e81123]`}>
+        <span aria-hidden data-deco title={labels.closeWindow} className={`${windowButton} hover:bg-[#e81123]`}>
           <WindowCloseIcon className="size-[10px] shrink-0" />
         </span>
       </div>

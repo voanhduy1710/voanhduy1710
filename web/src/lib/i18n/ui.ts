@@ -68,6 +68,7 @@ export type UiKey =
   | 'noResults'
   | 'toggleSidebar'
   | 'togglePanel'
+  | 'view3d'
   | 'toggleSecondarySidebar'
   | 'minimize'
   | 'restore'
@@ -252,6 +253,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     noResults: 'No matching files.',
     toggleSidebar: 'Toggle Primary Side Bar',
     togglePanel: 'Toggle Panel',
+    view3d: 'View in 3D',
     toggleSecondarySidebar: 'Toggle Secondary Side Bar',
     minimize: 'Minimize',
     restore: 'Restore',
@@ -429,6 +431,7 @@ const STRINGS: Record<Lang, UiStrings> = {
     noResults: 'Không có tệp phù hợp.',
     toggleSidebar: 'Ẩn/hiện thanh bên chính',
     togglePanel: 'Ẩn/hiện bảng',
+    view3d: 'Xem bản 3D',
     toggleSecondarySidebar: 'Ẩn/hiện thanh bên phụ',
     minimize: 'Thu nhỏ',
     restore: 'Khôi phục',

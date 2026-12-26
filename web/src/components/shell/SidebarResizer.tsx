@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { isEmbedded } from '@/lib/desk/embed'
 import {
   clampSidebarWidth,
   keyedSidebarWidth,
@@ -13,6 +14,7 @@ import {
 const root = () => document.documentElement.style
 
 function store(width: number | undefined) {
+  if (isEmbedded()) return
   try {
     if (width === undefined) localStorage.removeItem(SIDEBAR_WIDTH_KEY)
     else localStorage.setItem(SIDEBAR_WIDTH_KEY, String(width))

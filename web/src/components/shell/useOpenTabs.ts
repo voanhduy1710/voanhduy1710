@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { isEmbedded } from '@/lib/desk/embed'
 import { findNavPage, navPages, type Nav } from '@/lib/nav'
 import { isPlainClick, middleClickClose as middleClickHandlers, type MouseLike } from './mouse'
 import { addTab, closeTab, parseTabIds } from './tabList'
@@ -14,10 +15,14 @@ function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
-/** The tabs while the browser blocks storage (they last until the page is reloaded); `null` = storage works. */
+/**
+ * The tabs that last until the page is reloaded: while the browser blocks storage, and on the 3D desk's monitor, which would share
+ * its storage with the page around it. `null` = storage works.
+ */
 let memory: string | null = null
 const readStored = () => {
   if (memory !== null) return memory
+  if (isEmbedded()) return (memory = '[]')
   try {
     return sessionStorage.getItem(STORAGE_KEY) ?? '[]'
   } catch {
@@ -29,11 +34,14 @@ const readServer = () => null
 
 function writeStored(ids: string[]) {
   const value = JSON.stringify(ids)
-  try {
-    sessionStorage.setItem(STORAGE_KEY, value)
-    memory = null
-  } catch {
-    memory = value // blocked or full
+  if (isEmbedded()) memory = value
+  else {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, value)
+      memory = null
+    } catch {
+      memory = value // blocked or full
+    }
   }
   for (const l of listeners) l()
 }

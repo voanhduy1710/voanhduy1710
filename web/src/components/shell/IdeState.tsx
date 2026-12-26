@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { isEmbedded } from '@/lib/desk/embed'
 import { IDE_PROFILES, IDE_STORAGE_KEY, parseIde, type IdeId, type IdeProfile } from '@/lib/ide'
 
 type IdeState = { ide: IdeId; profile: IdeProfile; setIde: (id: IdeId) => void }
@@ -20,6 +21,8 @@ function subscribe(listener: () => void) {
 
 function currentIde(): IdeId {
   if (chosen) return chosen
+  // The desk's monitor shows VS Code in the overview, so that is what opens there.
+  if (isEmbedded()) return 'vscode'
   try {
     return parseIde(window.localStorage.getItem(IDE_STORAGE_KEY))
   } catch {
@@ -30,7 +33,7 @@ function currentIde(): IdeId {
 function setIde(id: IdeId) {
   chosen = id
   try {
-    window.localStorage.setItem(IDE_STORAGE_KEY, id)
+    if (!isEmbedded()) window.localStorage.setItem(IDE_STORAGE_KEY, id)
   } catch {
     // Private mode: the choice lasts for this visit only.
   }

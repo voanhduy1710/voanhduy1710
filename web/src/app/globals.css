@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/desk/home-view.css";
 
 /* VS Code Dark Modern palette (dark theme only). */
 :root {

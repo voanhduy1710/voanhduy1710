@@ -34,7 +34,7 @@ export function StatusBar({ nav, labels }: { nav: Nav; labels: StatusBarLabels }
     </a>
   )
   const problems = (
-    <span title={labels.noProblems} className={`${item} max-sm:hidden`}>
+    <span data-deco title={labels.noProblems} className={`${item} max-sm:hidden`}>
       <span className="sr-only">{labels.noProblems}</span>
       <ErrorIcon className={icon} />
       <span aria-hidden>0</span>
@@ -111,7 +111,7 @@ export function StatusBar({ nav, labels }: { nav: Nav; labels: StatusBarLabels }
       left = (
         <>
           {branch}
-          <span aria-hidden className={`${item} max-sm:hidden`}>
+          <span aria-hidden data-deco className={`${item} max-sm:hidden`}>
             <SyncIcon className={icon} />
           </span>
           {problems}
@@ -144,12 +144,12 @@ export function StatusBar({ nav, labels }: { nav: Nav; labels: StatusBarLabels }
   return (
     <footer className="flex h-(--ui-statusbar) max-md:hidden shrink-0 items-center justify-between border-t border-vsc-border bg-vsc-statusbar font-ui text-(length:--ui-text-status) text-vsc-status-text select-none print:hidden">
       <div className="flex h-full min-w-0 items-center">
-        <span aria-hidden className="ide-remote flex h-full items-center bg-vsc-accent px-[0.52rem] text-vsc-accent-text hover:bg-vsc-remote-hover">
+        <span aria-hidden data-deco className="ide-remote flex h-full items-center bg-vsc-accent px-[0.52rem] text-vsc-accent-text hover:bg-vsc-remote-hover">
           <RemoteIcon className={icon} />
         </span>
         {left}
       </div>
-      <div aria-hidden className="flex h-full items-center">
+      <div aria-hidden data-deco className="flex h-full items-center">
         {right}
       </div>
     </footer>
