@@ -6,6 +6,7 @@ reference.
 
 - Dev server: `.\deploy_local.ps1` (or `npm run dev -- -p 3010`), then open `http://localhost:3010`.
 - Tests and checks: `npm test`, `npm run lint`, `npx tsc --noEmit`; after `npm run build`, `npm run check:links`.
+- The 3D desk in the installed Chrome, against a running production build: `npm run check:desk` and, for pictures, `npm run shots`.
 
 ## Scripts
 
@@ -17,6 +18,27 @@ PowerShell scripts, all in `web/`:
 | `clean_restart.ps1` | Stops the server on port 3010 and starts it again with fresh content. |
 | `export_cv.ps1` | Exports the two CV PDFs (see below). |
 | `deploy_vercel.ps1` | Builds and deploys to the Vercel project `voanhduy1710`; copies the contact-form, keep-alive and `GITHUB_TOKEN` variables to production. |
+
+## The 3D view
+
+The home page opens in 2D. The "3D" button in the title bar lays a desk at night over it (three.js), whose "2D" button leads back.
+
+- **The address is the only record of the view**: `?view=desk` is the desk, every other address the 2D page (`src/lib/desk/view.ts`).
+  Nothing is stored, so a plain address always opens in 2D. The button adds one step to the browser's history: Back closes an
+  open stop first, then the desk. `<link rel="canonical">` names the address without `?view=desk`.
+- **The 2D page carries only the way there**: `src/components/shell/ViewSwitch.tsx` (the button; home page only, and only
+  where WebGL works), `src/components/desk/DeskGate.tsx` (loads and shows the desk, or says why not) and `home-view.css`. The
+  desk's code (`DeskHome.tsx`, `DeskScene.tsx`), its data (`/en/desk.json`, `/vi/desk.json`, built from the READMEs) and
+  the files in `public/desk/` are fetched after a click, or when the pointer or the focus is on the button.
+- **Without WebGL**, or when a file does not arrive, the 2D page stays, in the second case with a message. Reduced motion shows a still scene.
+- **The left monitor** shows this site's own 2D view in a frame (`LiveEditor.tsx`). In there nothing is saved and
+  no desk opens (`src/lib/desk/embed.ts`).
+- **Pictures**: the light is baked offline by `scripts/desk-scene/` (see the README there); the demo cards come from
+  `scripts/desk-thumbs.ts`, the certificates from `scripts/render-cert-thumbs.py`, the icons on the skill lights and the
+  painted editor from `scripts/desk-icons.tsx`. Licences are in `THIRD_PARTY_NOTICES.md`.
+
+`npm run check:desk -- http://localhost:3000 --part=views,page` runs only some parts; all of them take about ten minutes. Nothing is sent: every
+request that is not a GET is blocked. Run at most two at once, they need the graphics chip.
 
 ## Environment variables
 
