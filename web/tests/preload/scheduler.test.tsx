@@ -175,3 +175,22 @@ describe('preloadBrowser', () => {
     expect(m.PrefetchKind.FULL).toBe('full')
   })
 })
+
+describe('and the 3D desk', () => {
+  const calls = () => prefetch.mock.calls.map((c) => c[0])
+  afterEach(() => delete document.documentElement.dataset.desk)
+
+  it('nothing is fetched ahead while the desk covers the page; it goes on when the 2D page is back', async () => {
+    document.documentElement.dataset.desk = 'on'
+    render(<PreloadScheduler tiers={tiers} enabled />)
+    expect(calls()).toEqual([])
+    delete document.documentElement.dataset.desk
+    await vi.waitFor(() => expect(calls()).toEqual(['/en/projects/a', '/en/projects/b']))
+  })
+
+  it('and never in the window on its monitor', () => {
+    vi.stubGlobal('top', {}) // in a frame
+    render(<PreloadScheduler tiers={tiers} enabled />)
+    expect(calls()).toEqual([])
+  })
+})

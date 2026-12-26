@@ -44,3 +44,13 @@ describe('open tabs', () => {
     expect(ids(result)).toEqual(['a', 'b'])
   })
 })
+
+describe('on the monitor of the 3D desk', () => {
+  it('tabs start empty and stay out of the storage it shares with the page around it', () => {
+    sessionStorage.setItem('vsc-tabs', '["b"]')
+    vi.stubGlobal('top', {}) // in a frame
+    const { result } = renderHook(() => tabs.useOpenTabs(nav))
+    expect(ids(result)).toEqual(['a'])
+    expect(sessionStorage.getItem('vsc-tabs')).toBe('["b"]')
+  })
+})

@@ -175,3 +175,34 @@ describe('ContactForm', () => {
     expect(await screen.findByText('Nothing was sent')).toBeTruthy()
   })
 })
+
+describe('the second form, on the 3D desk', () => {
+  const type = () => fireEvent.input(screen.getByLabelText(/Message/), { target: { value: 'Half a message' } })
+  const typed = () => (screen.getByLabelText(/Message/) as HTMLTextAreaElement).value
+  afterEach(() => sessionStorage.clear())
+
+  it('keeps what was typed until it is sent, and has names of its own', async () => {
+    const desk = () => render(<ContactForm lang="en" labels={labels} id="desk-contact" keepDraft />)
+    desk()
+    expect(document.getElementById('desk-contact-message')).toBe(screen.getByLabelText(/Message/))
+    expect(document.querySelector('[id^="contact-"]')).toBeNull()
+    type()
+    cleanup() // the panel was closed
+    desk()
+    expect(typed()).toBe('Half a message')
+    answer(200, { ok: true })
+    fillAndSend()
+    expect(await screen.findByText('Sent')).toBeTruthy()
+    expect([typed(), sessionStorage.length]).toEqual(['', 0])
+  })
+
+  it('the form of the 2D page stores nothing and reads nothing', () => {
+    render(<ContactForm lang="en" labels={labels} />)
+    type()
+    expect(sessionStorage.length).toBe(0)
+    sessionStorage.setItem('contact-draft', '{"message":"from the desk"}')
+    cleanup()
+    render(<ContactForm lang="en" labels={labels} />)
+    expect([typed(), screen.getByLabelText(/Message/).id]).toEqual(['', 'contact-message'])
+  })
+})
