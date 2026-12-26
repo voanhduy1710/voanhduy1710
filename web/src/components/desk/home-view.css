@@ -1,0 +1,66 @@
+/* What the 2D page carries of the 3D desk: the cover that shows while the desk loads, and the message when it did not come up.
+   Part of app/globals.css, so it costs no request of its own; everything else is in desk.css, which is fetched with the desk. */
+
+[data-desk-root] {
+  display: none;
+}
+html[data-desk='on'] [data-desk-root] {
+  display: block;
+}
+html[data-desk='on'] body {
+  overflow: hidden;
+}
+
+/* The same picture as the desk's own loading screen (.desk-loading), so nothing jumps when that takes over. */
+.desk-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: radial-gradient(120% 80% at 30% 20%, #142037 0%, #070b13 60%);
+  color: #edf1f7;
+  font: 15px/1.55 var(--font-geist-sans), 'Segoe UI', system-ui, sans-serif;
+  text-align: center;
+}
+.desk-cover p:first-child {
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.desk-cover p:nth-child(2) {
+  margin-top: 4px;
+  color: #a7b4c6;
+}
+.desk-cover p:last-child {
+  margin: 18px 0 14px;
+  color: #ffbe6b;
+  font-size: 14px;
+}
+
+.desk-failed {
+  margin: 12px 20px 0;
+  padding: 8px 12px;
+  border: 1px solid #5a4a2a;
+  border-radius: 6px;
+  color: #ffd9a8;
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.desk-failed button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #ffbe6b;
+  border-radius: 7px;
+  color: #ffbe6b;
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .desk-failed button {
+    min-height: 44px;
+  }
+}

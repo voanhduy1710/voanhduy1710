@@ -1,0 +1,168 @@
+/* The editor window on the desk's left monitor (html[data-embed]): the same bars as the picture that is painted there
+   (components/desk/editorPaint.ts, which is this window 1.4 times larger), so nothing jumps when one replaces the other. */
+
+/* Things that only look like controls do not react here. */
+html[data-embed] [data-deco] {
+  pointer-events: none;
+}
+html[data-embed] body {
+  overflow: hidden;
+}
+html:not([data-embed]) #editor-lower {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  html[data-embed] {
+    --ui-titlebar: 35.7px;
+    --ui-tab: 37.1px;
+    --ui-activity: 47.9px;
+    --ui-activity-icon: 24.3px;
+    --ui-statusbar: 25px;
+    --ui-sidebar: 250.7px;
+    --ui-row: 24.3px;
+    --ui-panel-header: 25px;
+  }
+
+  /* Two groups: the About Me page above, about.ts below. */
+  html[data-embed][data-split] #about {
+    min-height: 0;
+    height: 226px;
+    padding: 19px 47px 0;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  html[data-embed][data-split] #about h1 {
+    font-size: 47px;
+    line-height: 56px;
+  }
+  html[data-embed][data-split] #about h1 > :not(:first-child),
+  html[data-embed][data-split] .hero-chevron {
+    display: none;
+  }
+  html[data-embed][data-split] #about h1 + p {
+    margin-top: 6px;
+    height: 24px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  html[data-embed][data-split] #about h1 + p + div {
+    margin-top: 9px;
+    max-width: 640px;
+    font-size: 15px;
+    line-height: 21.4px;
+  }
+  html[data-embed][data-split] #about h1 + p + div > p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  html[data-embed][data-split] #about h1 + p + div > p + p {
+    display: none;
+  }
+  html[data-embed][data-split] #about h1 + p + div + div {
+    margin-top: 3px;
+    gap: 11px;
+  }
+  html[data-embed][data-split] #about h1 + p + div + div a {
+    font-size: 14.3px;
+  }
+}
+
+.lower-group {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: 390.7px;
+  border-top: 1px solid var(--vsc-border);
+  background: var(--vsc-editor);
+}
+.lower-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 36.4px;
+  padding-right: 12px;
+  border-bottom: 1px solid var(--vsc-border);
+  background: var(--vsc-tab-inactive);
+  color: var(--vsc-icon);
+  font: 400 14.3px/1 var(--ide-font-ui);
+}
+.lower-tabs > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 11px 0 15px;
+  border-top: 1.5px solid var(--vsc-accent);
+  border-right: 1px solid var(--vsc-border);
+  background: var(--vsc-tab-active);
+  color: #fff;
+}
+.lower-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  border-radius: 4px;
+}
+.lower-tabs button:hover {
+  background: var(--vsc-hover);
+}
+.lower-tabs > span {
+  display: flex;
+  gap: 14px;
+}
+.lower-crumbs {
+  flex: none;
+  height: 21.4px;
+  margin: 0;
+  padding: 3px 17px 0;
+  color: var(--vsc-muted);
+  font: 400 12.2px/18px var(--ide-font-ui);
+  word-spacing: 4px;
+}
+.lower-code {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.lower-code pre {
+  margin: 0;
+  padding: 4px 80px 8px 0;
+  font: 400 16.43px/21.43px 'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+.lower-code pre > span {
+  display: block;
+  min-height: 21.43px;
+}
+.lower-code i {
+  display: inline-block;
+  width: 41.4px;
+  margin-right: 24.3px;
+  color: #6e7681;
+  font-style: normal;
+  text-align: right;
+  user-select: none;
+}
+.lower-map {
+  position: absolute;
+  top: 65px;
+  right: 0;
+  width: 68.6px;
+  bottom: 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.lower-map b {
+  position: absolute;
+  height: 2.1px;
+}

@@ -50,6 +50,28 @@ const fieldError = 'mt-1.5 text-sm text-[#f48771]'
 const REACH_ERRORS: readonly unknown[] = ['no_contact', 'bad_email', 'bad_phone'] satisfies ReachError[]
 const isReachError = (error: unknown): error is ReachError => REACH_ERRORS.includes(error)
 
+const DRAFT_KEY = 'contact-draft'
+const DRAFT_FIELDS = ['name', 'email', 'phone', 'company', 'message'] as const
+
+function saveDraft(form: HTMLFormElement | null) {
+  try {
+    if (!form) return sessionStorage.removeItem(DRAFT_KEY)
+    const data = new FormData(form)
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(Object.fromEntries(DRAFT_FIELDS.map((k) => [k, String(data.get(k) ?? '')]))))
+  } catch {} // storage blocked: the form works without a draft
+}
+
+function restoreDraft(form: HTMLFormElement) {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? '{}') as Record<string, unknown> | null
+    for (const k of DRAFT_FIELDS) {
+      const el = form.elements.namedItem(k)
+      const value = draft?.[k]
+      if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && typeof value === 'string') el.value = value
+    }
+  } catch {}
+}
+
 /** Maps the route's answer to what the form shows. */
 function statusOf(res: Response, error: unknown, test: unknown): Status {
   if (res.ok) return test === true ? 'testMode' : 'sent'
@@ -66,15 +88,19 @@ function statusOf(res: Response, error: unknown, test: unknown): Status {
  * key configured, or sending fails, it offers the owner's address instead.
  * Email and phone: one of the two is needed, which HTML cannot say, so the form is `noValidate` and checks that pair itself
  * (same rules as the server); name and message keep the browser's own messages.
+ * On the 3D desk the form is a second one on the page (`id` keeps their fields apart), in a panel that goes away when it is
+ * closed: `keepDraft` holds what was typed, in this tab only, until it is sent.
  */
-export function ContactForm({ lang, labels, email }: { lang: string; labels: ContactFormLabels; email?: string }) {
+export function ContactForm({ lang, labels, email, id = 'contact', keepDraft = false }: { lang: string; labels: ContactFormLabels; email?: string; id?: string; keepDraft?: boolean }) {
+  const formRef = useRef<HTMLFormElement>(null)
   const mountedAt = useRef(0)
   const [status, setStatus] = useState<Status>('idle')
   const [reach, setReach] = useState<ReachError[]>([])
 
   useEffect(() => {
     mountedAt.current = performance.now()
-  }, [])
+    if (keepDraft && formRef.current) restoreDraft(formRef.current)
+  }, [keepDraft])
 
   /** Shows what is wrong with the email / phone pair and moves to the first field concerned. */
   function showReach(formEl: HTMLFormElement, errors: ReachError[]) {
@@ -129,7 +155,10 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
     } catch {
       next = 'error'
     }
-    if (next === 'sent') formEl.reset()
+    if (next === 'sent') {
+      formEl.reset()
+      if (keepDraft) saveDraft(null)
+    }
     setStatus(next)
   }
 
@@ -151,79 +180,79 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
   const badEmail = reach.includes('bad_email')
   const badPhone = reach.includes('bad_phone')
   const describedBy = (own: string | false) =>
-    [noContact && 'contact-reach-error', own, 'contact-reach-hint'].filter(Boolean).join(' ')
+    [noContact && `${id}-reach-error`, own, `${id}-reach-hint`].filter(Boolean).join(' ')
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form ref={formRef} onSubmit={onSubmit} onInput={keepDraft ? (e) => saveDraft(e.currentTarget) : undefined} noValidate className="space-y-4">
       <div>
-        <label htmlFor="contact-name" className={label}>
+        <label htmlFor={`${id}-name`} className={label}>
           {labels.name} <span aria-hidden className="text-vsc-muted">*</span>
         </label>
-        <input id="contact-name" name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" placeholder={labels.namePlaceholder} className={field} />
+        <input id={`${id}-name`} name="name" required maxLength={CONTACT_LIMITS.name} autoComplete="name" placeholder={labels.namePlaceholder} className={field} />
       </div>
       <div>
-        <p id="contact-reach-hint" className="mb-3 text-sm text-vsc-muted">
+        <p id={`${id}-reach-hint`} className="mb-3 text-sm text-vsc-muted">
           {labels.reachHint}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="contact-email" className={label}>
+            <label htmlFor={`${id}-email`} className={label}>
               {labels.email}
             </label>
             <input
-              id="contact-email"
+              id={`${id}-email`}
               name="email"
               type="email"
               maxLength={CONTACT_LIMITS.email}
               autoComplete="email"
               placeholder={labels.emailPlaceholder}
               aria-invalid={noContact || badEmail || undefined}
-              aria-describedby={describedBy(badEmail && 'contact-email-error')}
+              aria-describedby={describedBy(badEmail && `${id}-email-error`)}
               onChange={() => clearReach('bad_email')}
               className={field}
             />
             {badEmail && (
-              <p id="contact-email-error" className={fieldError}>
+              <p id={`${id}-email-error`} data-error className={fieldError}>
                 {labels.badEmail}
               </p>
             )}
           </div>
           <div>
-            <label htmlFor="contact-phone" className={label}>
+            <label htmlFor={`${id}-phone`} className={label}>
               {labels.phone}
             </label>
             {/* No maxLength: a browser would silently cut a pasted number, which could leave a wrong one. */}
             <input
-              id="contact-phone"
+              id={`${id}-phone`}
               name="phone"
               type="tel"
               inputMode="tel"
               autoComplete="tel"
               placeholder={labels.phonePlaceholder}
               aria-invalid={noContact || badPhone || undefined}
-              aria-describedby={describedBy(badPhone && 'contact-phone-error')}
+              aria-describedby={describedBy(badPhone && `${id}-phone-error`)}
               onChange={() => clearReach('bad_phone')}
               className={field}
             />
             {badPhone && (
-              <p id="contact-phone-error" className={fieldError}>
+              <p id={`${id}-phone-error`} data-error className={fieldError}>
                 {labels.badPhone}
               </p>
             )}
           </div>
         </div>
         {noContact && (
-          <p id="contact-reach-error" className={fieldError}>
+          <p id={`${id}-reach-error`} data-error className={fieldError}>
             {labels.noContact}
           </p>
         )}
       </div>
       <div>
-        <label htmlFor="contact-company" className={label}>
+        <label htmlFor={`${id}-company`} className={label}>
           {labels.company} <span className="text-vsc-muted">({labels.optional})</span>
         </label>
         <input
-          id="contact-company"
+          id={`${id}-company`}
           name="company"
           maxLength={CONTACT_LIMITS.company}
           autoComplete="organization"
@@ -232,11 +261,11 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
         />
       </div>
       <div>
-        <label htmlFor="contact-message" className={label}>
+        <label htmlFor={`${id}-message`} className={label}>
           {labels.message} <span aria-hidden className="text-vsc-muted">*</span>
         </label>
         <textarea
-          id="contact-message"
+          id={`${id}-message`}
           name="message"
           required
           minLength={CONTACT_LIMITS.messageMin}
@@ -248,8 +277,8 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
       </div>
       {/* Honeypot: hidden from people (off-screen, out of the tab order, hidden from screen readers); bots fill it. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="contact-website">Website</label>
-        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <button
@@ -259,7 +288,7 @@ export function ContactForm({ lang, labels, email }: { lang: string; labels: Con
         >
           {sending ? labels.sending : labels.send}
         </button>
-        <p role="status" aria-live="polite" className={`min-w-0 flex-1 text-sm ${tone}`}>
+        <p role="status" aria-live="polite" data-error={tone.includes('f48771') || undefined} className={`min-w-0 flex-1 text-sm ${tone}`}>
           {status !== 'sending' && message}
           {offerEmail && (
             <>

@@ -1,0 +1,75 @@
+{
+  "1": {
+    "issuer": "Google (Coursera)",
+    "date": "2025-01-06",
+    "courses": [
+      "Foundations: Data, Data, Everywhere",
+      "Ask Questions to Make Data-Driven Decisions",
+      "Prepare Data for Exploration",
+      "Process Data from Dirty to Clean",
+      "Analyze Data to Answer Questions",
+      "Share Data Through the Art of Visualization",
+      "Data Analysis with R Programming",
+      "Google Data Analytics Capstone: Complete a Case Study"
+    ]
+  },
+  "2": {
+    "issuer": "Google (Coursera)",
+    "date": "2025-04-14",
+    "courses": [
+      "Foundations of Data Science",
+      "Get Started with Python",
+      "Go Beyond the Numbers: Translate Data into Insights",
+      "The Power of Statistics",
+      "Regression Analysis: Simplify Complex Data Relationships",
+      "The Nuts and Bolts of Machine Learning",
+      "Google Advanced Data Analytics Capstone"
+    ]
+  },
+  "3": {
+    "issuer": "IBM (Coursera)",
+    "date": "2025-03-11",
+    "courses": [
+      "Introduction to Data Analytics",
+      "Excel Basics for Data Analysis",
+      "Data Visualization and Dashboards with Excel and Cognos",
+      "Python for Data Science, AI & Development",
+      "Python Project for Data Science",
+      "Databases and SQL for Data Science with Python",
+      "Data Analysis with Python",
+      "Data Visualization with Python",
+      "IBM Data Analyst Capstone Project",
+      "Generative AI: Enhance your Data Analytics Career",
+      "Data Analyst Career Guide and Interview Preparation"
+    ]
+  },
+  "4": {
+    "issuer": "DataCamp",
+    "date": "2025-05-20",
+    "hours": 39
+  },
+  "5": {
+    "issuer": "Microsoft (Coursera)",
+    "date": "2025-03-26",
+    "courses": [
+      "Preparing Data for Analysis with Microsoft Excel",
+      "Harnessing the Power of Data with Power BI",
+      "Extract, Transform and Load Data in Power BI",
+      "Data Modeling in Power BI",
+      "Data Analysis and Visualization with Power BI",
+      "Creative Designing in Power BI",
+      "Deploy and Maintain Power BI Assets and Capstone project",
+      "Microsoft PL-300 Exam Preparation and Practice"
+    ]
+  },
+  "6": {
+    "issuer": "DataCamp",
+    "date": "2025-05-14",
+    "id": "DAA0013101408680"
+  },
+  "7": {
+    "issuer": "DataCamp",
+    "date": "2025-05-22",
+    "hours": 36
+  }
+}

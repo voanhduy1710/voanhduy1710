@@ -1,0 +1,110 @@
+/* The CV sheet inside the desk panel. From an A4 sheet's width on it looks exactly like the CV page; in a narrower panel the
+   same content is set in one column with letters that can be read without zooming. */
+.desk-cv {
+  container: desk-cv / inline-size;
+  margin: 4px 0 18px;
+}
+.desk-cv .cv {
+  border-radius: 4px;
+  overflow-wrap: break-word;
+}
+/* The guide for the owner's print check has no meaning here. */
+.desk-cv .cv::after {
+  display: none;
+}
+.desk-cv .cv :focus-visible {
+  outline-color: var(--cv-accent);
+}
+
+@container desk-cv (max-width: 793px) {
+  .desk-cv .cv {
+    width: auto;
+    min-height: 0;
+    padding: 20px clamp(14px, 5cqi, 34px) 24px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .desk-cv .cv > header,
+  .desk-cv .cv .job-head,
+  .desk-cv .cv .cols,
+  .desk-cv .cv .cols-pt,
+  .desk-cv .cv .cols-lc,
+  .desk-cv .cv .cols-lc .certifications ul,
+  .desk-cv .cv .skills dl {
+    display: block;
+  }
+  .desk-cv .cv h1 {
+    font-size: 27px;
+    letter-spacing: 1.5px;
+  }
+  .desk-cv .cv .role {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .desk-cv .cv .contact {
+    margin-top: 10px;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .desk-cv .cv .contact .links {
+    line-height: 2.2;
+  }
+  .desk-cv .cv section,
+  .desk-cv .cv .cols section + section,
+  .desk-cv .cv .cols-pt section + section,
+  .desk-cv .cv .cols-lc section + section {
+    margin-top: 20px;
+  }
+  .desk-cv .cv .cols {
+    margin-top: 0;
+  }
+  .desk-cv .cv .cols section {
+    margin-top: 20px;
+  }
+  .desk-cv .cv h2 {
+    margin-bottom: 8px;
+    font-size: 14.5px;
+    letter-spacing: 1.5px;
+  }
+  .desk-cv .cv .summary p,
+  .desk-cv .cv .job li {
+    text-align: left;
+  }
+  .desk-cv .cv .job + .job {
+    margin-top: 16px;
+  }
+  .desk-cv .cv .job h3 {
+    font-size: 15.5px;
+  }
+  .desk-cv .cv .where,
+  .desk-cv .cv .when,
+  .desk-cv .cv .tech,
+  .desk-cv .cv .cols-lc .certifications ul {
+    font-size: 14px;
+  }
+  .desk-cv .cv .job li,
+  .desk-cv .cv .projects li,
+  .desk-cv .cv .certifications li {
+    padding-left: 16px;
+  }
+  .desk-cv .cv .job li + li,
+  .desk-cv .cv .projects li + li,
+  .desk-cv .cv .certifications li + li {
+    margin-top: 6px;
+  }
+  .desk-cv .cv .job li::before,
+  .desk-cv .cv .projects li::before,
+  .desk-cv .cv .certifications li::before {
+    left: 2px;
+    top: 0.58em;
+    width: 6px;
+    height: 6px;
+  }
+  .desk-cv .cv .skills dd + dt {
+    margin-top: 8px;
+  }
+  .desk-cv .cv .parttime li {
+    grid-template-columns: 44px 1fr;
+  }
+}
