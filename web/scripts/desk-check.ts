@@ -1,10 +1,11 @@
 /**
  * Behaviour checks of the 3D desk in the locally installed Chrome, against a running server:
  *
- *   npx tsx scripts/desk-check.ts [baseUrl] [--part=layout|input|editor|certs|places|languages|cat|window|storage|motion|fallback|links|views|resize|page]
+ *   npx tsx scripts/desk-check.ts [baseUrl] [--part=layout|input|editor|certs|places|languages|cat|window|storage|motion|fallback|links|views|resize|phone|page]
  *
  * Every request that is not a GET is blocked and reported, so nothing can be sent (contact form, chat, sign-in). The part
- * `views` goes between the 2D page and the desk (button, Back, Forward, reload, languages), `resize` changes the window's size, and
+ * `views` goes between the 2D page and the desk (button, Back, Forward, reload, languages), `resize` changes the window's size,
+ * `phone` draws the desk with the antialiasing of an Android phone (desk-phone-gl.js), and
  * `page` looks at the 2D page itself: what it loads, what search engines see, its contact form.
  * Prints one line per check and exits 1 when any fails. The parts are independent and can run side by side.
  */
@@ -13,6 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core'
+import sharp from 'sharp'
 import { META } from '../src/components/desk/scene/meta'
 import { LANGUAGES, SPOTS } from '../src/components/desk/pins'
 import { mugMarks } from '../src/lib/desk/layout3d'
@@ -1292,8 +1294,74 @@ async function homePage(browser: Browser) {
   await ctx.close()
 }
 
+type PhoneGl = { every?: boolean; off?: boolean; look?: readonly [number, number]; uploads?: boolean[]; light?: number[] }
+/** A page of the desk whose canvas is drawn as on an Android phone (desk-phone-gl.js). */
+async function openPhone(browser: Browser, gl: PhoneGl, opts: BrowserContextOptions) {
+  const ctx = await browser.newContext({ isMobile: true, hasTouch: true, ...opts })
+  await ctx.addInitScript(`window.deskGl = ${JSON.stringify(gl)}`)
+  await ctx.addInitScript({ path: join(import.meta.dirname ?? __dirname, 'desk-phone-gl.js') })
+  await ctx.route('**/*', (r) => (['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort()))
+  const page = await ctx.newPage()
+  await page.goto(`${BASE}/en?view=desk`, { waitUntil: 'load' })
+  await page.waitForSelector('.desk-ready', { timeout: 40_000 })
+  return { ctx, page }
+}
+
+/** Pixels that differ between two pictures as areas (3 x 3 and more): the thin line along an edge does not count. */
+async function areas(a: Buffer, b: Buffer) {
+  const [p, q] = await Promise.all([a, b].map((x) => sharp(x).removeAlpha().raw().toBuffer({ resolveWithObject: true })))
+  const { width: w, height: h } = p.info
+  const other = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) other[i] = +(Math.max(...[0, 1, 2].map((c) => Math.abs(p.data[i * 3 + c] - q.data[i * 3 + c]))) > 24)
+  let n = 0
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if ([-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => other[(y + dy) * w + x + dx]))) n++
+  return n
+}
+
+/**
+ * Phones draw in tiles: what comes between two draw calls of one frame costs them the exact depth inside a pixel, and a thing that lies just over
+ * another one can vanish for that frame. The CV on the desk did, for as long as the left monitor was typing.
+ */
+async function phone(browser: Browser) {
+  // The first seconds: the monitor types, so its picture is sent to the graphics chip again and again.
+  const size = { width: 390, height: 844 }
+  const probe = await open(browser, '/en?view=desk', { viewport: size, isMobile: true, hasTouch: true })
+  // The empty margin of the CV, right of its first lines (scripts/desk-scene/scene.py: PAPER).
+  const [at] = await onScreen(probe.page, homeStop(size.width / size.height), [[-0.939, 0.7525, 0.095]], true)
+  await probe.ctx.close()
+  const first = await openPhone(browser, { look: at }, { viewport: size, deviceScaleFactor: 2 })
+  await first.page.waitForTimeout(8500)
+  const { uploads = [], light = [] } = await first.page.evaluate(() => (window as unknown as { deskGl: PhoneGl }).deskGl)
+  check('the monitor typed: its picture was sent many times', uploads.length > 60, uploads.length)
+  check('no picture is sent in the middle of a frame', !uploads.includes(true), `${uploads.filter(Boolean).length} of ${uploads.length}`)
+  // From the first frame that shows the desk; before it the canvas is empty.
+  const seen = light.slice(light.findIndex((v) => v > 0))
+  const now = seen.at(-1) ?? 0
+  const others = seen.filter((v) => Math.abs(v - now) > 12).length
+  check('the CV on the desk does not flicker while the monitor types', seen.length > 100 && now > 100 && others === 0, { frames: seen.length, brightness: now, others })
+  await first.ctx.close()
+
+  // Anything else may interrupt a frame, too. The worst case, an interruption before every draw call, next to the ordinary picture.
+  await Promise.all(([[390, 844, 1.5], [320, 568, 1]] as const).map(async ([width, height, deviceScaleFactor]) => {
+    const pages = await Promise.all([{ off: true }, { every: true }].map((gl) => openPhone(browser, gl, { viewport: { width, height }, deviceScaleFactor, reducedMotion: 'reduce' })))
+    for (const { page } of pages) await page.addStyleTag({ content: '.desk > :not(.desk-canvas) { visibility: hidden !important; } .desk * { transition: none !important; }' })
+    const broken: string[] = []
+    for (const stop of ['home', ...STOPS]) {
+      const [a, b] = await Promise.all(pages.map(async ({ page }) => {
+        if (stop !== 'home') await page.evaluate((s) => void (location.hash = s), stop)
+        await page.waitForTimeout(stop === 'home' ? 1500 : 600)
+        return page.screenshot()
+      }))
+      const n = await areas(a, b)
+      if (n > 0) broken.push(`${stop}: ${n} pixels`)
+    }
+    check(`${width}x${height}: nothing vanishes at any stop when a frame is interrupted before every draw call`, broken.length === 0, broken)
+    for (const { ctx } of pages) await ctx.close()
+  }))
+}
+
 async function main() {
-  const parts = { layout, input, editor, certs, places, languages, cat, window: windowViews, storage, motion, fallback, links, views, resize, page: homePage }
+  const parts = { layout, input, editor, certs, places, languages, cat, window: windowViews, storage, motion, fallback, links, views, resize, phone, page: homePage }
   const unknown = (ONLY ?? []).filter((p) => !Object.hasOwn(parts, p))
   if (unknown.length > 0) {
     console.error(`No such part: ${unknown.join(', ') || '(empty)'}. There are: ${Object.keys(parts).join(', ')}`)
