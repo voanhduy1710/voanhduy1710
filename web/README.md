@@ -28,8 +28,8 @@ The home page opens in 2D. The "3D" button in the title bar lays a desk at night
   open stop first, then the desk. `<link rel="canonical">` names the address without `?view=desk`.
 - **The 2D page carries only the way there**: `src/components/shell/ViewSwitch.tsx` (the button; home page only, and only
   where WebGL works), `src/components/desk/DeskGate.tsx` (loads and shows the desk, or says why not) and `home-view.css`. The
-  desk's code (`DeskHome.tsx`, `DeskScene.tsx`), its data (`/en/desk.json`, `/vi/desk.json`, built from the READMEs) and
-  the files in `public/desk/` are fetched after a click, or when the pointer or the focus is on the button.
+  desk's code (`DeskHome.tsx`, `DeskScene.tsx`) and its data (`/en/desk.json`, `/vi/desk.json`, built from the READMEs) are fetched
+  when the pointer or the focus is on the button, or with the click; the files in `public/desk/` only with the click.
 - **Without WebGL**, or when a file does not arrive, the 2D page stays, in the second case with a message. Reduced motion shows a still scene.
 - **The left monitor** shows this site's own 2D view in a frame (`LiveEditor.tsx`). In there nothing is saved and
   no desk opens (`src/lib/desk/embed.ts`).

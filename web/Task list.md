@@ -1,5 +1,13 @@
 # Task list
 
+## 2026-12-26 — 3D view on the main portfolio
+- ✅ Default view 2D, a plain address always opens 2D (also after the 3D view was used: nothing is stored)
+- ✅ A "3D" button in the title bar; a click opens the 3D night desk, there the button says "2D"
+- ✅ The view lasts through a language switch, Back and Forward work, `?view=desk` works
+- ✅ The 2D view does not get slower (first load 348 KB before, 354 KB after; three.js, models and pictures only after the click)
+- ✅ Chat, contact form, daily job, login, looks and all pages keep working; search engines keep the 2D page
+- ✅ No WebGL, reduced motion, phones and small screens: same fallbacks as in the 3D version
+
 ## 2026-12-16 — Website projects: no "Atino", add payment request app
 - ✅ Website "My works": remove Atino from project titles (profile READMEs EN + VN; project pages now show the site title instead of each repo README's own H1; page URLs unchanged)
 - ✅ Add the payment request approval web app as a project on the website (new page /projects/payment-approval; README + 5 demo screenshots added to the public Other-private-repo-previews repo, folder 5.; CV entry now links to the page)
