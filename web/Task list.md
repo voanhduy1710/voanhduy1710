@@ -1,5 +1,11 @@
 # Task list
 
+## 2026-12-26 — 3D view: the CV flickered on a real phone
+- ✅ Find the cause: the CV sheet lying on the desk, and the CV after a tap; show it in frames and numbers (shown with a phone's antialiasing imitated on a PC; the look on the real phone is still open)
+- ✅ Repair the cause; look for the same weakness in the other flat things (certificates, pictures, screens, keyboard, coaster, books, cat's shadow)
+- ✅ A desk check that fails before the repair and passes after it
+- ✅ Build on port 3021 that a phone in the same Wi-Fi can open
+
 ## 2026-12-26 — 3D view on the main portfolio
 - ✅ Default view 2D, a plain address always opens 2D (also after the 3D view was used: nothing is stored)
 - ✅ A "3D" button in the title bar; a click opens the 3D night desk, there the button says "2D"

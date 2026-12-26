@@ -33,6 +33,9 @@ The home page opens in 2D. The "3D" button in the title bar lays a desk at night
 - **Without WebGL**, or when a file does not arrive, the 2D page stays, in the second case with a message. Reduced motion shows a still scene.
 - **The left monitor** shows this site's own 2D view in a frame (`LiveEditor.tsx`). In there nothing is saved and
   no desk opens (`src/lib/desk/embed.ts`).
+- **Android phones** can lose the exact depth inside a pixel when a frame is interrupted, for instance by a picture sent to the graphics chip half-way
+  through it. So changed pictures are sent before a frame starts (`DeskWorld.upload`), and the CV, 0.15 mm above the sheets under it, has a
+  depth offset. `--part=phone` draws the desk with that weakness (`scripts/desk-phone-gl.js`); a PC alone does not show it.
 - **Pictures**: the light is baked offline by `scripts/desk-scene/` (see the README there); the demo cards come from
   `scripts/desk-thumbs.ts`, the certificates from `scripts/render-cert-thumbs.py`, the icons on the skill lights and the
   painted editor from `scripts/desk-icons.tsx`. Licences are in `THIRD_PARTY_NOTICES.md`.
