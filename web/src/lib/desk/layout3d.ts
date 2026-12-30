@@ -1,5 +1,8 @@
 /** Places of small things in the scene that both the drawing and the click tests need (metres). */
 
+/** The owner as a doll (scripts/mascot.py), a flat upright picture: the middle of its feet on the desk, and its size. */
+export const DOLL = { x: 0.985, y: 0.75, z: 0.31, w: 0.164, h: 0.44 }
+
 /** The mug (scripts/desk-scene/scene.py, `mug`): its axis, and the outside radius at two heights. */
 const MUG = { x: 1.31, z: 0.1, y0: 0.793, r0: 0.102, y1: 0.983, r1: 0.106 }
 /** Direction the marks face, from straight ahead (radians, towards +x): between the overview and the contact stop. */

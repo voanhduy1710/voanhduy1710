@@ -57,7 +57,12 @@ export function ContactSection({
         )}
 
         <PageSection title={formLabels.title} heading="h3">
-          <ContactForm lang={lang} labels={formLabels} email={email} />
+          <div className="relative">
+            {/* The mascot stands on the Name field, whose top edge is 1.625rem down (its label). */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP */}
+            <img src="/mascot-small.webp" alt="" width={200} height={497} loading="lazy" className="pointer-events-none absolute right-[2.6rem] bottom-[calc(100%-1.625rem)] h-[6.45rem] w-auto max-w-none print:hidden" />
+            <ContactForm lang={lang} labels={formLabels} email={email} />
+          </div>
         </PageSection>
       </div>
     </HomeSection>

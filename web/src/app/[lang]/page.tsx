@@ -42,7 +42,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
     <article>
       <DeskGate lang={lang} name={header.name} title={header.title} labels={{ loading, loadFailed, deviceFailed, tryAgain, close }} />
       {/* Hero: fills the editor pane, left-aligned and vertically centred like the mockup. */}
-      <section id="about" aria-label={t.navAbout} className="relative flex min-h-[calc(100dvh-var(--ui-titlebar)-var(--ui-tab)-var(--ui-statusbar))] flex-col justify-center px-5 py-16 font-ui sm:px-[9vw]">
+      <section id="about" aria-label={t.navAbout} className="hero relative flex min-h-[calc(100dvh-var(--ui-titlebar)-var(--ui-tab)-var(--ui-statusbar))] flex-col justify-center px-5 py-16 font-ui sm:px-[9vw]">
         <h1 className="flex items-center gap-x-[0.3em] text-[clamp(2.167rem,5.4vw,3.667rem)] leading-tight font-normal tracking-[-0.01em] text-[#f2f4fb]">
           <span className="shrink-0">{header.name}</span>
           {/* Decorative waving hand of digital rain (where the wave emoji used to be): 2.8em, capped at 110px on
@@ -70,34 +70,40 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
             </p>
           ))}
         </div>
-        <div className="mt-[1.1rem] flex flex-wrap items-center gap-[0.65rem]">
-          {github && (
+        <div className="hero-foot">
+          <div className="hero-buttons mt-[1.1rem] flex flex-wrap items-center gap-[0.65rem]">
+            {github && (
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={github.label}
+                title={github.label}
+                className="rounded-full p-[0.25rem] text-[#e3e6f3] hover:text-white"
+              >
+                <GitHubMarkIcon className="size-[1.15rem]" />
+              </a>
+            )}
             <a
-              href={github.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={github.label}
-              title={github.label}
-              className="rounded-full p-[0.25rem] text-[#e3e6f3] hover:text-white"
+              href={cvHref[lang]}
+              download
+              className="inline-flex items-center gap-[0.4rem] rounded-full bg-[#f3f4f8] px-[0.83rem] py-[0.375rem] text-[0.792rem] text-[#14172a] hover:bg-white"
             >
-              <GitHubMarkIcon className="size-[1.15rem]" />
+              <DownloadIcon className="size-[0.85em]" />
+              {t.downloadCv}
             </a>
-          )}
-          <a
-            href={cvHref[lang]}
-            download
-            className="inline-flex items-center gap-[0.4rem] rounded-full bg-[#f3f4f8] px-[0.83rem] py-[0.375rem] text-[0.792rem] text-[#14172a] hover:bg-white"
-          >
-            <DownloadIcon className="size-[0.85em]" />
-            {t.downloadCv}
-          </a>
-          <SectionLink
-            lang={lang}
-            section="contact"
-            className="inline-flex items-center gap-[0.4rem] rounded-full border border-[#3c3c3c] px-[0.83rem] py-[0.375rem] text-[0.792rem] text-[#e3e6f3] hover:bg-vsc-hover"
-          >
-            {t.navContact} <span aria-hidden>→</span>
-          </SectionLink>
+            <SectionLink
+              lang={lang}
+              section="contact"
+              className="inline-flex items-center gap-[0.4rem] rounded-full border border-[#3c3c3c] px-[0.83rem] py-[0.375rem] text-[0.792rem] text-[#e3e6f3] hover:bg-vsc-hover"
+            >
+              {t.navContact} <span aria-hidden>→</span>
+            </SectionLink>
+          </div>
+          <div className="hero-room print:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element -- two pre-sized WebPs, placed by globals.css (.hero-mascot) */}
+            <img src="/mascot.webp" srcSet="/mascot-small.webp 200w, /mascot.webp 405w" sizes="(min-width: 1000px) 230px, 90px" alt="" width={405} height={1007} decoding="async" fetchPriority="low" className="hero-mascot" />
+          </div>
         </div>
         <SectionLink
           lang={lang}

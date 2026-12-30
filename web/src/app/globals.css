@@ -294,6 +294,65 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
+ * Home hero: the mascot, bottom right. It stands in the room under the text and beside the buttons, so it covers nothing at
+ * any size, and goes away where less than 6rem are left. Where the text leaves a strip free at its right, it stands there
+ * instead, bigger.
+ * ------------------------------------------------------------------------------------------- */
+.hero {
+  container: hero / inline-size;
+}
+/* As high as the room under the buttons: the text stays in the middle. */
+.hero::before {
+  content: '';
+  flex: 1 1 0;
+}
+.hero-foot {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, max-content) 1fr;
+}
+.hero-room {
+  grid-area: 1 / 2 / 3 / 3;
+  position: relative;
+  container-type: size;
+}
+.hero-mascot {
+  /* How far it reaches into the hero's padding (4rem below; 1.25rem, later 9vw, at the right). */
+  --out: 0.6rem;
+  /* Beside the buttons as wide as they leave it, or under them (5.9rem: two rows of buttons with their margin). */
+  --tall: min(max(min(100cqh + 2.5rem, (100cqw + var(--out) - 0.5rem) * 2.486), 100cqh + 2.5rem - 5.9rem), 26dvh);
+  position: absolute;
+  right: calc(-1 * var(--out));
+  bottom: -3rem;
+  width: auto;
+  max-width: none;
+  height: var(--tall);
+  max-height: calc((var(--tall) - 6rem) * 999);
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .hero-mascot {
+    --out: calc(9vw - 1rem);
+  }
+}
+@media (min-width: 1000px) {
+  @container hero (min-width: 640px) {
+    .hero-room {
+      position: static;
+      container-type: normal;
+    }
+    .hero-mascot {
+      right: 0.9rem;
+      bottom: 1rem;
+      /* What the text (at most 39.6rem) and the padding (9vw) leave, and not over 57% of the hero's height. */
+      width: min(100cqw - min(100cqw, 39.6rem) + 9vw - 1.4rem, (100dvh - var(--ui-titlebar) - var(--ui-tab) - var(--ui-statusbar)) * 0.229);
+      height: auto;
+      max-height: none;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
  * Project README panel (ProjectReadme.tsx): GitHub's dark markdown body, in the VS Code Dark Modern palette.
  * In the components layer so utilities still win.
  * ------------------------------------------------------------------------------------------- */

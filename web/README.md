@@ -38,7 +38,10 @@ The home page opens in 2D. The "3D" button in the title bar lays a desk at night
   depth offset. `--part=phone` draws the desk with that weakness (`scripts/desk-phone-gl.js`); a PC alone does not show it.
 - **Pictures**: the light is baked offline by `scripts/desk-scene/` (see the README there); the demo cards come from
   `scripts/desk-thumbs.ts`, the certificates from `scripts/render-cert-thumbs.py`, the icons on the skill lights and the
-  painted editor from `scripts/desk-icons.tsx`. Licences are in `THIRD_PARTY_NOTICES.md`.
+  painted editor from `scripts/desk-icons.tsx`, the mascot from `scripts/mascot.py`. Licences are in `THIRD_PARTY_NOTICES.md`.
+- **The mascot** stands as a doll beside the cup (`DeskWorld.addDoll`, place and size in `src/lib/desk/layout3d.ts`): a flat picture that takes
+  no clicks and fades out at every stop but the cup's. On the 2D page it stands in the hero (`.hero-mascot` in `globals.css`, which sizes it
+  to the room the text leaves and hides it where there is too little) and on the Name field of the contact form.
 
 `npm run check:desk -- http://localhost:3000 --part=views,page` runs only some parts; all of them take about ten minutes. Nothing is sent: every
 request that is not a GET is blocked. Run at most two at once, they need the graphics chip.

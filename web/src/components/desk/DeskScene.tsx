@@ -173,7 +173,7 @@ function World({ assets, props, look, onHand }: { assets: DeskAssets; props: Des
   const frames = useRef(0)
   const catMood = useRef<CatMoodName>('idle')
   useFrame((state, dt) => {
-    if (world?.update(Math.min(dt, 0.1), state.camera, look.current.shelf)) state.invalidate()
+    if (world?.update(Math.min(dt, 0.1), state.camera, look.current.shelf, !active || active === 'contact')) state.invalidate()
     built.current?.upload(state.gl)
     if (!world) return
     const { mood } = world.cat

@@ -1,11 +1,11 @@
 /**
  * Behaviour checks of the 3D desk in the locally installed Chrome, against a running server:
  *
- *   npx tsx scripts/desk-check.ts [baseUrl] [--part=layout|input|editor|certs|places|languages|cat|window|storage|motion|fallback|links|views|resize|phone|page]
+ *   npx tsx scripts/desk-check.ts [baseUrl] [--part=layout|input|editor|certs|places|languages|cat|window|storage|motion|fallback|links|views|resize|doll|phone|page]
  *
  * Every request that is not a GET is blocked and reported, so nothing can be sent (contact form, chat, sign-in). The part
  * `views` goes between the 2D page and the desk (button, Back, Forward, reload, languages), `resize` changes the window's size,
- * `phone` draws the desk with the antialiasing of an Android phone (desk-phone-gl.js), and
+ * `doll` looks for the owner's figure beside the cup, `phone` draws the desk with the antialiasing of an Android phone (desk-phone-gl.js), and
  * `page` looks at the 2D page itself: what it loads, what search engines see, its contact form.
  * Prints one line per check and exits 1 when any fails. The parts are independent and can run side by side.
  */
@@ -17,9 +17,9 @@ import { chromium, type Browser, type BrowserContextOptions, type Page } from 'p
 import sharp from 'sharp'
 import { META } from '../src/components/desk/scene/meta'
 import { LANGUAGES, SPOTS } from '../src/components/desk/pins'
-import { mugMarks } from '../src/lib/desk/layout3d'
+import { DOLL, mugMarks } from '../src/lib/desk/layout3d'
 import { PLACES } from '../src/lib/desk/places'
-import { belowWall, fovFor, homeStop, panelOffset, placeStop, placeView, STOPS as VIEWS, stopPosition, type Stop } from '../src/lib/desk/stops'
+import { belowWall, fitDistance, fovFor, homeStop, panelOffset, placeStop, placeView, STOPS as VIEWS, stopPosition, type Stop } from '../src/lib/desk/stops'
 import { VIEW_IDS, viewText, viewTexture, WINDOW_KEY } from '../src/lib/desk/views'
 
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -1294,6 +1294,83 @@ async function homePage(browser: Browser) {
   await ctx.close()
 }
 
+/** Tall screens: slides the view along the desk with the finger until `x` (metres) is in the middle. Returns the view it leaves. */
+async function slideTo(page: Page, x: number): Promise<Stop> {
+  const { width: w, height: h } = page.viewportSize() as { width: number; height: number }
+  const home = homeStop(w / h)
+  // DeskScene.tsx: a pixel turns the view by 0.0017, CameraRig.tsx makes metres of it.
+  const dx = (home.look[0] - x) / (0.0017 * fitDistance(home, fovFor(w / h), w / h))
+  const cdp = await page.context().newCDPSession(page)
+  const [from, y] = [w * 0.92, h * 0.9]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] })
+  for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + (dx * k) / 6, y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  return { ...home, look: [x, home.look[1], home.look[2]] }
+}
+
+/** The owner's figure between the right monitor and the cup: there from the desk, gone where the visitor looks at something else, never in the way of a click. */
+async function doll(browser: Browser) {
+  // Its picture in one colour that is nowhere else on the desk, so its pixels can be counted.
+  const pink = await sharp({ create: { width: 373, height: 1000, channels: 3, background: '#ff00ff' } }).webp({ lossless: true }).toBuffer()
+  const pinks = async (page: Page) => {
+    // Only the scene: the panel at the window has a picture with neon lights.
+    const { data, info } = await sharp(await page.screenshot({ style: '.desk > :not(.desk-canvas) { visibility: hidden !important; }' })).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    const at = (x: number, y: number) => {
+      const i = (Math.round(y) * info.width + Math.round(x)) * 3
+      return data[i] > 150 && data[i + 2] > 150 && data[i + 1] < 90
+    }
+    let n = 0
+    for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) n += +at(x, y)
+    return { n, at }
+  }
+  await Promise.all(([[1440, 900], [390, 844]] as const).map(async ([width, height]) => {
+    const phone = width < 900
+    const tag = `${width}x${height}`
+    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone })
+    await ctx.route('**/*', (r) => (['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort()))
+    await ctx.route('**/desk/scene/doll*.webp', (r) => r.fulfill({ body: pink, contentType: 'image/webp' }))
+    const page = await ctx.newPage()
+    await page.goto(`${BASE}/en?view=desk`, { waitUntil: 'load' })
+    await page.waitForSelector('.desk-ready', { timeout: 40_000 })
+    await page.waitForTimeout(800)
+    const view = phone ? await slideTo(page, DOLL.x) : homeStop(width / height)
+    await page.waitForTimeout(400)
+    const home = await pinks(page)
+    const [head, feet, l, r] = await onScreen(page, view, [[DOLL.x, DOLL.y + DOLL.h, DOLL.z], [DOLL.x, DOLL.y, DOLL.z], ...[-0.5, 0.5].map((k) => [DOLL.x + DOLL.w * k, DOLL.y + DOLL.h / 2, DOLL.z] as [number, number, number])], true)
+    const size = (feet[1] - head[1]) * (r[0] - l[0])
+    check(`${tag}: the doll stands on the desk`, home.at(head[0], (head[1] + feet[1]) / 2) && home.n > size * 0.8 && home.n < size * 1.2, { pixels: home.n, expected: Math.round(size) })
+    const body = [feet[0], (head[1] + feet[1]) / 2] as const
+    await (phone ? page.touchscreen.tap(...body) : page.mouse.click(...body))
+    await page.waitForTimeout(400)
+    const over = await page.locator('.desk-canvas canvas').evaluate((e) => e.classList.contains('desk-over'))
+    check(`${tag}: a click on it does nothing`, (await stopOf(page)) === '' && !over, [await stopOf(page), over])
+    for (const at of ['projects', 'about', 'skills', 'pipelines', ...PLACES.map((p) => `${p.stop}/${p.part}`), 'certificates', 'languages', 'cv', 'cat', 'window']) {
+      await page.evaluate((s) => void (location.hash = s), at)
+      await page.waitForTimeout(1000)
+      const { n } = await pinks(page)
+      check(`${tag}: it is gone at #${at}`, n === 0, n)
+    }
+    await page.evaluate(() => void (location.hash = 'contact'))
+    await page.waitForTimeout(2600)
+    const cup = await pinks(page)
+    const marks = mugMarks(await page.locator('.desk-channels a').count()).map((m) => m.at)
+    const hidden = (await onScreen(page, VIEWS.contact, marks)).filter(([x, y]) => cup.at(x, y)).length
+    check(`${tag}: at the cup it covers none of the logos`, marks.length > 0 && hidden === 0, { hidden, pixels: cup.n })
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(2600)
+    if (phone) await slideTo(page, DOLL.x)
+    await page.waitForTimeout(400)
+    const back = await pinks(page)
+    check(`${tag}: it is back on the desk`, back.n > size * 0.8, back.n)
+    if (!phone) {
+      await page.mouse.click(head[0], head[1] - 6)
+      await page.waitForTimeout(400)
+      check(`${tag}: a click just over its head reaches the monitor behind it`, (await stopOf(page)) === 'projects', await stopOf(page))
+    }
+    await ctx.close()
+  }))
+}
+
 type PhoneGl = { every?: boolean; off?: boolean; look?: readonly [number, number]; uploads?: boolean[]; light?: number[] }
 /** A page of the desk whose canvas is drawn as on an Android phone (desk-phone-gl.js). */
 async function openPhone(browser: Browser, gl: PhoneGl, opts: BrowserContextOptions) {
@@ -1329,8 +1406,18 @@ async function phone(browser: Browser) {
   // The empty margin of the CV, right of its first lines (scripts/desk-scene/scene.py: PAPER).
   const [at] = await onScreen(probe.page, homeStop(size.width / size.height), [[-0.939, 0.7525, 0.095]], true)
   await probe.ctx.close()
-  const first = await openPhone(browser, { look: at }, { viewport: size, deviceScaleFactor: 2 })
+  const [first, beside] = await Promise.all([{ look: at }, {}].map((gl) => openPhone(browser, gl, { viewport: size, deviceScaleFactor: 2 })))
+  // The second one looks at the doll's face, in the same seconds.
+  const view = await slideTo(beside.page, DOLL.x)
+  await beside.page.waitForTimeout(300)
+  const [face] = await onScreen(beside.page, view, [[DOLL.x, DOLL.y + DOLL.h * 0.72, DOLL.z]], true)
+  await beside.page.evaluate((p) => void ((window as unknown as { deskGl: PhoneGl }).deskGl.look = p), face)
   await first.page.waitForTimeout(8500)
+  const doll = await beside.page.evaluate(() => (window as unknown as { deskGl: PhoneGl }).deskGl)
+  const skin = doll.light ?? []
+  const same = skin.filter((v) => Math.abs(v - (skin.at(-1) ?? 0)) <= 3).length
+  check('the doll does not flicker while the monitor types', skin.length > 100 && (skin.at(-1) ?? 0) > 100 && same === skin.length && !doll.uploads?.includes(true), { frames: skin.length, same, brightness: skin.at(-1) })
+  await beside.ctx.close()
   const { uploads = [], light = [] } = await first.page.evaluate(() => (window as unknown as { deskGl: PhoneGl }).deskGl)
   check('the monitor typed: its picture was sent many times', uploads.length > 60, uploads.length)
   check('no picture is sent in the middle of a frame', !uploads.includes(true), `${uploads.filter(Boolean).length} of ${uploads.length}`)
@@ -1346,9 +1433,10 @@ async function phone(browser: Browser) {
     const pages = await Promise.all([{ off: true }, { every: true }].map((gl) => openPhone(browser, gl, { viewport: { width, height }, deviceScaleFactor, reducedMotion: 'reduce' })))
     for (const { page } of pages) await page.addStyleTag({ content: '.desk > :not(.desk-canvas) { visibility: hidden !important; } .desk * { transition: none !important; }' })
     const broken: string[] = []
-    for (const stop of ['home', ...STOPS]) {
+    for (const stop of ['home', 'doll', ...STOPS]) {
       const [a, b] = await Promise.all(pages.map(async ({ page }) => {
-        if (stop !== 'home') await page.evaluate((s) => void (location.hash = s), stop)
+        if (stop === 'doll') await slideTo(page, DOLL.x)
+        else if (stop !== 'home') await page.evaluate((s) => void (location.hash = s), stop)
         await page.waitForTimeout(stop === 'home' ? 1500 : 600)
         return page.screenshot()
       }))
@@ -1361,7 +1449,7 @@ async function phone(browser: Browser) {
 }
 
 async function main() {
-  const parts = { layout, input, editor, certs, places, languages, cat, window: windowViews, storage, motion, fallback, links, views, resize, phone, page: homePage }
+  const parts = { layout, input, editor, certs, places, languages, cat, window: windowViews, storage, motion, fallback, links, views, resize, doll, phone, page: homePage }
   const unknown = (ONLY ?? []).filter((p) => !Object.hasOwn(parts, p))
   if (unknown.length > 0) {
     console.error(`No such part: ${unknown.join(', ') || '(empty)'}. There are: ${Object.keys(parts).join(', ')}`)

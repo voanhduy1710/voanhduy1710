@@ -28,6 +28,7 @@ export type DeskAssets = {
   skillLogos: THREE.Texture
   cat: CatFiles
   shelf: ShelfFiles
+  doll: THREE.Texture
 }
 
 const DIR = '/desk/scene'
@@ -72,7 +73,7 @@ export async function loadView(id: ViewId, tier: Quality['tier'], signal: AbortS
 /** Downloads the scene in parallel, with the wanted view (the default one when that picture does not load). `onProgress` gets 0..1 by finished files, and is also called while a file comes in. */
 export async function loadDeskAssets(tier: Quality['tier'], wanted: ViewId, signal: AbortSignal, onProgress: (p: number) => void): Promise<DeskAssets> {
   let done = 0
-  const total = BAKED.length + 12
+  const total = BAKED.length + 13
   const tick = <T,>(p: Promise<T>) =>
     p.then((v) => {
       onProgress(++done / total)
@@ -96,7 +97,7 @@ export async function loadDeskAssets(tier: Quality['tier'], wanted: ViewId, sign
       return { id: DEFAULT_VIEW, map: await loadView(DEFAULT_VIEW, tier, signal, alive) }
     }
   }
-  const [desk, books, shelfMap, shelfWall, shown, leaves, paperLight, editorIcons, logos, catMesh, coat, catLight, ...baked] = await Promise.all([
+  const [desk, books, shelfMap, shelfWall, shown, leaves, paperLight, editorIcons, logos, catMesh, coat, catLight, doll, ...baked] = await Promise.all([
     model('desk'),
     model('shelf'),
     tex('shelf'),
@@ -109,6 +110,7 @@ export async function loadDeskAssets(tier: Quality['tier'], wanted: ViewId, sign
     tick(download(`${DIR}/cat.bin`, signal, alive).then((b) => b.arrayBuffer())),
     tex('cat'),
     tick(bitmap(`${DIR}/catlight.webp`, false, signal, alive)).then((b) => texture(b, 1)),
+    tex('doll', true),
     ...BAKED.map((n) => tex(n)),
   ])
   const skillLogos = texture(logos, 4)
@@ -128,7 +130,7 @@ export async function loadDeskAssets(tier: Quality['tier'], wanted: ViewId, sign
       parts.set(part, { geometry: o.geometry, texture: tx, matrix: o.matrixWorld.clone() })
     })
   }
-  return { parts, baked: Object.fromEntries(BAKED.map((n, i) => [n, baked[i]])) as DeskAssets['baked'], view: shown, leaves, paperLight, editorIcons, skillLogos, cat: { mesh: catMesh, coat, light: catLight }, shelf: { map: shelfMap, wall: shelfWall } }
+  return { parts, baked: Object.fromEntries(BAKED.map((n, i) => [n, baked[i]])) as DeskAssets['baked'], view: shown, leaves, paperLight, editorIcons, skillLogos, cat: { mesh: catMesh, coat, light: catLight }, shelf: { map: shelfMap, wall: shelfWall }, doll }
 }
 
 export function loadImage(src: string): Promise<HTMLImageElement> {

@@ -37,7 +37,9 @@ html:not([data-embed]) #editor-lower {
     line-height: 56px;
   }
   html[data-embed][data-split] #about h1 > :not(:first-child),
-  html[data-embed][data-split] .hero-chevron {
+  html[data-embed][data-split] .hero-chevron,
+  html[data-embed][data-split] .hero-room,
+  html[data-embed][data-split] .hero::before {
     display: none;
   }
   html[data-embed][data-split] #about h1 + p {
@@ -63,11 +65,11 @@ html:not([data-embed]) #editor-lower {
   html[data-embed][data-split] #about h1 + p + div > p + p {
     display: none;
   }
-  html[data-embed][data-split] #about h1 + p + div + div {
+  html[data-embed][data-split] #about .hero-buttons {
     margin-top: 3px;
     gap: 11px;
   }
-  html[data-embed][data-split] #about h1 + p + div + div a {
+  html[data-embed][data-split] #about .hero-buttons a {
     font-size: 14.3px;
   }
 }

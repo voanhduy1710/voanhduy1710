@@ -3,7 +3,7 @@ import { CERT_FRAMES, type DeskCert, type DeskData } from '@/lib/desk/data'
 import type { DeskPipeline } from '@/lib/desk/pipelines'
 import type { Quality } from '@/lib/desk/quality'
 import { SKILL_LOGOS, SKILL_SHEET } from '@/lib/desk/icons'
-import { ballX, MARK_SIZE, mugMarks, mugPoint } from '@/lib/desk/layout3d'
+import { ballX, DOLL, MARK_SIZE, mugMarks, mugPoint } from '@/lib/desk/layout3d'
 import { caretAt, codeLength, introCode, SCREEN_H, SCREEN_W, typedSlice } from '@/lib/desk/screens'
 import type { DeskStrings } from '@/lib/desk/strings'
 import { flagSrc } from '@/lib/flags'
@@ -82,6 +82,9 @@ export class DeskWorld {
   /** The bookshelf and its shadow on the wall. */
   private readonly shelf = new THREE.Group()
   private shelfShown = -1
+  /** The doll and its shadow on the desk. */
+  private readonly doll = new THREE.Group()
+  private dollShown = -1
   readonly cat: CatModel
   private readonly hearts: Hearts
   private readonly corners: THREE.Vector3[]
@@ -135,6 +138,7 @@ export class DeskWorld {
     this.addLanguages()
     this.addMugMarks()
     this.addSteam()
+    this.addDoll()
     this.addGlow(META.bulb, 0.62, '#ffb65c', 0.42, 2.6)
     this.paintLeft()
     this.paintRight()
@@ -562,6 +566,36 @@ export class DeskWorld {
     this.billboards.push(m)
   }
 
+  /**
+   * The doll, last of all and without a depth test: nothing on the desk ever stands in front of it, and so a phone that loses the exact depth
+   * (see `upload`) cannot make it or its shadow flicker. Only a picture: it catches no clicks (DeskScene.tsx has the boxes that do).
+   */
+  private addDoll() {
+    const { x, y, z, w, h } = DOLL
+    const canvas = document.createElement('canvas')
+    canvas.width = 128
+    canvas.height = 64
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    // Close under the feet, and a wider one away from the lamp.
+    for (const [cx, rx, ry, dark] of [[68, 60, 31, 0.9], [50, 42, 24, 1]]) {
+      ctx.setTransform(rx, 0, 0, ry, cx, 32)
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+      for (const at of [0, 0.25, 0.5, 0.75, 1]) g.addColorStop(at, `rgba(18, 8, 4, ${dark * (1 - at * at * (3 - 2 * at))})`)
+      ctx.fillStyle = g
+      ctx.fillRect(-1, -1, 2, 2)
+    }
+    const shadow = this.keepMesh(plate(this.keep(new THREE.CanvasTexture(canvas)), { x: x + w * 0.2, y: y + 0.001, z: z - 0.01, w: w * 1.75, h: 0.135 }, { cutout: true }))
+    shadow.rotation.x = -Math.PI / 2
+    const figure = this.keepMesh(plate(this.assets.doll, { x, y: y + h / 2, z, w, h }, { cutout: true }))
+    ;[shadow, figure].forEach((m, i) => {
+      m.material.depthTest = false
+      m.renderOrder = 5 + i
+    })
+    this.doll.add(shadow, figure)
+    this.root.add(this.doll)
+  }
+
   private addGlow([x, y, z]: readonly [number, number, number], size: number, color: string, power: number, falloff: number) {
     const m = new THREE.Mesh(this.keep(new THREE.PlaneGeometry(size, size)), this.keep(glowMaterial(color, power, falloff)))
     m.position.set(x, y, z)
@@ -614,18 +648,24 @@ export class DeskWorld {
 
   // ------------------------------------------------------------ per frame
 
+  /** Fades a group in or out from `was` (-1: at once) and returns how much of it shows. */
+  private fade(group: THREE.Group, was: number, on: boolean, dt: number) {
+    const shown = this.still || was < 0 ? +on : THREE.MathUtils.clamp(was + (on ? dt : -dt) / SHELF_FADE, 0, 1)
+    if (shown !== was) {
+      group.visible = shown > 0
+      for (const m of group.children) ((m as THREE.Mesh).material as THREE.Material).opacity = shown
+    }
+    return shown
+  }
+
   /**
    * Returns true while something other than the idle loops still moves (used to keep drawing with reduced motion).
-   * `shelf`: the bookshelf belongs in this view (lib/desk/stops.ts: `shelfShows`); it fades in and out.
+   * `shelf`: the bookshelf belongs in this view (lib/desk/stops.ts: `shelfShows`); it fades in and out. So does the `doll`.
    */
-  update(dt: number, camera: THREE.Camera, shelf: boolean): boolean {
+  update(dt: number, camera: THREE.Camera, shelf: boolean, doll: boolean): boolean {
     const still = this.still
-    const shown = still || this.shelfShown < 0 ? +shelf : THREE.MathUtils.clamp(this.shelfShown + (shelf ? dt : -dt) / SHELF_FADE, 0, 1)
-    if (shown !== this.shelfShown) {
-      this.shelfShown = shown
-      this.shelf.visible = shown > 0
-      for (const m of this.shelf.children) ((m as THREE.Mesh).material as THREE.Material).opacity = shown
-    }
+    this.shelfShown = this.fade(this.shelf, this.shelfShown, shelf, dt)
+    this.dollShown = this.fade(this.doll, this.dollShown, doll, dt)
     this.time += dt
     const t = still ? 0.4 : this.time
     for (const m of this.tubes) m.uniforms.uTime.value = t
@@ -662,7 +702,7 @@ export class DeskWorld {
       this.hearts.add(this.cat.crown(this.crown))
     }
     const hearts = this.hearts.step(dt, camera, still)
-    return this.flagsToCome || catMoves || hearts || this.typed < this.codeTotal || !!this.next || shown !== +shelf
+    return this.flagsToCome || catMoves || hearts || this.typed < this.codeTotal || !!this.next || this.shelfShown !== +shelf || this.dollShown !== +doll
   }
 
   dispose() {
@@ -672,6 +712,7 @@ export class DeskWorld {
     this.dropView(this.view)
     if (this.next) this.dropView(this.next)
     this.assets.leaves.dispose()
+    this.assets.doll.dispose()
     this.assets.skillLogos.dispose()
   }
 }
