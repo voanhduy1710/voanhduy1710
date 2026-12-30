@@ -1,15 +1,15 @@
 # Task list
 
 ## 2026-12-30 — Mascot on the 2D page and the 3D desk (branch add-mascot, not published)
-- 2D: big on the first screen, bottom right, feet just above the status bar; scrolls away with it; small at the bottom right on a phone
-- 2D: small on the contact section, standing on the top edge of the Name field at the right; also on phones if it fits
-- 2D: never over text, buttons, the hand or the scroll arrow, no sideways scrolling (320 to 1920 wide, low windows, sidebar open and closed); clicks pass through; empty alt; no animation; not in the desk's contact panel
-- 3D: the doll stands between the right screen's foot and the cup, flat upright picture, contact shadow, warm light; "Open" label of the fourth demo free if possible
-- 3D: not clickable, no pin; fades out at the zoomed stops and comes back
-- 3D: phones: no blending or depth flicker, no dark or light rim; phone part of the desk check with the doll visible
-- 3D: its files load only after 3D is chosen
-- Checks: types, lint, unit tests, build, desk check with a new small check for the doll; first-load size before and after
-- Built site left running on port 3021
+- ✅ 2D: big on the first screen, bottom right, feet just above the status bar; scrolls away with it; small at the bottom right on a phone
+- ✅ 2D: small on the contact section, standing on the top edge of the Name field at the right; also on phones if it fits
+- ✅ 2D: never over text, buttons, the hand or the scroll arrow, no sideways scrolling (320 to 1920 wide, low windows, sidebar open and closed); clicks pass through; empty alt; no animation; not in the desk's contact panel (hidden on the first screen where there is no room, e.g. 320 wide; 768 wide with the sidebar open still scrolls 36 px sideways because of the certificate chips, as before the mascot)
+- ✅ 3D: the doll stands between the right screen's foot and the cup, flat upright picture, contact shadow, warm light; "Open" label of the fourth demo free if possible
+- ✅ 3D: not clickable, no pin; fades out at the zoomed stops and comes back
+- ✅ 3D: phones: no blending or depth flicker, no dark or light rim; phone part of the desk check with the doll visible (imitated on a PC; not looked at on a real phone)
+- ✅ 3D: its files load only after 3D is chosen
+- ✅ Checks: types, lint, unit tests, build, desk check with a new small check for the doll; first-load size before and after (346 KB before, 408 KB after: the mascot's picture, 61 KB)
+- ✅ Built site left running on port 3021
 
 ## 2026-12-26 — 3D view: the CV flickered on a real phone
 - ✅ Find the cause: the CV sheet lying on the desk, and the CV after a tap; show it in frames and numbers (shown with a phone's antialiasing imitated on a PC; the look on the real phone is still open)
